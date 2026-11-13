@@ -153,12 +153,51 @@
 - ⏳ Pendente na T2: coletar schema real de MODIS/GOES/INPE (#33), `inpe.py`,
   `goes_abi.py`, dedup cross-sensor (#32), clustering em `eventos_fogo`, worker Celery.
 
-## Próximos depois da T2
+## Roadmap (atualizado 13/11/2026)
 
-T3 (motor de regras) → T4 (entrega) → T5 (frontend).
-**Frente A (T6/T7) e Frente B (F7) entram em paralelo** a partir de F6.
-Na T2: uma **coleta real por fonte** (VIIRS já feita — issue #33 pede MODIS, GOES e INPE),
-calibração da janela de dedup (#32) e reemissão da MAP_KEY (#31).
+### T2 — Ingestão multi-fonte (F2) — em andamento
+- [x] `adapters/base.py` — `FocoCanonico` + contrato + `AdapterError`
+- [x] `adapters/firms.py` — FIRMS `VIIRS_NOAA20_NRT` (fetch, parse, normalização)
+- [x] `tests/test_firms_adapter.py` — 6 testes sem rede
+- [x] MAP_KEY do FIRMS reemitida (institucional) e validada
+- [ ] Coletar schema real de MODIS, GOES ABI e INPE (issue #33)
+- [ ] `adapters/inpe.py` — Programa Queimadas / BDQueimadas (sem chave)
+- [ ] `adapters/goes_abi.py` — NOAA GOES-R ABI L2 FDC (bucket público)
+- [ ] Completar MODIS em `adapters/firms.py`
+- [ ] Dedup cross-sensor por grupo (`focos_grupos`) + calibração da janela (issue #32)
+- [ ] Clustering em `eventos_fogo`
+- [ ] Worker Celery (schedule 1–5 min, falha isolada por adapter)
+- [ ] Testes de dedup/clustering com fixtures gravadas
+
+### T3 — Motor de regras + alertas (F3)
+- [ ] `services/rules.py` config-driven (`FOCO_EM_UC`, `FOCO_PROXIMO_UC`)
+- [ ] Qualificação da confiança (severidade graduada + `possivel_falso_positivo`)
+- [ ] Endpoints `/api/alertas`, `/api/focos`, `/api/ucs`
+- [ ] Alertas imutáveis (sem workflow de atendimento)
+
+### T4 — Entrega multi-canal (F4)
+- [ ] Registry de canais (e-mail default, Telegram, WhatsApp, webhook)
+- [ ] Log em `entregas` (append-only)
+- [ ] Template só com fatos (sem texto instrutivo, D-011)
+
+### T5 — Frontend MapLibre (F5)
+- [ ] Vite + MapLibre GL JS
+- [ ] Fila de alertas por gerência + filtros
+- [ ] Mapa/heatmap, camadas UCs/ZA, círculo de incerteza
+- [ ] Painel da UC + scrubber temporal
+
+### Frentes paralelas (a partir de F6)
+- [ ] Frente A — `ml-fire-alert`: risco de ignição (ML + SHAP) (T6/T7)
+- [ ] Frente B — nowcast de propagação (F7)
+
+### Bloqueadores abertos
+- [ ] #32 — calibrar janela de dedup (6 h é inferência)
+- [ ] #33 — schemas reais de MODIS/GOES/INPE
+- [ ] #24 — zoneamento para as 13 UCs restantes
+- [ ] #25 — Zonas de Amortecimento não universais
+- [ ] #07 — termos de uso/atribuição por fonte
+- [ ] #28 — autenticação do dashboard (MVP aberto)
+- [ ] #16 — basemap auto-hospedado (MVP usa OSM/Esri)
 
 
 ## Fora de escopo (agora)
