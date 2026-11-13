@@ -45,6 +45,10 @@ class Settings(BaseSettings):
         REPO_ROOT.parent / "visualizador" / "data" / "zoneamentos_ucs_estaduais.geojson"
     )
 
+    # ---- Fontes de focos --------------------------------------------------
+    firms_api_key: str = ""
+    firms_bbox: str = "-58.896,-9.842,-46.063,2.591"
+
     # ---- Aplicação --------------------------------------------------------
     debug: bool = False
     api_prefix: str = "/api"

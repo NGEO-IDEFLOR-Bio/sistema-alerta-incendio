@@ -1,7 +1,7 @@
 # RETOMADA — estado atual e próximos passos
 
 > Entrada para retomar. Leia: `AGENTS.md` → este arquivo → `ISSUES.md` → `TAREFAS.md` → `BUILD.md`.
-> Atualizado: 21/10/2026 (T0 — estado da arte + 1ª coleta real).
+> Atualizado: 13/11/2026 (T2 recorte 1 — base + FIRMS VIIRS).
 
 ## Estado atual
 
@@ -140,16 +140,18 @@
   `postgresql+postgis://`, que **não existe** no SQLAlchemy — agora é
   `postgresql+psycopg2://` + `CREATE EXTENSION postgis` na migração (issue #34).
 
-## Próximo passo (1 item)
+## T2 — em andamento (recorte 1 feito em 13/11/2026)
 
-1. **T2 — Ingestão multi-fonte de focos (F2).**
-   `adapters/base.py` + `firms.py` (VIIRS e MODIS), `inpe.py` (Programa Queimadas),
-   `goes_abi.py` (NOAA ABI L2 FDC), worker Celery, dedup cross-sensor por grupo
-   (`focos_grupos`) e clustering em `eventos_fogo`.
-   Prompt pronto em `TAREFAS.md` → T2.
-   ⚠️ Pendências a resolver na T2: **#31** (reemitir a MAP_KEY do FIRMS sob e-mail
-   institucional), **#32** (calibrar a janela de dedup), **#33** (coletar o schema real de
-   MODIS, GOES e INPE — só o VIIRS foi coletado).
+- ✅ `adapters/base.py` — `FocoCanonico` + contrato `AdapterFocos` + `AdapterError`.
+- ✅ `adapters/firms.py` — FIRMS `VIIRS_NOAA20_NRT`: fetch, detecção de recusa,
+  parse CSV, normalização (confiança, acq_time, brilho TI4/TI5, raio 375 m, `raw`).
+  MODIS preparado no mesmo adapter.
+- ✅ `tests/test_firms_adapter.py` — 6 testes sem rede (fixture gravada).
+- ✅ `core/config.py` — `firms_api_key` e `firms_bbox`.
+- ✅ MAP_KEY do FIRMS reemitida (institucional) e validada (1280 focos no Pará,
+  10/11/2026). Guardada em `.env` e `secrets/firms_api_key.txt`.
+- ⏳ Pendente na T2: coletar schema real de MODIS/GOES/INPE (#33), `inpe.py`,
+  `goes_abi.py`, dedup cross-sensor (#32), clustering em `eventos_fogo`, worker Celery.
 
 ## Próximos depois da T2
 
