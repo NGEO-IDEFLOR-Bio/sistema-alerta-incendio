@@ -7,7 +7,38 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <div id="map"></div>
+    <header class="barra">
+      <div class="marca">NGEO · Alerta de Incêndio Florestal</div>
+      <div class="acoes">
+        <button id="tema" type="button" aria-label="Alternar tema">◐</button>
+        <div class="status" id="status">backend: —</div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="painel painel-esq" id="fila">
+        <div class="painel-titulo">Fila de alertas</div>
+        <div class="painel-corpo" id="lista-alertas">sem dados</div>
+      </aside>
+
+      <section class="mapa-wrap">
+        <div id="map"></div>
+      </section>
+
+      <aside class="painel painel-dir" id="uc">
+        <div class="painel-titulo">Unidade de Conservação</div>
+        <div class="painel-corpo" id="detalhe-uc">selecione um alerta</div>
+      </aside>
+    </main>
+
+    <footer class="rodape">
+      <div class="scrubber">
+        <button id="play">▶</button>
+        <input type="range" id="tempo" min="0" max="168" value="24" />
+        <span id="janela">24h</span>
+      </div>
+    </footer>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
