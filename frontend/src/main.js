@@ -13,6 +13,32 @@ const map = new maplibregl.Map({
 map.addControl(new maplibregl.NavigationControl(), "top-right");
 
 map.on("load", () => {
+  fetch(`${API}/estado/geojson`)
+    .then((r) => r.json())
+    .then((data) => {
+      map.addSource("estado", { type: "geojson", data });
+      map.addLayer({
+        id: "estado-line",
+        type: "line",
+        source: "estado",
+        paint: { "line-color": "#8aa0c2", "line-width": 2 },
+      });
+    })
+    .catch(() => {});
+
+  fetch(`${API}/municipios/geojson`)
+    .then((r) => r.json())
+    .then((data) => {
+      map.addSource("municipios", { type: "geojson", data });
+      map.addLayer({
+        id: "municipios-line",
+        type: "line",
+        source: "municipios",
+        paint: { "line-color": "#5a6b85", "line-width": 0.6, "line-opacity": 0.6 },
+      });
+    })
+    .catch(() => {});
+
   fetch(`${API}/ucs/geojson`)
     .then((r) => r.json())
     .then((data) => {
