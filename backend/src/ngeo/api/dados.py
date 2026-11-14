@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from ngeo.core.config import get_settings
 from ngeo.db.base import build_engine, build_session_factory
 from ngeo.db.orm import Alerta, Foco, Uc
 
@@ -179,3 +182,30 @@ def obter_alerta(
         "lat": float(row.lat) if row.lat is not None else None,
         "lon": float(row.lon) if row.lon is not None else None,
     }
+
+
+@router.get("/ucs/geojson")
+def ucs_geojson() -> dict:
+    settings = get_settings()
+    path = Path(settings.referencia_ucs)
+    if not path.exists():
+        return {"type": "FeatureCollection", "features": []}
+    with path.open(encoding="utf-8") as fh:
+        data = json.load(fh)
+    # normaliza propriedades mínimas
+    for f in data.get("features", []):
+        p = f.setdefault("properties", {})
+        p.setdefault("id", p.get("id"))
+        p.setdefault("nome", p.get("nome_") or p.get("name"))
+        p.setdefault("gerencia", p.get("gerencia") or p.get("GERENCIA"))
+    return data  # noqa: RET504
+
+
+@router.get("/zonas/geojson")
+def zonas_geojson() -> dict:
+    settings = get_settings()
+    path = Path(settings.referencia_zonas)
+    if not path.exists():
+        return {"type": "FeatureCollection", "features": []}
+    with path.open(encoding="utf-8") as fh:
+        return json.load(fh)
