@@ -1,7 +1,7 @@
 """Probe da API de área do NASA FIRMS.
 
 Este script existe para **provar a coleta** de focos e registrar o schema **real**
-observado na resposta — não a documentada. Ele faz **uma** chamada HTTP e grava:
+observado na resposta  -  não a documentada. Ele faz **uma** chamada HTTP e grava:
 
 - o payload cru em ``data/probes/<fonte>_<data>.csv`` (dados são gitignored);
 - um relatório JSON de schema em ``data/probes/<fonte>_<data>_schema.json``;
@@ -41,7 +41,7 @@ MAP_KEY_URL = "https://firms.modaps.eosdis.nasa.gov/api/map_key/"
 DEFAULT_SOURCE = "VIIRS_NOAA20_NRT"
 # Bounding box do estado do Pará (lon_min, lat_min, lon_max, lat_max).
 # Origem: API de malhas do IBGE, estado 15 (Pará), municipalities,
-# qualidade=minima — bbox calculado em 21/10/2026.
+# qualidade=minima  -  bbox calculado em 21/10/2026.
 #   https://servicodados.ibge.gov.br/api/v3/malhas/estados/15
 DEFAULT_BBOX = "-58.896,-9.842,-46.063,2.591"
 DEFAULT_DAY_RANGE = 1
@@ -126,7 +126,7 @@ def build_url(
 
 
 def redact_key(url: str, map_key: str) -> str:
-    """Remove a MAP_KEY da URL — ela viaja no path e não pode ir para log."""
+    """Remove a MAP_KEY da URL  -  ela viaja no path e não pode ir para log."""
     return url.replace(map_key, "***") if map_key else url
 
 
@@ -181,7 +181,7 @@ def parse_acq_time(value: str) -> str:
     """Normaliza ``acq_time`` para ``HH:MM``.
 
     Observado na resposta real (21/10/2026): o campo **não tem zero à esquerda**
-    — o valor ``353`` significa 03:53 e ``1633`` significa 16:33. Tratar como
+     -  o valor ``353`` significa 03:53 e ``1633`` significa 16:33. Tratar como
     string de 4 dígitos quebra; tratar como inteiro e recompor é o correto.
     O horário é UTC.
     """
@@ -441,7 +441,7 @@ def format_summary(result: ProbeResult) -> str:
     """Resumo legível do schema observado."""
     fields = result.report["fields"]
     lines = [
-        "=== FIRMS /api/area — schema REAL observado ===",
+        "=== FIRMS /api/area  -  schema REAL observado ===",
         f"fonte            : {result.source}",
         f"data             : {result.date or '(mais recente)'}",
         f"bbox             : {result.bbox}",

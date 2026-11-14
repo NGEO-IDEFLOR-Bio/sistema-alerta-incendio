@@ -18,7 +18,7 @@ INPE_BASE = "https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv"
 # bbox do Pará (lon_min, lat_min, lon_max, lat_max)
 PARA_BBOX = (-58.896, -9.842, -46.063, 2.591)
 
-# raio do pixel por satélite (metros) — aproximação pela resolução nominal
+# raio do pixel por satélite (metros)  -  aproximação pela resolução nominal
 RAIO_POR_SATELITE = {
     "AQUA_M-T": 1000.0,
     "AQUA_M-M": 1000.0,

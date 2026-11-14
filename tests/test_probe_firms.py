@@ -77,7 +77,7 @@ def test_coordinates_are_decimal_degrees(parsed: tuple[list[str], list[dict[str,
 
 
 def test_coordinate_precision_is_variable(parsed: tuple[list[str], list[dict[str, str]]]) -> None:
-    """O campo de coordenada não tem precisão fixa — é o centro do pixel, não um GPS."""
+    """O campo de coordenada não tem precisão fixa  -  é o centro do pixel, não um GPS."""
     _, rows = parsed
 
     def decimals(field: str) -> set[int]:

@@ -1,4 +1,4 @@
-"""F1 — schema canônico (PLANO_ARQUITETURA.md §5)
+"""F1  -  schema canônico (PLANO_ARQUITETURA.md §5)
 
 Revision ID: 20261021_0001
 Revises:
@@ -27,7 +27,7 @@ def upgrade() -> None:
 
     # A imagem `postgis/postgis` instala `postgis_tiger_geocoder` por padrao.
     # Ele cria o schema `tiger` e o poe no search_path, com tabelas de nome
-    # generico (`bg`, `county`, `edges`, `tract`...) — nada disso faz parte do
+    # generico (`bg`, `county`, `edges`, `tract`...)  -  nada disso faz parte do
     # nosso schema (PLANO §5) e e risco de resolver o nome errado. A
     # normalizacao e feita aqui (e nao por bind mount) porque o repo vive no
     # `H:\Meu Drive`, de onde o Docker nao consegue montar arquivo
@@ -74,7 +74,7 @@ def upgrade() -> None:
     op.create_index("ix_ucs_gerencia_id", "ucs", ["gerencia_id"])
     op.create_index("ix_ucs_geom", "ucs", ["geom"], postgresql_using="gist")
 
-    # --- 5.7 Zonas (VERBATIM — D-009) -------------------------------------
+    # --- 5.7 Zonas (VERBATIM  -  D-009) -------------------------------------
     op.create_table(
         "ucs_zonas",
         sa.Column("id", sa.Integer(), primary_key=True, autoincrement=True),
@@ -224,7 +224,7 @@ def upgrade() -> None:
     )
     op.create_index("ix_eventos_fogo_janela", "eventos_fogo", ["primeira_hora", "ultima_hora"])
 
-    # --- 5.3 Alertas (imutáveis — D-003) ----------------------------------
+    # --- 5.3 Alertas (imutáveis  -  D-003) ----------------------------------
     op.create_table(
         "alertas",
         sa.Column("id", postgresql.UUID(as_uuid=True), primary_key=True),

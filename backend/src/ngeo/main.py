@@ -19,7 +19,7 @@ def create_app() -> FastAPI:
     """Cria a aplicação."""
     settings = get_settings()
     app = FastAPI(
-        title="NGEO — Alerta de Incêndio Florestal",
+        title="NGEO  -  Alerta de Incêndio Florestal",
         version="0.1.0",
         docs_url="/docs",
         openapi_url="/openapi.json",

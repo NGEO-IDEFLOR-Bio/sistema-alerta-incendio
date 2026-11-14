@@ -1,6 +1,6 @@
 """Ambiente do Alembic.
 
-A URL do banco vem do `Settings` (`.env` da raiz do repo) — o `alembic.ini` não
+A URL do banco vem do `Settings` (`.env` da raiz do repo)  -  o `alembic.ini` não
 guarda segredo.
 """
 

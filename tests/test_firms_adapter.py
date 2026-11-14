@@ -1,4 +1,4 @@
-"""Testes do adapter FIRMS — sem rede (fixture gravada)."""
+"""Testes do adapter FIRMS  -  sem rede (fixture gravada)."""
 
 from __future__ import annotations
 

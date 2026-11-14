@@ -1,11 +1,11 @@
-"""Carga das zonas de plano de gestão (VERBATIM — D-009).
+"""Carga das zonas de plano de gestão (VERBATIM  -  D-009).
 
     python scripts/seed_zonas.py
 
 - ``sigla`` e ``zona`` entram **como o plano escreveu**: sem normalizar, sem
   mapear para classe global, sem renomear (issue #26 descartada).
 - ``uc_id`` é resolvido por **sobreposição espacial** (PostGIS), nunca pelo campo
-  ``UNIDADE`` — que vem truncado na origem (issue #23).
+  ``UNIDADE``  -  que vem truncado na origem (issue #23).
 - Zonas sem correspondência espacial **entram assim mesmo**, com ``uc_id`` nulo e
   o motivo registrado: nada é descartado em silêncio (D-010).
 """

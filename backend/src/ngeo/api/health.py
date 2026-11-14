@@ -14,7 +14,7 @@ from ngeo.models.health import ContagensHealth, HealthResponse, RespostaBanco
 
 router = APIRouter()
 
-#: (tabela, campo do health) — a contagem é por TABELA, o campo é do schema.
+#: (tabela, campo do health)  -  a contagem é por TABELA, o campo é do schema.
 _TABELAS = (
     ("gerencias_regionais", "gerencias"),
     ("ucs", "ucs"),

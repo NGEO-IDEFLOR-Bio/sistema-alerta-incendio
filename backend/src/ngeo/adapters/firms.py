@@ -1,4 +1,4 @@
-"""Adapter FIRMS (NASA LANCE) — API ``/api/area/csv``.
+"""Adapter FIRMS (NASA LANCE)  -  API ``/api/area/csv``.
 
 Implementa a ordem D-012: VIIRS primeiro (já provado por coleta real), MODIS depois.
 O schema é lido do **payload real**, não da documentação (regra 6 de §6 / R10):
@@ -203,7 +203,7 @@ class FirmsAdapter:
         bright_ti = _to_float(get("bright_ti4"))
         bright_ti2 = _to_float(get("bright_ti5"))
 
-        # MODIS usa brightness/bright_t31 — aceita se presentes no payload
+        # MODIS usa brightness/bright_t31  -  aceita se presentes no payload
         if bright_ti is None:
             bright_ti = _to_float(get("brightness"))
         # se veio bright_t31, trata como canal secundário

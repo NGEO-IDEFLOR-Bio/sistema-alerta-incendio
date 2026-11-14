@@ -1,4 +1,4 @@
-"""Motor de regras (F3) — config-driven por `config_alerta`.
+"""Motor de regras (F3)  -  config-driven por `config_alerta`.
 
 Aqui ficam as **funções puras** de avaliação; a orquestração (DB, alertas)
 vem depois. O sistema **nunca descarta** um foco em silêncio (D-010): a regra

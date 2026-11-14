@@ -1,4 +1,4 @@
-"""Seed de alertas de demonstração (dev) — não é dado de produção."""
+"""Seed de alertas de demonstração (dev)  -  não é dado de produção."""
 
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ for uc_id, uc_nome, gerencia_id in ucs:
         zona_texto="Zona de amortecimento",
         zona_disponivel=True,
         regra_id="FOCO_EM_UC",
-        titulo=f"FOCO DETECTADO — {uc_nome}",
+        titulo=f"FOCO DETECTADO  -  {uc_nome}",
         mensagem="FOCO DETECTADO\nUC ........ test",
         geom=from_shape(c, srid=4326),
         janela_ini=None,

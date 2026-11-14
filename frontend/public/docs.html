@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NGEO — Documentação técnica</title>
+    <title>NGEO  -  Documentação técnica</title>
     <style>
       :root { --bg:#0b1220; --painel:#111a2e; --borda:#1f2a44; --texto:#f1f5fb; --mudo:#9fb0cc; --acento:#ff6b35; }
       html[data-theme="light"] { --bg:#f4f6fa; --painel:#ffffff; --borda:#d6dce8; --texto:#1a2233; --mudo:#4a5a72; }
@@ -31,7 +31,7 @@
   <body>
     <div class="container">
       <div class="topo">
-        <h1>NGEO — Documentação técnica</h1>
+        <h1>NGEO  -  Documentação técnica</h1>
         <div>
           <a href="/">mapa</a>
           <button class="btn" id="tema" type="button">◐</button>
@@ -84,7 +84,7 @@
           <line x1="525" y1="84" x2="460" y2="150" stroke="#9fb0cc" stroke-width="1.5" marker-end="url(#a)"/>
           <defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#9fb0cc"/></marker></defs>
         </svg>
-        <div class="caption">Figura 1 — Arquitetura do pipeline de alerta (FastAPI + PostGIS + Redis).</div>
+        <div class="caption">Figura 1  -  Arquitetura do pipeline de alerta (FastAPI + PostGIS + Redis).</div>
       </div>
 
       <h2>3. Fluxo de ingestão</h2>
@@ -106,7 +106,7 @@
           <line x1="620" y1="50" x2="660" y2="50" stroke="#9fb0cc" stroke-width="1.5" marker-end="url(#b)"/>
           <defs><marker id="b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#9fb0cc"/></marker></defs>
         </svg>
-        <div class="caption">Figura 2 — Fluxo de ingestão e geração de alerta (Celery + adapters).</div>
+        <div class="caption">Figura 2  -  Fluxo de ingestão e geração de alerta (Celery + adapters).</div>
       </div>
 
       <h2>4. Fontes de focos</h2>
@@ -114,21 +114,21 @@
         <tr><th>Fonte</th><th>Papel</th><th>Resolução</th><th>Latência (Pará)</th><th>Atribuição</th></tr>
         <tr><td>FIRMS VIIRS (primária)</td><td>detecção NRT</td><td>375 m</td><td>&lt; 3 h</td><td>NASA FIRMS</td></tr>
         <tr><td>NOAA GOES ABI L2 FDC</td><td>recência</td><td>~2 km</td><td>≤ 30 min</td><td>NOAA GOES-R</td></tr>
-        <tr><td>INPE Programa Queimadas (fallback)</td><td>fallback</td><td>—</td><td>~10 min</td><td>INPE</td></tr>
+        <tr><td>INPE Programa Queimadas (fallback)</td><td>fallback</td><td> - </td><td>~10 min</td><td>INPE</td></tr>
       </table>
       <p class="note">URT/RT do FIRMS valem só para EUA/Canadá; para o Pará o piso NRT é &lt; 3 h (D-015).</p>
 
       <h2>5. Dedup cross-sensor (D-013)</h2>
       <p>
         Mesmo fogo = <code>|Δt| ≤ 6 h</code> <strong>e</strong> <code>d ≤ max(raio_pixel_m)</code>.
-        A janela de 6 h é inferência (espaçamento de órbita polar) — pendente de calibração (#32).
+        A janela de 6 h é inferência (espaçamento de órbita polar)  -  pendente de calibração (#32).
         O dedup agrupa em <code>focos_grupos</code>, não apaga (D-010).
       </p>
 
       <h2>6. Motor de regras</h2>
       <ul>
-        <li><code>FOCO_EM_UC</code> — foco dentro da UC ou da ZA.</li>
-        <li><code>FOCO_PROXIMO_UC</code> — foco a até <code>buffer_m</code> da UC.</li>
+        <li><code>FOCO_EM_UC</code>  -  foco dentro da UC ou da ZA.</li>
+        <li><code>FOCO_PROXIMO_UC</code>  -  foco a até <code>buffer_m</code> da UC.</li>
         <li>Severidade por nº de focos: 1 → media, 2–4 → alta, ≥5 → critica.</li>
         <li><code>possivel_falso_positivo</code> declarado (nunca escondido).</li>
       </ul>
@@ -161,7 +161,7 @@
       </table>
 
       <h2>8. Template do alerta (D-011)</h2>
-      <pre>FOCO DETECTADO — &lt;data hora&gt; BRT
+      <pre>FOCO DETECTADO  -  &lt;data hora&gt; BRT
 UC ........ &lt;nome&gt; (&lt;sigla&gt;)
 Zona ....... &lt;sigla&gt; &lt;texto&gt;
 Posição .... &lt;lat&gt; &lt;lon&gt;  (±&lt;resolução&gt; m)  + UTM
@@ -172,11 +172,11 @@ Focos ...... &lt;n&gt; em &lt;hh:mm&gt;   Fontes: &lt;lista&gt;
 
       <h2>9. Decisões de produto</h2>
       <ul>
-        <li><strong>D-003</strong> — alerta termina na notificação; sem máquina de estados.</li>
-        <li><strong>D-009</strong> — zoneamento é fato verbatim; o sistema não julga o permitido.</li>
-        <li><strong>D-010</strong> — nunca descartar foco em silêncio; incerteza declarada.</li>
-        <li><strong>D-011</strong> — instrumento, não instrução; zero texto instrutivo.</li>
-        <li><strong>D-015</strong> — recência ≤ 30 min (GOES); detecção NRT &lt; 3 h (FIRMS VIIRS).</li>
+        <li><strong>D-003</strong>  -  alerta termina na notificação; sem máquina de estados.</li>
+        <li><strong>D-009</strong>  -  zoneamento é fato verbatim; o sistema não julga o permitido.</li>
+        <li><strong>D-010</strong>  -  nunca descartar foco em silêncio; incerteza declarada.</li>
+        <li><strong>D-011</strong>  -  instrumento, não instrução; zero texto instrutivo.</li>
+        <li><strong>D-015</strong>  -  recência ≤ 30 min (GOES); detecção NRT &lt; 3 h (FIRMS VIIRS).</li>
       </ul>
 
       <h2>10. Atribuição</h2>
@@ -187,17 +187,17 @@ Focos ...... &lt;n&gt; em &lt;hh:mm&gt;   Fontes: &lt;lista&gt;
 
       <h2>12. Referências</h2>
       <ul>
-        <li>NASA FIRMS — https://firms.modaps.eosdis.nasa.gov/ (acesso 2026)</li>
-        <li>NOAA GOES-R — https://www.goes-r.gov/</li>
-        <li>INPE Programa Queimadas — https://queimadas.dgi.inpe.br/</li>
-        <li>IDEFLOR-Bio — https://ideflorbio.pa.gov.br/</li>
-        <li>MapLibre GL JS — https://maplibre.org/</li>
+        <li>NASA FIRMS  -  https://firms.modaps.eosdis.nasa.gov/ (acesso 2026)</li>
+        <li>NOAA GOES-R  -  https://www.goes-r.gov/</li>
+        <li>INPE Programa Queimadas  -  https://queimadas.dgi.inpe.br/</li>
+        <li>IDEFLOR-Bio  -  https://ideflorbio.pa.gov.br/</li>
+        <li>MapLibre GL JS  -  https://maplibre.org/</li>
       </ul>
     </div>
 
     <script>
       const temaBtn = document.getElementById("tema");
-      const aplicar = (t) => { document.documentElement.dataset.theme = t; temaBtn.textContent = t === "light" ? "☾" : "◐"; localStorage.setItem("ngeo-tema", t); };
+      const aplicar = (t) => { document.documentElement.dataset.theme = t; temaBtn.textContent = t === "light" ? "" : "◐"; localStorage.setItem("ngeo-tema", t); };
       aplicar(localStorage.getItem("ngeo-tema") || "dark");
       temaBtn.addEventListener("click", () => aplicar(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
     </script>

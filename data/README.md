@@ -1,4 +1,4 @@
-# data/ — geometrias de referência (NÃO versionado)
+# data/  -  geometrias de referência (NÃO versionado)
 
 Esta pasta é **ignorada pelo git** (ver `.gitignore`). Contém arquivos de referência
 grandes que não devem entrar no histórico do repositório.
@@ -13,7 +13,7 @@ grandes que não devem entrar no histórico do repositório.
 **Conteúdo:** 29 UCs estaduais do IDEFLOR-Bio, MultiPolygon EPSG:4326 (SIRGAS 2000),
 com atributo `gerencia` (Gerência Regional DGMUC) e `id` sequencial 1..29.
 
-### Correção aplicada (21/10/2026) — issue #21
+### Correção aplicada (21/10/2026)  -  issue #21
 
 A sigla vinha com **L minúsculo** no lugar do **I** romano:
 
@@ -25,7 +25,7 @@ A sigla vinha com **L minúsculo** no lugar do **I** romano:
 
 Substituição literal de string, **sem tocar em geometria, atributos ou ordem das
 features** (29 features preservadas; contagem de bytes idêntica). Nenhum outro valor
-`gerencia` foi afetado — o `L` das demais é de "REGIONAL".
+`gerencia` foi afetado  -  o `L` das demais é de "REGIONAL".
 
 > O seed **normaliza de novo** ao carregar, porque o arquivo original volta da
 > instituição. A validação de 29 UCs / 9 gerências é o que garante que a correção
@@ -49,8 +49,8 @@ O repositório `visualizador` mantém o acervo geoespacial de referência
 
 ## Consumidores
 
-- `scripts/seed_*.py` — carga inicial no PostGIS (F1).
-- `backend/src/services/` — leitura via PostGIS em runtime.
+- `scripts/seed_*.py`  -  carga inicial no PostGIS (F1).
+- `backend/src/services/`  -  leitura via PostGIS em runtime.
 
 **Nada aqui é editado pelo sistema.** Correção de dado é na fonte, com nova versão
 do arquivo e digest registrado aqui.

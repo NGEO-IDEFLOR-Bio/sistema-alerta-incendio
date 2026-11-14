@@ -5,7 +5,7 @@ Regras que este módulo implementa (e que **não** podem ser violadas):
 - **Sigla de gerência normalizada** (issue #21): o cadastro oficial do IDEFLOR
   grava `GRCN-l` / `GRCN-ll` / `GRCN-lll` (L minúsculo no lugar do I romano).
   A cópia local foi corrigida, mas **todo re-download do arquivo original
-  reintroduz o defeito** (issue #29) — então a normalização é feita sempre, na
+  reintroduz o defeito** (issue #29)  -  então a normalização é feita sempre, na
   carga, e não só uma vez.
 - **Zonas verbatim** (D-009): `sigla` e `zona` entram como o plano escreveu.
   Não existe taxonomia global de zonas e nada é normalizado.
@@ -33,7 +33,7 @@ from shapely.validation import make_valid
 # Registro canônico das Gerências Regionais (DGMUC)
 # --------------------------------------------------------------------------- #
 
-#: (sigla, nome oficial, nº de UCs esperado) — PLANO_ARQUITETURA §5.9.
+#: (sigla, nome oficial, nº de UCs esperado)  -  PLANO_ARQUITETURA §5.9.
 #: Verificado contra o portal IDEFLOR-Bio em 21/10/2026 (D-007).
 GERENCIAS_CANONICAS: tuple[tuple[str, str, int], ...] = (
     ("GRCN-I", "GERÊNCIA REGIONAL DA CALHA NORTE I", 2),
@@ -47,7 +47,7 @@ GERENCIAS_CANONICAS: tuple[tuple[str, str, int], ...] = (
     ("GRX", "GERÊNCIA REGIONAL DO XINGU", 5),
 )
 
-#: Nº de UCs e de gerências que a carga precisa produzir (integridade — issue #21).
+#: Nº de UCs e de gerências que a carga precisa produzir (integridade  -  issue #21).
 TOTAL_UC_ESPERADO = 29
 TOTAL_GERENCIAS_ESPERADO = 9
 
@@ -57,7 +57,7 @@ _GRCN_L_RE = re.compile(r"^GRCN-([lIL]+)$")
 
 
 class IntegridadeError(RuntimeError):
-    """A carga não bateu com o esperado — a carga **falha** (não avisa)."""
+    """A carga não bateu com o esperado  -  a carga **falha** (não avisa)."""
 
 
 def normalize_gerencia_sigla(sigla: str) -> str:
@@ -65,7 +65,7 @@ def normalize_gerencia_sigla(sigla: str) -> str:
 
     ``GRCN-l`` → ``GRCN-I``; ``GRCN-ll`` → ``GRCN-II``; ``GRCN-lll`` → ``GRCN-III``.
     O defeito é de publicação no portal do IDEFLOR (issue #29), então a
-    normalização roda sempre — inclusive com o arquivo já corrigido.
+    normalização roda sempre  -  inclusive com o arquivo já corrigido.
     """
     value = (sigla or "").strip().upper()
     match = _GRCN_L_RE.fullmatch(value)
@@ -109,7 +109,7 @@ class UcRef:
 
 @dataclass(slots=True)
 class ZonaRef:
-    """Uma zona lida do arquivo de zoneamento — **verbatim**."""
+    """Uma zona lida do arquivo de zoneamento  -  **verbatim**."""
 
     sigla: str | None
     zona: str | None
@@ -139,7 +139,7 @@ def corrigir_geometria(geom: BaseGeometry | None) -> tuple[BaseGeometry | None, 
 
     Os arquivos do IDEFLOR tem geometria invalida em algumas features (o
     `TopologyException` aparece ao intersectar). Repara-se com
-    ``shapely.make_valid`` e **conta-se** o reparo — dado quebrado na origem
+    ``shapely.make_valid`` e **conta-se** o reparo  -  dado quebrado na origem
     vira dado registrado, nao dado escondido.
     """
     if geom is None:
@@ -190,7 +190,7 @@ def load_ucs(path: Path) -> list[UcRef]:
 
 
 def load_zonas(path: Path) -> list[ZonaRef]:
-    """Lê as zonas do arquivo de zoneamento — ``sigla``/``zona`` verbatim."""
+    """Lê as zonas do arquivo de zoneamento  -  ``sigla``/``zona`` verbatim."""
     data = _read_geojson(Path(path))
     zonas: list[ZonaRef] = []
     for feature in data.get("features", []):
@@ -229,7 +229,7 @@ def resolver_zonas(zonas: list[ZonaRef], ucs: list[UcRef]) -> list[ZonaResolvida
     """Resolve cada zona para a UC com **maior área de interseção**.
 
     Nunca pelo campo ``UNIDADE`` (truncado na origem). Zona que não intersecta
-    nenhuma UC fica com ``uc_id=None`` — e continua sendo registrada (D-010: nada
+    nenhuma UC fica com ``uc_id=None``  -  e continua sendo registrada (D-010: nada
     é descartado em silêncio).
     """
     resolvidas: list[ZonaResolvida] = []
@@ -289,7 +289,7 @@ def resolver_zonas(zonas: list[ZonaRef], ucs: list[UcRef]) -> list[ZonaResolvida
 
 
 def checar_integridade_ucs(ucs: list[UcRef]) -> None:
-    """Falha se a carga não bater com o esperado. Não avisa — **falha**.
+    """Falha se a carga não bater com o esperado. Não avisa  -  **falha**.
 
     - exatamente 29 UCs;
     - exatamente 9 gerências, todas do registro canônico;
@@ -329,7 +329,7 @@ def checar_integridade_ucs(ucs: list[UcRef]) -> None:
 def resumo_cobertura_zonas(
     resolvidas: list[ZonaResolvida],
 ) -> dict[str, Any]:
-    """Cobertura do zoneamento — registrar, não inventar (issue #24)."""
+    """Cobertura do zoneamento  -  registrar, não inventar (issue #24)."""
     ids = {r.uc_id for r in resolvidas if r.uc_id is not None}
     return {
         "zonas_total": len(resolvidas),

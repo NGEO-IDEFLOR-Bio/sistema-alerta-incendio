@@ -2,7 +2,7 @@
 
 Um adapter sabe falar com **uma** fonte e devolve focos no **schema canônico**
 (`FocoCanonico`). Nenhum consumidor deve saber de onde veio o foco além de
-`fonte`/`produto`/`satelite`/`sensor` — e o `raw` preserva o payload original.
+`fonte`/`produto`/`satelite`/`sensor`  -  e o `raw` preserva o payload original.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ class AdapterError(RuntimeError):
 
 @dataclass(frozen=True)
 class FocoCanonico:
-    """Uma leitura de sensor no schema canônico (espelho de `focos` — §5.1)."""
+    """Uma leitura de sensor no schema canônico (espelho de `focos`  -  §5.1)."""
 
     fonte: str
     produto: str
