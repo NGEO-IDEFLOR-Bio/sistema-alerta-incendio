@@ -192,6 +192,18 @@ map.on("load", () => {
       map.addSource("ucs", { type: "geojson", data });
       map.addLayer({ id: "ucs-fill", type: "fill", source: "ucs", paint: { "fill-color": "#1f6feb", "fill-opacity": 0.12 } });
       map.addLayer({ id: "ucs-line", type: "line", source: "ucs", paint: { "line-color": "#1f6feb", "line-width": 1.5 } });
+
+      map.on("click", "ucs-fill", (e) => {
+        const p = e.features?.[0]?.properties || {};
+        detalhe.innerHTML = `
+          <div class="detalhe-titulo">Unidade de Conservação</div>
+          <div class="detalhe-linha"><span>Nome</span><strong>${p.nome ?? p.nome_ ?? "-"}</strong></div>
+          <div class="detalhe-linha"><span>ID</span><strong>${p.id ?? "-"}</strong></div>
+          <div class="detalhe-linha"><span>Gerência</span><strong>${p.gerencia ?? p.GERENCIA ?? "-"}</strong></div>
+        `;
+      });
+      map.on("mouseenter", "ucs-fill", () => { map.getCanvas().style.cursor = "pointer"; });
+      map.on("mouseleave", "ucs-fill", () => { map.getCanvas().style.cursor = ""; });
     })
     .catch(() => {});
 
