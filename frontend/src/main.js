@@ -12,6 +12,46 @@ const map = new maplibregl.Map({
 
 map.addControl(new maplibregl.NavigationControl(), "top-right");
 
+map.on("load", () => {
+  fetch(`${API}/ucs/geojson`)
+    .then((r) => r.json())
+    .then((data) => {
+      map.addSource("ucs", { type: "geojson", data });
+      map.addLayer({
+        id: "ucs-fill",
+        type: "fill",
+        source: "ucs",
+        paint: { "fill-color": "#1f6feb", "fill-opacity": 0.12 },
+      });
+      map.addLayer({
+        id: "ucs-line",
+        type: "line",
+        source: "ucs",
+        paint: { "line-color": "#1f6feb", "line-width": 1.5 },
+      });
+    })
+    .catch(() => {});
+
+  fetch(`${API}/zonas/geojson`)
+    .then((r) => r.json())
+    .then((data) => {
+      map.addSource("zonas", { type: "geojson", data });
+      map.addLayer({
+        id: "zonas-fill",
+        type: "fill",
+        source: "zonas",
+        paint: { "fill-color": "#ff6b35", "fill-opacity": 0.18 },
+      });
+      map.addLayer({
+        id: "zonas-line",
+        type: "line",
+        source: "zonas",
+        paint: { "line-color": "#ff6b35", "line-width": 1, "line-dasharray": [2, 2] },
+      });
+    })
+    .catch(() => {});
+});
+
 const status = document.getElementById("status");
 fetch(`${API}/health`)
   .then((r) => r.json())
