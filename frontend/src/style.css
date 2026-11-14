@@ -154,6 +154,8 @@ html, body { margin: 0; height: 100%; font-family: "Inter", system-ui, sans-seri
   border: 1px solid #0b1220;
   opacity: 0.85;
   box-shadow: 0 0 6px 1px rgba(242, 193, 78, 0.6);
+  cursor: pointer;
+  pointer-events: auto;
 }
 
 @keyframes pulso {

@@ -110,7 +110,14 @@ fetch(`${API}/alertas?horas=168`)
       elMarker.style.height = `${tamanho}px`;
       elMarker.style.background = severidadeCor(a.severidade);
       elMarker.title = `${a.severidade} · ${a.n_focos} focos`;
-      elMarker.addEventListener("click", () => mostrarDetalheAlerta(a));
+      elMarker.addEventListener("click", (e) => {
+        e.stopPropagation();
+        mostrarDetalheAlerta(a);
+        new maplibregl.Popup({ closeOnClick: true, offset: 10 })
+          .setLngLat([a.lon, a.lat])
+          .setHTML(`<strong>${a.uc_nome ?? "UC"}</strong><br>${a.severidade} · ${a.n_focos} focos`)
+          .addTo(map);
+      });
       new maplibregl.Marker({ element: elMarker, anchor: "center" })
         .setLngLat([a.lon, a.lat])
         .addTo(map);
@@ -132,7 +139,14 @@ fetch(`${API}/focos?limite=2000`)
       elFoco.style.width = `${tamanho}px`;
       elFoco.style.height = `${tamanho}px`;
       elFoco.title = `${f.fonte} · ${f.confianca ?? ""}`;
-      elFoco.addEventListener("click", () => mostrarDetalheFoco(f));
+      elFoco.addEventListener("click", (e) => {
+        e.stopPropagation();
+        mostrarDetalheFoco(f);
+        new maplibregl.Popup({ closeOnClick: true, offset: 8 })
+          .setLngLat([f.lon, f.lat])
+          .setHTML(`<strong>Foco</strong><br>${f.fonte}<br>conf: ${f.confianca ?? "-"}<br>FRP: ${f.frp_mw ?? "-"} MW`)
+          .addTo(map);
+      });
       new maplibregl.Marker({ element: elFoco, anchor: "center" })
         .setLngLat([f.lon, f.lat])
         .addTo(map);
