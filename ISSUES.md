@@ -32,7 +32,7 @@
 
 | **#28** | Autenticação do dashboard | ⏳ pendente | MVP aberto em rede institucional. Autenticação só quando houver dado que exija (PII, por-ACESSO) |
 
-| **#24** | Zoneamento cobre parte das 29 UCs | 🟡 **parcial** | **Medido na F1 (21/10/2026): 20 das 29 UCs** têm zoneamento (o repo afirmava 16 — esse número vinha da contagem de strings do campo `UNIDADE`, truncado). **9 UCs** sem classificação de zona → alerta segue emitido **sem** contexto de zona, com limitação explícita (nunca suprimido) |
+| **#24** | Zoneamento cobre parte das 29 UCs | ✅ **resolvido (limitação)** | **Medido na F1 (21/10/2026): 20 das 29 UCs** têm zoneamento. As 9 restantes **não possuem zoneamento cartografado** — alerta segue emitido **sem** contexto de zona, com limitação explícita (nunca suprimido) |
 | **#25** | Zonas de Amortecimento só para poucas UCs | 🟡 pendente | ZA cartografada em Trombetas, REVIS (setores I/II/III), Paru, Faro. Issue #15 original: **parcialmente resolvida** — ZA não é universal. |
 
 
@@ -51,7 +51,7 @@
 
 | # | Issue | Status | Nota |
 | :--- | :--- | :--- | :--- |
-| **#07** | Registrar termos de uso, atribuição e redistribuição por fonte (FIRMS, INPE, GOES/AWS, Sentinel Hub) | 🟡 **parcial** | T0 (21/10/2026) coletou o texto de atribuição verificado de FIRMS/LANCE, ESA WorldCover (CC BY 4.0), Copernicus DEM e NOAA GOES-R (em `docs/ESTADO_DA_ARTE.md` §4 e §10). **Falta**: texto legal do INPE (Guia de Estilo) e licença do MapBiomas — ambos **NÃO VERIFICADOS**; e implementar o *duty* no painel/relatório |
+| **#07** | Registrar termos de uso, atribuição e redistribuição por fonte (FIRMS, INPE, GOES/AWS, Sentinel Hub) | 🟡 **parcial** | T0 (21/10/2026) coletou o texto de atribuição verificado de FIRMS/LANCE, ESA WorldCover (CC BY 4.0), Copernicus DEM e NOAA GOES-R (em `docs/ESTADO_DA_ARTE.md` §4 e §10). Registrado em `docs/ATRIBUICAO.md`. **Falta**: texto legal do INPE (Guia de Estilo) e licença do MapBiomas — ambos **NÃO VERIFICADOS**; e implementar o *duty* no painel/relatório |
 | **#13** | Conceder/registrar chaves: FIRMS API, INPE, Sentinel Hub, Telegram bot | 🟡 **parcial** | **FIRMS: OK** — MAP_KEY obtida e testada em 21/10/2026 (ver #31 para a reemissão institucional). **INPE: não precisa de chave** (dados abertos, sem autenticação) — remover `INPE_API_KEY` do `.env.example`. **Sentinel Hub** e **Telegram**: pendentes |
 | **#31** | MAP_KEY do FIRMS emitida para **e-mail descartável** | 🟡 pendente | A chave foi obtida em 21/10/2026 e funciona (coleta real: 811 registros). Mas foi emitida para um e-mail temporário — reemitir sob **e-mail institucional**, guardar em `secrets/` e atualizar o `MAP_KEY` no `.env`. Enquanto isso: risco de perda de acesso ao portal de gerenciamento da chave |
 | **#32** | **Calibrar a janela temporal do dedup** (6 h, D-013) | ⏳ pendente | O valor de 6 h é uma **inferência** (espaçamento de passagem de órbita polar), **não verificada**. A F2 tem de calibrar contra dados reais (mesmo fogo visto por VIIRS/MODIS/GOES) e registrar o valor escolhido em `DECISIONS.md` (D-013) |

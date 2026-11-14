@@ -179,10 +179,12 @@
 - [ ] Endpoints `/api/alertas`, `/api/focos`, `/api/ucs`
 - [ ] Alertas imutáveis (sem workflow de atendimento)
 
-### T4 — Entrega multi-canal (F4)
-- [ ] Registry de canais (e-mail default, Telegram, WhatsApp, webhook)
-- [ ] Log em `entregas` (append-only)
-- [ ] Template só com fatos (sem texto instrutivo, D-011)
+### T4 — Entrega multi-canal (F4) — 🟡 parcial (email MVP)
+- [x] Registry de canais + EmailCanal (default) + Webhook/Telegram/WhatsApp sockets
+- [x] Log em `entregas` (append-only) via `entregar_alerta`
+- [x] Template só com fatos (coordenada decimal + UTM) — `renderizar_alerta`
+- [ ] Canais Telegram/WhatsApp com credenciais reais
+- [ ] Idempotência refinada e testes de contrato do template
 
 ### T5 — Frontend MapLibre (F5)
 - [x] Vite + MapLibre GL JS (scaffold criado e build OK em disco local)

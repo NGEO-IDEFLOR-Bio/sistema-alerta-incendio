@@ -49,6 +49,14 @@ class Settings(BaseSettings):
     firms_api_key: str = ""
     firms_bbox: str = "-58.896,-9.842,-46.063,2.591"
 
+    # ---- E-mail (canal default) ------------------------------------------
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
+    smtp_use_tls: bool = True
+
     # ---- Aplicação --------------------------------------------------------
     debug: bool = False
     api_prefix: str = "/api"
