@@ -5,37 +5,124 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NGEO — Documentação</title>
     <style>
-      body { font-family: system-ui, sans-serif; background: #0b1220; color: #e6edf7; margin: 0; padding: 24px; }
-      h1 { font-size: 18px; }
-      h2 { font-size: 14px; color: #8aa0c2; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 24px; }
-      table { border-collapse: collapse; width: 100%; font-size: 13px; }
-      th, td { border: 1px solid #1f2a44; padding: 6px 8px; text-align: left; }
-      th { background: #111a2e; }
-      a { color: #ff6b35; }
+      :root { --bg:#0b1220; --painel:#111a2e; --borda:#1f2a44; --texto:#e6edf7; --mudo:#8aa0c2; --acento:#ff6b35; }
+      html[data-theme="light"] { --bg:#f4f6fa; --painel:#ffffff; --borda:#d6dce8; --texto:#1a2233; --mudo:#5a6b85; }
+      * { box-sizing: border-box; }
+      body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--texto); margin: 0; padding: 24px; line-height: 1.6; }
+      .container { max-width: 960px; margin: 0 auto; }
+      h1 { font-size: 20px; margin: 0 0 8px; }
+      h2 { font-size: 13px; color: var(--mudo); text-transform: uppercase; letter-spacing: 0.08em; margin: 28px 0 8px; border-bottom: 1px solid var(--borda); padding-bottom: 4px; }
+      h3 { font-size: 14px; margin: 16px 0 4px; }
+      p, li { font-size: 13px; }
+      table { border-collapse: collapse; width: 100%; font-size: 12px; margin: 8px 0; }
+      th, td { border: 1px solid var(--borda); padding: 6px 8px; text-align: left; vertical-align: top; }
+      th { background: var(--painel); }
+      code { font-family: "JetBrains Mono", monospace; font-size: 12px; background: var(--painel); padding: 1px 4px; border-radius: 4px; }
+      a { color: var(--acento); text-decoration: none; }
+      .topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+      .btn { background: transparent; border: 1px solid var(--borda); color: var(--texto); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
     </style>
   </head>
   <body>
-    <h1>NGEO — Alerta de Incêndio Florestal · Documentação</h1>
+    <div class="container">
+      <div class="topo">
+        <h1>NGEO — Documentação</h1>
+        <div>
+          <a href="/">voltar ao mapa</a>
+          <button class="btn" id="tema" type="button">◐</button>
+        </div>
+      </div>
 
-    <h2>Fontes de focos</h2>
-    <table>
-      <tr><th>Fonte</th><th>Resolução</th><th>Latência (Pará)</th><th>Atribuição</th></tr>
-      <tr><td>FIRMS VIIRS (primária)</td><td>375 m</td><td>&lt; 3 h</td><td>NASA FIRMS</td></tr>
-      <tr><td>NOAA GOES ABI (recência)</td><td>~2 km</td><td>≤ 30 min</td><td>NOAA GOES-R</td></tr>
-      <tr><td>INPE Programa Queimadas (fallback)</td><td>—</td><td>~10 min</td><td>INPE</td></tr>
-    </table>
+      <h2>Visão geral</h2>
+      <p>
+        O NGEO detecta focos de incêndio (múltiplos satélites), avalia contra as áreas
+        geridas pelo IDEFLOR-Bio e notifica a Gerência Regional responsável. O sistema
+        é um instrumento: detecta e avisa; o protocolo de ação é da gerência (D-003).
+      </p>
 
-    <h2>Metodologia</h2>
-    <p style="font-size:13px;line-height:1.6">
-      Detecção NRT multi-sensor → dedup cross-sensor por janela temporal + proximidade →
-      clustering em eventos de fogo → avaliação foco×UC (FOCO_EM_UC, FOCO_PROXIMO_UC) →
-      alerta imutável com severidade, confiança e possível falso positivo declarados.
-      O sistema não suprime foco em silêncio (D-010) e não implementa fluxo de atendimento (D-003).
-    </p>
+      <h2>Fontes de focos</h2>
+      <table>
+        <tr><th>Fonte</th><th>Papel</th><th>Resolução</th><th>Latência (Pará)</th><th>Atribuição</th></tr>
+        <tr><td>FIRMS VIIRS (primária)</td><td>detecção NRT</td><td>375 m</td><td>&lt; 3 h</td><td>NASA FIRMS</td></tr>
+        <tr><td>NOAA GOES ABI L2 FDC</td><td>recência</td><td>~2 km</td><td>≤ 30 min</td><td>NOAA GOES-R</td></tr>
+        <tr><td>INPE Programa Queimadas (fallback)</td><td>fallback</td><td>—</td><td>~10 min</td><td>INPE</td></tr>
+      </table>
 
-    <h2>Histórico / eficácia</h2>
-    <p style="font-size:13px;color:#8aa0c2">A ser populado com métricas de entrega e resposta (a implementar).</p>
+      <h2>Schema canônico</h2>
+      <ul>
+        <li><code>focos</code> — uma leitura de sensor (mesmo fogo em 2 sensores = 2 linhas).</li>
+        <li><code>focos_grupos</code> — um fogo visto por 1+ sensores (dedup, D-013). Nada é apagado (D-010).</li>
+        <li><code>eventos_fogo</code> — agrupamento espaço-temporal (ocorrência de fogo).</li>
+        <li><code>alertas</code> — registro imutável do que foi notificado (D-003).</li>
+        <li><code>entregas</code> — log de envio, append-only.</li>
+        <li><code>ucs</code>, <code>ucs_zonas</code> — UCs e zoneamento verbatim (D-009).</li>
+        <li><code>gerencias_regionais</code> — 9 gerências DGMUC.</li>
+        <li><code>config_alerta</code> — protocolo por gerência (versionado).</li>
+        <li><code>fontes</code> — resolução, latência, termos, atribuição.</li>
+      </ul>
 
-    <p><a href="/">voltar ao mapa</a></p>
+      <h2>Dedup cross-sensor (D-013)</h2>
+      <p>
+        Mesmo fogo = <code>|Δt| ≤ 6 h</code> <strong>e</strong> <code>d ≤ max(raio_pixel_m)</code>.
+        A janela de 6 h é inferência (espaçamento de órbita polar) — pendente de calibração (#32).
+        O dedup agrupa (<code>focos_grupos</code>), não apaga (D-010).
+      </p>
+
+      <h2>Motor de regras</h2>
+      <ul>
+        <li><code>FOCO_EM_UC</code> — foco dentro da UC ou da ZA.</li>
+        <li><code>FOCO_PROXIMO_UC</code> — foco a até <code>buffer_m</code> da UC.</li>
+        <li>Severidade por nº de focos: 1 → media, 2–4 → alta, ≥5 → critica.</li>
+        <li><code>possivel_falso_positivo</code> declarado (nunca escondido).</li>
+      </ul>
+
+      <h2>Template do alerta (D-011 — só fatos)</h2>
+      <pre style="background:var(--painel);padding:10px;border-radius:6px;font-size:12px">
+FOCO DETECTADO — &lt;data hora&gt; BRT
+UC ........ &lt;nome&gt; (&lt;sigla&gt;)
+Zona ....... &lt;sigla&gt; &lt;texto&gt;
+Posição .... &lt;lat&gt; &lt;lon&gt;  (±&lt;resolução&gt; m)  + UTM
+Severidade . &lt;BAIXA|MEDIA|ALTA|CRITICA&gt;   Confiança: &lt;ALTA|MEDIA|BAIXA&gt;
+Focos ...... &lt;n&gt; em &lt;hh:mm&gt;   Fontes: &lt;lista&gt;
+[ abrir no mapa ]
+      </pre>
+      <p>Proibido no corpo: "verifique antes de agir", "atenção", "recomenda-se", lembrete de plano, definição de termo, "quem é o responsável".</p>
+
+      <h2>Decisões de produto</h2>
+      <ul>
+        <li><strong>D-003</strong> — alerta termina na notificação; sem máquina de estados.</li>
+        <li><strong>D-009</strong> — zoneamento é fato verbatim; o sistema não julga o permitido.</li>
+        <li><strong>D-010</strong> — nunca descartar foco em silêncio; incerteza declarada.</li>
+        <li><strong>D-011</strong> — instrumento, não instrução; zero texto instrutivo.</li>
+        <li><strong>D-015</strong> — recência ≤ 30 min (GOES); detecção NRT &lt; 3 h (FIRMS VIIRS).</li>
+      </ul>
+
+      <h2>Atribuição</h2>
+      <p>Ver <code>docs/ATRIBUICAO.md</code> no repositório. Termos legais de INPE e MapBiomas: NÃO VERIFICADOS.</p>
+
+      <h2>Histórico / eficácia</h2>
+      <p style="color:var(--mudo)">
+        A ser populado com métricas de entrega (tentativas, sucessos, erros) e resposta
+        institucional. Endpoint <code>/api/alertas</code> e tabela <code>entregas</code> já registram.
+      </p>
+
+      <h2>Issues abertas (resumo)</h2>
+      <ul>
+        <li>#24 — 9 UCs sem zoneamento cartografado (limitação explícita).</li>
+        <li>#25 — Zonas de Amortecimento não universais.</li>
+        <li>#31 — MAP_KEY do FIRMS sob e-mail descartável (reemitir institucional).</li>
+        <li>#32 — calibrar janela de dedup (6 h é inferência).</li>
+        <li>#33 — schemas reais de MODIS/GOES/INPE.</li>
+        <li>#28 — autenticação do dashboard (MVP aberto).</li>
+        <li>#16 — basemap auto-hospedado.</li>
+      </ul>
+    </div>
+
+    <script>
+      const temaBtn = document.getElementById("tema");
+      const aplicar = (t) => { document.documentElement.dataset.theme = t; temaBtn.textContent = t === "light" ? "☾" : "◐"; localStorage.setItem("ngeo-tema", t); };
+      aplicar(localStorage.getItem("ngeo-tema") || "dark");
+      temaBtn.addEventListener("click", () => aplicar(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+    </script>
   </body>
 </html>
