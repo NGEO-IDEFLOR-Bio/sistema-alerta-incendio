@@ -162,13 +162,13 @@
 - [x] MAP_KEY do FIRMS reemitida (institucional) e validada
 - [x] Schema real de MODIS coletado (probe: 609 focos, confidence 0..100)
 - [x] Schema real de INPE coletado (CSV diário, 15 colunas)
-- [ ] Schema real de GOES ABI (netCDF no S3 — requer netCDF4/xarray; adiado)
+- [ ] Schema real de GOES ABI (netCDF no S3 — projeção geostacionária complexa; adiado)
 - [x] `adapters/inpe.py` — Programa Queimadas / BDQueimadas (sem chave)
 - [x] Completar MODIS em `adapters/firms.py` (confiança 0..100)
 - [x] Dedup cross-sensor por grupo (`services/dedup.py`) — calibração da janela pendente (#32)
 - [x] Clustering por união transitiva (`agrupar_focos`)
 - [x] Testes de dedup (4) + regras (4) + INPE (1)
-- [ ] `adapters/goes_abi.py` — bloqueado por dependência netCDF4 (pular por ora)
+- [ ] `adapters/goes_abi.py` — bloqueado: conversão de grade fixa geostacionária para lat/lon não validada
 - [ ] Worker Celery (schedule 1–5 min, falha isolada por adapter) — F2 completa
 - [x] `services/rules.py` — avaliação foco×UC, severidade, falso positivo (T3 parcial)
 - [x] `services/delivery.py` — registry de canais (T4 parcial)
