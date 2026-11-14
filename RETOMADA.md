@@ -185,7 +185,7 @@
 - [ ] Template só com fatos (sem texto instrutivo, D-011)
 
 ### T5 — Frontend MapLibre (F5)
-- [ ] Vite + MapLibre GL JS
+- [ ] Vite + MapLibre GL JS (scaffold bloqueado: `npm install` falha no Google Drive — armadilha #3; fazer em disco local)
 - [ ] Fila de alertas por gerência + filtros
 - [ ] Mapa/heatmap, camadas UCs/ZA, círculo de incerteza
 - [ ] Painel da UC + scrubber temporal
