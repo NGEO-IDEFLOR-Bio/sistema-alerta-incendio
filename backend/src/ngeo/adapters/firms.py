@@ -68,6 +68,31 @@ def _acquisition_time(acq_date: str, acq_time: str) -> datetime:
     return dt.replace(tzinfo=UTC)
 
 
+def _normalize_confidence(value: str | None) -> str | None:
+    """Normaliza a confiança.
+
+    VIIRS entrega ``l``/``n``/``h``; MODIS entrega 0..100 (%). Mapeia para
+    o canônico ``low``/``nominal``/``high``.
+    """
+    if value is None:
+        return None
+    raw = value.strip()
+    if not raw:
+        return None
+    lowered = raw.lower()
+    if lowered in CONFIDENCE_MAP:
+        return CONFIDENCE_MAP[lowered]
+    try:
+        score = float(raw)
+    except ValueError:
+        return lowered
+    if score >= 80:
+        return "high"
+    if score >= 30:
+        return "nominal"
+    return "low"
+
+
 def _sensor_do_produto(produto: str) -> str:
     produto_up = produto.upper()
     if "VIIRS" in produto_up:
@@ -172,8 +197,8 @@ class FirmsAdapter:
         sat_code = (get("satellite") or "").strip() or None
         satelite = SATELITE_CANONICO.get(sat_code or "", sat_code)
 
-        conf_crua = (get("confidence") or "").strip().lower() or None
-        confianca = CONFIDENCE_MAP.get(conf_crua or "", conf_crua)
+        conf_crua = (get("confidence") or "").strip() or None
+        confianca = _normalize_confidence(conf_crua)
 
         bright_ti = _to_float(get("bright_ti4"))
         bright_ti2 = _to_float(get("bright_ti5"))
