@@ -96,6 +96,25 @@ function severidadeCor(s) {
   return m[String(s).toUpperCase()] || "#8aa0c2";
 }
 
+fetch(`${API}/focos?limite=2000`)
+  .then((r) => r.json())
+  .then((focos) => {
+    if (!Array.isArray(focos)) return;
+    focos.forEach((f) => {
+      if (f.lat == null || f.lon == null) return;
+      const tamanho = Math.max(6, Math.min(14, (f.raio_pixel_m || 375) / 30));
+      const elFoco = document.createElement("div");
+      elFoco.className = "foco-marker";
+      elFoco.style.width = `${tamanho}px`;
+      elFoco.style.height = `${tamanho}px`;
+      elFoco.title = `${f.fonte} · ${f.confianca ?? ""}`;
+      new maplibregl.Marker({ element: elFoco, anchor: "center" })
+        .setLngLat([f.lon, f.lat])
+        .addTo(map);
+    });
+  })
+  .catch(() => {});
+
 fetch(`${API}/alertas?horas=168`)
   .then((r) => r.json())
   .then((alertas) => {
