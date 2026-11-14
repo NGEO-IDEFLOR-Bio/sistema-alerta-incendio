@@ -28,6 +28,16 @@ html[data-theme="light"] {
   font-size: 14px;
 }
 
+.link-docs {
+  color: var(--mudo);
+  text-decoration: none;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.link-docs:hover { color: var(--texto); }
+
 * { box-sizing: border-box; }
 
 html, body { margin: 0; height: 100%; font-family: "Inter", system-ui, sans-serif; background: var(--bg); color: var(--texto); }
@@ -76,6 +86,23 @@ html, body { margin: 0; height: 100%; font-family: "Inter", system-ui, sans-seri
   overflow: auto;
   font-size: 13px;
   line-height: 1.5;
+}
+
+.filtros {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--borda);
+}
+
+.filtros select {
+  background: var(--bg);
+  color: var(--texto);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-size: 12px;
 }
 
 .mapa-wrap { position: relative; }
