@@ -137,6 +137,11 @@ html, body { margin: 0; height: 100%; font-family: "Inter", system-ui, sans-seri
 
 .alerta-item small { color: var(--mudo); }
 
+.detalhe-titulo { font-weight: 700; margin-bottom: 8px; font-size: 14px; }
+.detalhe-linha { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px dashed var(--borda); font-size: 12px; }
+.detalhe-linha span { color: var(--mudo); }
+.detalhe-linha strong { font-weight: 600; text-align: right; }
+
 .fogo-marker {
   border-radius: 50%;
   border: 2px solid #fff;
