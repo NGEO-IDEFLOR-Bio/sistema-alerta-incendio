@@ -38,16 +38,27 @@ function mostrarDetalheAlerta(a) {
   if (a.lat != null && a.lon != null) map.flyTo({ center: [a.lon, a.lat], zoom: 8 });
 }
 
+function fmtData(iso) {
+  if (!iso) return "-";
+  try {
+    const d = new Date(iso);
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} UTC`;
+  } catch {
+    return iso;
+  }
+}
+
 function mostrarDetalheFoco(f) {
   detalhe.innerHTML = `
-    <strong>Foco</strong><br>
-    Fonte: ${f.fonte}<br>
-    Satélite: ${f.satelite ?? "-"}<br>
-    Confiança: ${f.confianca ?? "-"}<br>
-    FRP: ${f.frp_mw ?? "-"} MW<br>
-    Raio: ${f.raio_pixel_m ?? "-"} m<br>
-    Aquisição: ${f.acquisition_time ?? "-"}<br>
-    Posição: ${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}
+    <div class="detalhe-titulo">Foco</div>
+    <div class="detalhe-linha"><span>Fonte</span><strong>${f.fonte}</strong></div>
+    <div class="detalhe-linha"><span>Satélite</span><strong>${f.satelite ?? "-"}</strong></div>
+    <div class="detalhe-linha"><span>Confiança</span><strong>${f.confianca ?? "-"}</strong></div>
+    <div class="detalhe-linha"><span>FRP</span><strong>${f.frp_mw ?? "-"} MW</strong></div>
+    <div class="detalhe-linha"><span>Raio</span><strong>${f.raio_pixel_m ?? "-"} m</strong></div>
+    <div class="detalhe-linha"><span>Aquisição</span><strong>${fmtData(f.acquisition_time)}</strong></div>
+    <div class="detalhe-linha"><span>Posição</span><strong>${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}</strong></div>
   `;
   if (f.lat != null && f.lon != null) map.flyTo({ center: [f.lon, f.lat], zoom: 9 });
 }
@@ -144,7 +155,7 @@ fetch(`${API}/focos?limite=2000`)
         mostrarDetalheFoco(f);
         new maplibregl.Popup({ closeOnClick: true, offset: 8 })
           .setLngLat([f.lon, f.lat])
-          .setHTML(`<strong>Foco</strong><br>${f.fonte}<br>conf: ${f.confianca ?? "-"}<br>FRP: ${f.frp_mw ?? "-"} MW`)
+          .setHTML(`<strong>Foco</strong><br>${f.fonte}<br>conf: ${f.confianca ?? "-"}<br>FRP: ${f.frp_mw ?? "-"} MW<br>${fmtData(f.acquisition_time)}`)
           .addTo(map);
       });
       new maplibregl.Marker({ element: elFoco, anchor: "center" })
