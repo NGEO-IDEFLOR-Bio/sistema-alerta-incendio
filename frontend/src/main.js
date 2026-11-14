@@ -116,10 +116,17 @@ fetch(`${API}/alertas?horas=168`)
       lista.appendChild(el);
 
       if (a.lat != null && a.lon != null) {
-        const marker = new maplibregl.Marker({ color: severidadeCor(a.severidade) })
+        const tamanho = Math.max(10, Math.min(28, (a.raio_pixel_m || 375) / 20));
+        const elMarker = document.createElement("div");
+        elMarker.className = "fogo-marker";
+        elMarker.style.width = `${tamanho}px`;
+        elMarker.style.height = `${tamanho}px`;
+        elMarker.style.background = severidadeCor(a.severidade);
+        elMarker.title = `${a.severidade} · ${a.n_focos} focos`;
+        elMarker.addEventListener("click", () => el.click());
+        new maplibregl.Marker({ element: elMarker, anchor: "center" })
           .setLngLat([a.lon, a.lat])
           .addTo(map);
-        marker.getElement().addEventListener("click", () => el.click());
       }
     });
   })
