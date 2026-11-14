@@ -10,6 +10,7 @@
     <header class="barra">
       <div class="marca">NGEO · Alerta de Incêndio Florestal</div>
       <div class="acoes">
+        <a class="link-docs" href="/docs.html">documentação</a>
         <button id="tema" type="button" aria-label="Alternar tema">◐</button>
         <div class="status" id="status">backend: —</div>
       </div>
@@ -18,6 +19,11 @@
     <main class="layout">
       <aside class="painel painel-esq" id="fila">
         <div class="painel-titulo">Fila de alertas</div>
+        <div class="filtros">
+          <select id="f-gerencia"><option value="">todas gerências</option></select>
+          <select id="f-severidade"><option value="">todas severidades</option><option>baixa</option><option>media</option><option>alta</option><option>critica</option></select>
+          <select id="f-tipo"><option value="">todos tipos</option><option>FOCO_EM_UC</option><option>FOCO_PROXIMO_UC</option></select>
+        </div>
         <div class="painel-corpo" id="lista-alertas">sem dados</div>
       </aside>
 
