@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     referencia_zonas: Path = (
         REPO_ROOT.parent / "visualizador" / "data" / "zoneamentos_ucs_estaduais.geojson"
     )
+    #: Limites administrativos (visualizador).
+    referencia_estado: Path = REPO_ROOT.parent / "visualizador" / "data" / "estado.geojson"
+    referencia_municipios: Path = REPO_ROOT.parent / "visualizador" / "data" / "municipios.geojson"
 
     # ---- Fontes de focos --------------------------------------------------
     firms_api_key: str = ""

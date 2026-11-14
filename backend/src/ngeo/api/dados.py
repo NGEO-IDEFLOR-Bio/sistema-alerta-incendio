@@ -209,3 +209,23 @@ def zonas_geojson() -> dict:
         return {"type": "FeatureCollection", "features": []}
     with path.open(encoding="utf-8") as fh:
         return json.load(fh)
+
+
+@router.get("/estado/geojson")
+def estado_geojson() -> dict:
+    settings = get_settings()
+    path = Path(settings.referencia_estado)
+    if not path.exists():
+        return {"type": "FeatureCollection", "features": []}
+    with path.open(encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+@router.get("/municipios/geojson")
+def municipios_geojson() -> dict:
+    settings = get_settings()
+    path = Path(settings.referencia_municipios)
+    if not path.exists():
+        return {"type": "FeatureCollection", "features": []}
+    with path.open(encoding="utf-8") as fh:
+        return json.load(fh)
