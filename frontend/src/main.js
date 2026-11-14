@@ -1,6 +1,8 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import maplibregl from "maplibre-gl";
 
+const API = "http://localhost:8000/api";
+
 const map = new maplibregl.Map({
   container: "map",
   style: "https://demotiles.maplibre.org/style.json",
@@ -9,3 +11,69 @@ const map = new maplibregl.Map({
 });
 
 map.addControl(new maplibregl.NavigationControl(), "top-right");
+
+const status = document.getElementById("status");
+fetch(`${API}/health`)
+  .then((r) => r.json())
+  .then((d) => {
+    status.textContent = `backend: ${d.status ?? "ok"} · alertas ${d.contagens?.alertas ?? 0}`;
+  })
+  .catch(() => {
+    status.textContent = "backend: offline";
+  });
+
+const lista = document.getElementById("lista-alertas");
+const detalhe = document.getElementById("detalhe-uc");
+
+function severidadeCor(s) {
+  const m = { BAIXA: "#7fb069", MEDIA: "#f2c14e", ALTA: "#ff6b35", CRITICA: "#d62828" };
+  return m[String(s).toUpperCase()] || "#8aa0c2";
+}
+
+fetch(`${API}/alertas?horas=168`)
+  .then((r) => r.json())
+  .then((alertas) => {
+    if (!Array.isArray(alertas) || alertas.length === 0) {
+      lista.textContent = "sem alertas";
+      return;
+    }
+    lista.innerHTML = "";
+    alertas.forEach((a) => {
+      const el = document.createElement("div");
+      el.className = "alerta-item";
+      el.style.borderLeft = `3px solid ${severidadeCor(a.severidade)}`;
+      el.innerHTML = `<strong>${a.uc_nome ?? "UC"}</strong><br><small>${a.severidade} · ${a.n_focos} focos · ${a.gerencia_id}</small>`;
+      el.addEventListener("click", () => {
+        detalhe.innerHTML = `<strong>${a.uc_nome}</strong><br>Severidade: ${a.severidade}<br>Confiança: ${a.confianca}<br>Focos: ${a.n_focos}<br>Fontes: ${(a.fontes || []).join(", ")}<br>Zona: ${a.zona_sigla ?? "-"} ${a.zona_texto ?? ""}`;
+        if (a.lat != null && a.lon != null) map.flyTo({ center: [a.lon, a.lat], zoom: 8 });
+      });
+      lista.appendChild(el);
+
+      if (a.lat != null && a.lon != null) {
+        const marker = new maplibregl.Marker({ color: severidadeCor(a.severidade) })
+          .setLngLat([a.lon, a.lat])
+          .addTo(map);
+        marker.getElement().addEventListener("click", () => el.click());
+      }
+    });
+  })
+  .catch(() => {
+    lista.textContent = "falha ao carregar alertas";
+  });
+
+const tempo = document.getElementById("tempo");
+const janela = document.getElementById("janela");
+tempo.addEventListener("input", () => {
+  janela.textContent = `${tempo.value}h`;
+});
+
+const temaBtn = document.getElementById("tema");
+const aplicarTema = (t) => {
+  document.documentElement.dataset.theme = t;
+  temaBtn.textContent = t === "light" ? "☾" : "◐";
+  localStorage.setItem("ngeo-tema", t);
+};
+aplicarTema(localStorage.getItem("ngeo-tema") || "dark");
+temaBtn.addEventListener("click", () => {
+  aplicarTema(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+});

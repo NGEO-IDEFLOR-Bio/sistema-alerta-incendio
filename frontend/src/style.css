@@ -1,2 +1,111 @@
-html, body { margin: 0; padding: 0; height: 100%; }
-#map { position: absolute; inset: 0; }
+:root {
+  --bg: #0b1220;
+  --painel: #111a2e;
+  --borda: #1f2a44;
+  --texto: #e6edf7;
+  --mudo: #8aa0c2;
+  --acento: #ff6b35;
+}
+
+html[data-theme="light"] {
+  --bg: #f4f6fa;
+  --painel: #ffffff;
+  --borda: #d6dce8;
+  --texto: #1a2233;
+  --mudo: #5a6b85;
+  --acento: #e05a2b;
+}
+
+.acoes { display: flex; align-items: center; gap: 10px; }
+
+#tema {
+  background: transparent;
+  border: 1px solid var(--borda);
+  color: var(--texto);
+  border-radius: 6px;
+  padding: 2px 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; height: 100%; font-family: "Inter", system-ui, sans-serif; background: var(--bg); color: var(--texto); }
+
+.barra {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  background: var(--painel);
+  border-bottom: 1px solid var(--borda);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.status { color: var(--mudo); font-size: 12px; font-weight: 400; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 320px 1fr 320px;
+  height: calc(100vh - 44px - 44px);
+}
+
+.painel {
+  background: var(--painel);
+  border-right: 1px solid var(--borda);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.painel-dir { border-right: none; border-left: 1px solid var(--borda); }
+
+.painel-titulo {
+  padding: 10px 12px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--mudo);
+  border-bottom: 1px solid var(--borda);
+}
+
+.painel-corpo {
+  padding: 12px;
+  overflow: auto;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.mapa-wrap { position: relative; }
+
+#map { width: 100%; height: 100%; }
+
+.rodape {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  background: var(--painel);
+  border-top: 1px solid var(--borda);
+}
+
+.scrubber { display: flex; align-items: center; gap: 10px; width: 100%; }
+
+.scrubber input { flex: 1; }
+
+#janela { color: var(--mudo); font-size: 12px; min-width: 40px; text-align: right; }
+
+.alerta-item {
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  background: var(--bg);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.alerta-item:hover { border-color: var(--acento); }
+
+.alerta-item small { color: var(--mudo); }
