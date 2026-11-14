@@ -2,7 +2,7 @@
 
 Roda a migração do Alembic, executa o seed e confere o resultado de ponta a
 ponta. **Pulado** quando não há banco local (ou seja: em CI sem Docker, a
-suíte continua verde, mas esta parte não é exercitada — e isso é dito no
+suíte continua verde, mas esta parte não é exercitada  -  e isso é dito no
 relatório, não escondido).
 """
 

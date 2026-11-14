@@ -180,7 +180,7 @@ def test_ucs_tem_geometria_multipolygon_em_4326() -> None:
 
 @precisa_zonas
 def test_zonas_carregadas_verbatim() -> None:
-    """`sigla` e `zona` entram como o plano escreveu — sem normalizar (D-009)."""
+    """`sigla` e `zona` entram como o plano escreveu  -  sem normalizar (D-009)."""
     zonas = load_zonas(ARQ_ZONAS)
     assert len(zonas) == 252
     # Uma zona sem geometria no arquivo: entra assim mesmo (nada é descartado).
@@ -193,7 +193,7 @@ def test_zonas_carregadas_verbatim() -> None:
 # NOTA: o join espacial sobre os arquivos REAIS roda em SQL (PostGIS), no teste
 # de integracao com o banco (tests/test_db_integration.py). Em Python, o mesmo
 # join sobre os arquivos oficiais leva ~3 min e depende da estrategia de
-# reparo de geometria invalida — por isso o join de producao e em SQL.
+# reparo de geometria invalida  -  por isso o join de producao e em SQL.
 #
 # O que se verifica aqui, sobre os arquivos reais, e que:
 #  - o campo UNIDADE existe e NAO e confiavel (por isso o join e espacial);
@@ -201,7 +201,7 @@ def test_zonas_carregadas_verbatim() -> None:
 #    e esse nome aponta para uma UC cuja geometria nao alcanca (o nome mente).
 @precisa_zonas
 def test_unidade_do_arquivo_de_zonas_e_truncado() -> None:
-    """Issue #23: `UNIDADE` vem truncado — o join por nome é inviável."""
+    """Issue #23: `UNIDADE` vem truncado  -  o join por nome é inviável."""
     unidades = {z.unidade_origem for z in load_zonas(ARQ_ZONAS)}
     truncadas = [u for u in unidades if u and "(" not in u and len(u) < 40]
     assert truncadas, "esperado: unidades com nome truncado na origem"

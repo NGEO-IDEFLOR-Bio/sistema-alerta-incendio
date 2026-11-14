@@ -2,7 +2,7 @@
 
 Critério de dedup: duas leituras são o **mesmo fogo** se
 ``|Δt| ≤ janela_horas`` **e** ``d ≤ max(raio_pixel_m₁, raio_pixel_m₂)``.
-O dedup **agrupa** (não apaga — D-010).
+O dedup **agrupa** (não apaga  -  D-010).
 """
 
 from __future__ import annotations

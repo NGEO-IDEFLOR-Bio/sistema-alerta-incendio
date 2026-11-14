@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 
 class RespostaBanco(BaseModel):
-    """Estado do banco — **sem senha**."""
+    """Estado do banco  -  **sem senha**."""
 
     conectado: bool
     host: str | None = None
@@ -30,7 +30,7 @@ class ContagensHealth(BaseModel):
 class HealthResponse(BaseModel):
     """Health do serviço.
 
-    Resposta tecnica de operação — não é conteúdo de produto (D-011 não se
+    Resposta tecnica de operação  -  não é conteúdo de produto (D-011 não se
     aplica a health check).
     """
 

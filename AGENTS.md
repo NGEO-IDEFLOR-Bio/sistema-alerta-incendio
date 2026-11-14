@@ -1,4 +1,4 @@
-# AGENTS.md — Sistema de Alerta de Incêndio Florestal (IDEFLOR-Bio / NGEO)
+# AGENTS.md  -  Sistema de Alerta de Incêndio Florestal (IDEFLOR-Bio / NGEO)
 
 > Documento **carregado automaticamente** em toda sessão deste repo. Mantenha curto e factual.
 
@@ -30,7 +30,7 @@ sistema_alerta_incendio/
 └── secrets/          credenciais de serviço (NUNCA versionar)
 ```
 
-## Comandos (a definir em BUILD.md — Fase F1)
+## Comandos (a definir em BUILD.md  -  Fase F1)
 
 ```bash
 # ainda não setup; ver BUILD.md
@@ -65,7 +65,7 @@ Se um comando ainda não existe: registre em `ISSUES.md` e **não** declare pron
   responsabilização. (ver `DECISIONS.md` D-003)
 - **Nunca descartar um foco em silêncio.** Todo evento que toca uma UC **gera alerta**.
   A incerteza é **declarada** (severidade, confiança, `possivel_falso_positivo`), nunca
-  escondida por supressão. Falso positivo não se resolve calando — resolve-se graduando
+  escondida por supressão. Falso positivo não se resolve calando  -  resolve-se graduando
   a confiança e entregando o contexto. (D-010)
 - **O sistema não julga o que é permitido.** Quem decide é o **plano de gestão da
   unidade**. A zona do plano entra no alerta como **fato** (verbatim + coordenada),

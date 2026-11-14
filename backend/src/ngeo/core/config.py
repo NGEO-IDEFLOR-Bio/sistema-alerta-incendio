@@ -1,7 +1,7 @@
 """Configuração do NGEO.
 
 Lê o ``.env`` da raiz do repo (gitignored). Todo caminho de arquivo de
-referência é configurável — os arquivos de referência **não** estão no git.
+referência é configurável  -  os arquivos de referência **não** estão no git.
 """
 
 from __future__ import annotations
@@ -67,7 +67,7 @@ class Settings(BaseSettings):
 
     @property
     def database_target(self) -> dict[str, object]:
-        """Alvo do banco **sem senha** — para logs e para o ``/api/health``."""
+        """Alvo do banco **sem senha**  -  para logs e para o ``/api/health``."""
         return {
             "host": self.database_url.split("@")[-1].split(":")[0] or "localhost",
             "porta": self.postgres_port,

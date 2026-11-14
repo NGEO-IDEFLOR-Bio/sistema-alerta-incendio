@@ -1,6 +1,6 @@
-# BUILD — como rodar, verificar e armadilhas do ambiente
+# BUILD  -  como rodar, verificar e armadilhas do ambiente
 
-> Estado: **F1 implementada** (21/10/2026) — PostGIS + Redis + schema Alembic + seeds
+> Estado: **F1 implementada** (21/10/2026)  -  PostGIS + Redis + schema Alembic + seeds
 > + `/api/health`. F2 (ingestão) ainda não implementada.
 > Conforme as fases avançam, ATUALIZE este arquivo no mesmo commit.
 
@@ -52,12 +52,12 @@ referência (`data/`, `../visualizador/data/`) **não** são montados no contain
 ## Verificação (OBRIGATÓRIA antes de commit)
 
 ```powershell
-# raiz do repo — vale para TUDO (backend, scripts, tests): é o unico projeto Python
+# raiz do repo  -  vale para TUDO (backend, scripts, tests): é o unico projeto Python
 python -m pytest -q
 ruff check .
 ruff format --check .
 
-# frontend (a partir da T5) — ainda não existe
+# frontend (a partir da T5)  -  ainda não existe
 cd frontend
 npm run lint
 npm run build
@@ -65,7 +65,7 @@ npm run build
 
 **Sobre a suíte:** 48 testes. Os que dependem do Postgres local são **pulados** se o
 banco não estiver no ar (`docker compose ps` mostra `healthy`). Com o banco no ar, a
-suíte inteira leva **~65 s** — o seed roda duas vezes (idempotência) e custa ~28 s por
+suíte inteira leva **~65 s**  -  o seed roda duas vezes (idempotência) e custa ~28 s por
 vez. Para pular os testes de banco: `python -m pytest -q -m "not banco"`.
 
 **Ferramentas:** Python ≥ 3.12, `pytest` ≥ 8, `ruff` ≥ 0.6 (ambos em `pip install -e ".[dev]"`
@@ -104,9 +104,9 @@ celery -A app.workers.celery_app beat -l info
    caminho **absoluto** ou resolva relativo à raiz do repo no `settings`.
 3. **Google Drive (`H:\Meu Drive\`) é sync, não disco local.** Docker Desktop precisa
    do arquivo compartilhado explicitamente; para volumes, prefira bind mount em caminho
-   local. Também pode dar *file sharing violation* em bind mount do Drive — **não monte
+   local. Também pode dar *file sharing violation* em bind mount do Drive  -  **não monte
    `H:\Meu Drive` dentro do container**.
-4. **Postgres e porta 5432.** Já havia um Postgres local na 5432 (21/10/2026) — o
+4. **Postgres e porta 5432.** Já havia um Postgres local na 5432 (21/10/2026)  -  o
    compose usa **5433**. Ajustar `POSTGRES_PORT` e `DATABASE_URL` juntos.
    `POSTGRES_PORT`/`REDIS_PORT` controlam o bind; o container sempre escuta em 5432/6379
    dentro do compose.
@@ -124,5 +124,5 @@ celery -A app.workers.celery_app beat -l info
    A geometria é gravada já saneada (`ST_MakeValid`) na carga. O **join espacial roda
    em SQL**, não em Python: em Python o mesmo join leva ~3 min (e depende da
    estratégia de reparo); em SQL, a carga completa leva ~28 s.
-10. **`ST_MakeValid` custa ~21 s** nas 252 zonas — é o custo dominante da carga. Não
+10. **`ST_MakeValid` custa ~21 s** nas 252 zonas  -  é o custo dominante da carga. Não
    repetir por par de geometria.

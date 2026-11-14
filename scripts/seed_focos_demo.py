@@ -5,20 +5,19 @@ from __future__ import annotations
 import json
 import random
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend" / "src"))
 
 from geoalchemy2.shape import from_shape
-from shapely.geometry import Point, shape
-
 from ngeo.core.config import get_settings
 from ngeo.db.base import build_engine, build_session_factory
 from ngeo.db.orm import Foco
+from shapely.geometry import Point, shape
 
-random.seed(42)
 SETTINGS = get_settings()
+random.seed(42)
 UCS_PATH = SETTINGS.referencia_ucs
 
 engine = build_engine()
@@ -51,7 +50,7 @@ for feat in gj["features"][:6]:
             satelite="N20",
             satelite_codigo="N20",
             versao_produto="v1",
-            acquisition_time=datetime.now(timezone.utc),
+            acquisition_time=datetime.now(UTC),
             lat=float(pt.y),
             lon=float(pt.x),
             geom=from_shape(pt, srid=4326),

@@ -3,7 +3,7 @@
 - **Gerências**: as 9 do registro DGMUC (PLANO §5.9).
 - **UCs**: as 29 do arquivo de shapes, com o ``id`` oficial preservado.
 - **Zonas**: as 252 do zoneamento, **verbatim** (D-009), com ``uc_id`` resolvido
-  por **sobreposição espacial no PostGIS** (issue #23) — nunca pelo campo
+  por **sobreposição espacial no PostGIS** (issue #23)  -  nunca pelo campo
   ``UNIDADE``, que vem truncado.
 
 O join fica em SQL de propósito: `ST_MakeValid`/`ST_Intersection` do PostGIS são
@@ -162,15 +162,15 @@ def seed_zonas(session: Session, path: Path) -> dict[str, Any]:
     # inválida (auto-interseção) em algumas features.
     # --- Join espacial (issue #23) -----------------------------------------
     # Regra do PLANO/T1: **centroide contido** ou, na falta, **maior area de
-    # intersecao**. Nunca pelo campo `UNIDADE` (truncado — e, em 9 casos, Wrong).
+    # intersecao**. Nunca pelo campo `UNIDADE` (truncado  -  e, em 9 casos, Wrong).
     #
     # A geometria foi sanitizada na carga (ST_MakeValid), porque os arquivos do
     # IDEFLOR tem auto-intersecao e o `ST_Intersection` lanca TopologyException
-    # com a geometria crua. Sanear as 252 zonas custa ~21 s — aceitavel numa
+    # com a geometria crua. Sanear as 252 zonas custa ~21 s  -  aceitavel numa
     # carga, inviavel se repetido por par.
     #
     # A auditoria do join fica em `join_n_candidatas`: quantas UCs a zona
-    # toca. Uma zona que toca 3 UCs e um mosaico — e precisa de revisao.
+    # toca. Uma zona que toca 3 UCs e um mosaico  -  e precisa de revisao.
     session.execute(
         text(
             """
@@ -261,14 +261,14 @@ def seed_zonas(session: Session, path: Path) -> dict[str, Any]:
 
 
 # --------------------------------------------------------------------------- #
-# Fontes (proveniência, licença, atribuição — PLANO §5.11)
+# Fontes (proveniência, licença, atribuição  -  PLANO §5.11)
 # --------------------------------------------------------------------------- #
 
 #: Metadados verificados em `docs/ESTADO_DA_ARTE.md` (21/10/2026).
 FONTES_CONHECIDAS: tuple[dict[str, Any], ...] = (
     {
         "fonte": "FIRMS_VIIRS",
-        "nome": "NASA FIRMS — VIIRS (375 m)",
+        "nome": "NASA FIRMS  -  VIIRS (375 m)",
         "produto": "VIIRS_NOAA20_NRT",
         "resolucao_m": 375,
         "latencia_horas": 3,
@@ -288,7 +288,7 @@ FONTES_CONHECIDAS: tuple[dict[str, Any], ...] = (
     },
     {
         "fonte": "FIRMS_MODIS",
-        "nome": "NASA FIRMS — MODIS (1 km)",
+        "nome": "NASA FIRMS  -  MODIS (1 km)",
         "produto": "MODIS_NRT",
         "resolucao_m": 1000,
         "latencia_horas": 3,
@@ -317,7 +317,7 @@ FONTES_CONHECIDAS: tuple[dict[str, Any], ...] = (
             "GOES-R Algorithm Working Group and GOES-R Program Office, (2018): NOAA GOES-R "
             "Series Advanced Baseline Imager (ABI) Level 2 Fire/Hot Spot Characterization (FDC)."
         ),
-        "licenca": "NOAA data — sem copyright (US Government Work)",
+        "licenca": "NOAA data  -  sem copyright (US Government Work)",
         "chave_requerida": False,
         "versao_produto_atual": None,
         "observacao": (
@@ -327,15 +327,15 @@ FONTES_CONHECIDAS: tuple[dict[str, Any], ...] = (
     },
     {
         "fonte": "INPE_QUEIMADAS",
-        "nome": "INPE — Programa Queimadas / BDQueimadas",
+        "nome": "INPE  -  Programa Queimadas / BDQueimadas",
         "produto": "FOCOS_QUEBIMADAS",
         "resolucao_m": 375,
         "latencia_horas": 0.17,
         "intervalo_minutos": 10,
         "url": "https://data.inpe.br/queimadas/dados-abertos/",
         "termos_url": "https://data.inpe.br/queimadas/",
-        "atribuicao_requerida": "Programa Queimadas do INPE — Dados Abertos para Uso Publico",
-        "licenca": "NÃO VERIFICADA — texto legal do INPE pendente (issue #07)",
+        "atribuicao_requerida": "Programa Queimadas do INPE  -  Dados Abertos para Uso Publico",
+        "licenca": "NÃO VERIFICADA  -  texto legal do INPE pendente (issue #07)",
         "chave_requerida": False,
         "versao_produto_atual": None,
         "observacao": (
@@ -351,7 +351,7 @@ FONTES_CONHECIDAS: tuple[dict[str, Any], ...] = (
         "url": "https://brasil.mapbiomas.org/en/mapbiomas-fogo/",
         "termos_url": "https://brasil.mapbiomas.org/wp-content/uploads/sites/4/2026/05/ATBD-MapBiomas-Fogo-Colecao-5.pdf",
         "atribuicao_requerida": "MapBiomas Fire Collection 5 (Landsat 30 m)",
-        "licenca": "NÃO VERIFICADA — licença especifica pendente (issue #07)",
+        "licenca": "NÃO VERIFICADA  -  licença especifica pendente (issue #07)",
         "chave_requerida": False,
         "versao_produto_atual": "5.1",
         "observacao": "ROTULO da frente A (anual/mensal). NAO e deteccao NRT.",

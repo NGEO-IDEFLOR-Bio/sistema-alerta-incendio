@@ -226,7 +226,7 @@ tempo.addEventListener("input", () => {
 const temaBtn = document.getElementById("tema");
 const aplicarTema = (t) => {
   document.documentElement.dataset.theme = t;
-  temaBtn.textContent = t === "light" ? "☾" : "◐";
+  temaBtn.textContent = t === "light" ? "" : "◐";
   localStorage.setItem("ngeo-tema", t);
 };
 aplicarTema(localStorage.getItem("ngeo-tema") || "dark");

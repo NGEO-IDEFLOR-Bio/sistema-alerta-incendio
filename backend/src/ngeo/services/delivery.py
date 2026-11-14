@@ -1,4 +1,4 @@
-"""Entrega multi-canal (F4) — registry, canais e template.
+"""Entrega multi-canal (F4)  -  registry, canais e template.
 
 Cada canal implementa a interface `CanalEntrega`. Toda tentativa de entrega é
 registrada em `entregas` (append-only) pelo orquestrador; aqui ficam o envio e
@@ -161,7 +161,7 @@ class TelegramCanal:
 
 
 class WhatsAppCanal:
-    """Socket pronto — implementação real depende de número/credenciais (Meta Cloud API)."""
+    """Socket pronto  -  implementação real depende de número/credenciais (Meta Cloud API)."""
 
     nome = "whatsapp"
 
@@ -199,7 +199,7 @@ def _posicao(alerta: Any) -> tuple[float | None, float | None]:
 
 
 def renderizar_alerta(alerta: Any) -> tuple[str, str]:
-    """Gera (assunto, corpo) — só fatos (D-011). Coordenada decimal + UTM."""
+    """Gera (assunto, corpo)  -  só fatos (D-011). Coordenada decimal + UTM."""
     uc_nome = _attr(alerta, "uc_nome", None) or "UC nao informada"
     severidade = str(_attr(alerta, "severidade", "")).upper()
     confianca = str(_attr(alerta, "confianca", "")).upper()
@@ -215,10 +215,10 @@ def renderizar_alerta(alerta: Any) -> tuple[str, str]:
     else:
         data_txt = str(gerado_em) if gerado_em else ""
 
-    assunto = f"FOCO DETECTADO — {uc_nome} — {severidade}"
+    assunto = f"FOCO DETECTADO  -  {uc_nome}  -  {severidade}"
 
     linhas: list[str] = []
-    linhas.append(f"FOCO DETECTADO — {data_txt} BRT".strip())
+    linhas.append(f"FOCO DETECTADO  -  {data_txt} BRT".strip())
     linhas.append(f"UC ........ {uc_nome}")
     if zona_disponivel and (zona_sigla or zona_texto):
         linhas.append(f"Zona ....... {zona_sigla or ''} {zona_texto or ''}".rstrip())

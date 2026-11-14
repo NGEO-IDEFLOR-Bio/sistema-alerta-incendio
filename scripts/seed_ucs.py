@@ -3,7 +3,7 @@
     python scripts/seed_ucs.py
 
 O nome vem de ``nome_`` (o ``name`` parece truncado em alguns casos) e a
-sigla da gerência é **normalizada** (issue #21 — o defeito é de publicação no
+sigla da gerência é **normalizada** (issue #21  -  o defeito é de publicação no
 portal do IDEFLOR e todo re-download o reintroduz).
 """
 

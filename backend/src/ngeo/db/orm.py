@@ -1,6 +1,6 @@
 """Modelos ORM do schema canônico (PLANO_ARQUITETURA.md §5).
 
-Fonte da verdade: `PLANO_ARQUITETURA.md` §5 (revisado em 21/10/2026 — T0/D-014).
+Fonte da verdade: `PLANO_ARQUITETURA.md` §5 (revisado em 21/10/2026  -  T0/D-014).
 Nada aqui interpreta o zoneamento do plano de gestão: as zonas entram
 **verbatim** (D-009).
 """
@@ -53,7 +53,7 @@ class Uc(Base):
     __tablename__ = "ucs"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    #: `id` sequencial do arquivo oficial do IDEFLOR (1..29) — preservado.
+    #: `id` sequencial do arquivo oficial do IDEFLOR (1..29)  -  preservado.
     id_oficial: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
     nome: Mapped[str] = mapped_column(Text, nullable=False)
     categoria: Mapped[str | None] = mapped_column(String(32), nullable=True)
@@ -74,7 +74,7 @@ class Uc(Base):
 
 
 class UcZona(Base):
-    """Zona de plano de gestão — **VERBATIM** (D-009).
+    """Zona de plano de gestão  -  **VERBATIM** (D-009).
 
     `sigla` NÃO é global (`ZA` = duas coisas diferentes em planos diferentes) e
     nunca é chave de regra. `uc_id` é resolvido por **sobreposição espacial**
@@ -91,11 +91,11 @@ class UcZona(Base):
     sigla: Mapped[str | None] = mapped_column(Text, nullable=True)
     #: Texto original do plano.
     zona: Mapped[str | None] = mapped_column(Text, nullable=True)
-    #: Nome da unidade **como veio no arquivo** (truncado na origem) — auditável.
+    #: Nome da unidade **como veio no arquivo** (truncado na origem)  -  auditável.
     unidade_origem: Mapped[str | None] = mapped_column(Text, nullable=True)
     area_ha: Mapped[float | None] = mapped_column(Float, nullable=True)
     #: Auditoria do join espacial: metodo aplicado e quantas UCs a zona toca.
-    #: Uma zona que toca varias UCs e um mosaico — e precisa de revisao.
+    #: Uma zona que toca varias UCs e um mosaico  -  e precisa de revisao.
     join_metodo: Mapped[str | None] = mapped_column(String(32), nullable=True)
     join_n_candidatas: Mapped[int | None] = mapped_column(Integer, nullable=True)
     # GEOMETRY (e nao POLYGON): 44 das 252 zonas do arquivo sao MultiPolygon.
@@ -133,7 +133,7 @@ class FocoGrupo(Base):
     derivacao: Mapped[str] = mapped_column(Text, nullable=False, default="dedup_v1")
 
     # Dois caminhos de FK entre `focos` e `focos_grupos` (grupo_id e
-    # leitura_representante_id) — o caminho precisa ser explicito.
+    # leitura_representante_id)  -  o caminho precisa ser explicito.
     focos: Mapped[list[Foco]] = relationship(back_populates="grupo", foreign_keys="Foco.grupo_id")
 
 
@@ -238,7 +238,7 @@ class Alerta(Base):
     fontes_concordantes: Mapped[list[str]] = mapped_column(
         ARRAY(Text), nullable=False, default=list
     )
-    # Contexto do plano de gestão — VERBATIM, pode ser nulo (D-009/D-011).
+    # Contexto do plano de gestão  -  VERBATIM, pode ser nulo (D-009/D-011).
     zona_sigla: Mapped[str | None] = mapped_column(Text, nullable=True)
     zona_texto: Mapped[str | None] = mapped_column(Text, nullable=True)
     zona_disponivel: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
@@ -257,7 +257,7 @@ class Alerta(Base):
 
 
 class Entrega(Base):
-    """Log de envio — append-only (PLANO §5.4)."""
+    """Log de envio  -  append-only (PLANO §5.4)."""
 
     __tablename__ = "entregas"
 
@@ -278,7 +278,7 @@ class Entrega(Base):
 
 
 class ConfigAlerta(Base):
-    """Protocolo por Gerência Regional — versionado (D-003)."""
+    """Protocolo por Gerência Regional  -  versionado (D-003)."""
 
     __tablename__ = "config_alerta"
     __table_args__ = (
@@ -325,7 +325,7 @@ class Fonte(Base):
 
 
 class ParametroDedup(Base):
-    """Parâmetros de dedup/cluster — configuráveis e versionados (D-013)."""
+    """Parâmetros de dedup/cluster  -  configuráveis e versionados (D-013)."""
 
     __tablename__ = "parametros_dedup"
 

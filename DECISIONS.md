@@ -1,11 +1,11 @@
-# DECISIONS — decisões de escopo e arquitetura
+# DECISIONS  -  decisões de escopo e arquitetura
 
 > Cada decisão: data, o que, por quê, e o que ela **implica**. Data em DD/MM/AAAA.
-> Mudou de ideia? Não apague — registre a supersessão.
+> Mudou de ideia? Não apague  -  registre a supersessão.
 
 ---
 
-## D-001 — Frontend usa MapLibre GL JS (não Leaflet)
+## D-001  -  Frontend usa MapLibre GL JS (não Leaflet)
 
 **Data:** 21/10/2026 · **Status:** vigente
 
@@ -14,7 +14,7 @@ existente permanece em Leaflet.
 
 **Por quê:** MapLibre renderiza melhor camadas densas (heatmap de focos, rasters de risco),
 tem `heatmap` nativo, `queryRenderedFeatures` para identify, e suporta tiles vetoriais
-(MVT) — que é o que o backend vai servir.
+(MVT)  -  que é o que o backend vai servir.
 
 **Implica:**
 - App **separado** do `visualizador` (código de mapa não é compartilhado; só o design system).
@@ -25,13 +25,13 @@ tem `heatmap` nativo, `queryRenderedFeatures` para identify, e suporta tiles vet
 
 ---
 
-## D-002 — Duas frentes analíticas em paralelo
+## D-002  -  Duas frentes analíticas em paralelo
 
 **Data:** 21/10/2026 · **Status:** vigente
 
 **O quê:** o projeto ataca **as duas** frentes preditivas, sobre a mesma espinha de dados:
-- **Frente A — Risco de ignição:** P(fogo na UC nos próximos N dias). ML + SHAP.
-- **Frente B — Propagação (nowcast):** onde o fogo ativo vai chegar nas próximas 6–24 h.
+- **Frente A  -  Risco de ignição:** P(fogo na UC nos próximos N dias). ML + SHAP.
+- **Frente B  -  Propagação (nowcast):** onde o fogo ativo vai chegar nas próximas 6–24 h.
 
 **Por quê:** as duas respondem perguntas diferentes do gestor e usam a mesma ingestão,
 o mesmo banco e o mesmo painel. Separá-las adia o valor.
@@ -45,7 +45,7 @@ o mesmo banco e o mesmo painel. Separá-las adia o valor.
 
 ---
 
-## D-003 — Alerta termina na notificação; sem máquina de estados
+## D-003  -  Alerta termina na notificação; sem máquina de estados
 
 **Data:** 21/10/2026 · **Status:** vigente
 
@@ -64,11 +64,11 @@ errado e atravessa a fronteira institucional.
 - O produto passa a ser medido por **precisão do alerta** (taxa de falso positivo
   percebido) e por **cobertura** (focos com alerta emitido), não por SLA de atendimento.
 - Consequência de projeto: o **clustering/dedup** deixa de ser "etapa de máquina de estados"
-  e vira **filtro de qualidade** — é onde vive o controle de falso positivo.
+  e vira **filtro de qualidade**  -  é onde vive o controle de falso positivo.
 
 ---
 
-## D-004 — Todas as fontes de focos
+## D-004  -  Todas as fontes de focos
 
 **Data:** 21/10/2026 · **Status:** vigente
 
@@ -89,7 +89,7 @@ MONITORQUEIMADAS e GOES-16 via AWS Open Data. Todas desde o início.
 
 ---
 
-## D-005 — Design system compartilhado no repo `ngeo-ds`
+## D-005  -  Design system compartilhado no repo `ngeo-ds`
 
 **Data:** 21/10/2026 · **Status:** vigente
 
@@ -105,11 +105,11 @@ diferentes, com fontes e logos duplicados e nomes inconsistentes
 - O dashboard novo consome `ngeo-ds` desde o dia 1.
 - `maps` e `visualizador` migram em **sessões separadas** depois (issues #08, #09).
 - Precisa de **escala semântica de severidade** (baixa/média/alta/crítica) e de **rampa
-  de calor perceptualmente uniforme** (não vermelho-amarelo-verde) — ver issue #10.
+  de calor perceptualmente uniforme** (não vermelho-amarelo-verde)  -  ver issue #10.
 
 ---
 
-## D-006 — Separação entre sistema e pesquisa
+## D-006  -  Separação entre sistema e pesquisa
 
 **Data:** 21/10/2026 · **Status:** vigente
 
@@ -122,41 +122,41 @@ validade).
 
 **Implica:**
 - O sistema consome o modelo como **artefato versionado** (binário + `model_card.json`).
-- O modelo entra em produção via *pull request* com card revisado — não via deploy manual.
+- O modelo entra em produção via *pull request* com card revisado  -  não via deploy manual.
 
 ---
 
-## D-007 — Roteamento do alerta é por Gerência Regional (DGMUC)
+## D-007  -  Roteamento do alerta é por Gerência Regional (DGMUC)
 
-**Data:** 21/10/2026 · **Status:** vigente — **dependência resolvida**
+**Data:** 21/10/2026 · **Status:** vigente  -  **dependência resolvida**
 
 **O quê:** cada alerta é roteado à Gerência Regional que responde pela área.
 
 **Por quê:** é quem executa o protocolo de ação. Sem isso a notificação não tem dono.
 
 **Implica:** o mapeamento UC → Gerência Regional (DGMUC) foi fornecido em
-`data/shapes_de_todas_as_unidades_com_gerencia.geojson` — 29 UCs, 9 gerências,
+`data/shapes_de_todas_as_unidades_com_gerencia.geojson`  -  29 UCs, 9 gerências,
 `id` sequencial 1..29. Digest e procedência em `data/README.md`.
 
 **Fonte oficial verificada (21/10/2026):** a página "Shapes de cada unidade" do portal
 IDEFLOR-Bio (<https://ideflorbio.pa.gov.br/shapes-de-cada-unidade>) publica exatamente
-as **9** gerências — GRA (2 UCs), GRB (4), GRCN-I (2), GRCN-II (5), GRCN-III (2),
+as **9** gerências  -  GRA (2 UCs), GRB (4), GRCN-I (2), GRCN-II (5), GRCN-III (2),
 Marajó (2), GRNE (4), GRTUC (3), GRX (5) = **29**, casando 1:1 com o shapefile. O
 portal as chama "Região Administrativa" no menu. A estrutura do repo `maps`, que
 publicava GRMR, GRET, GRBA e GRT, **não tinha respaldo no cadastro oficial** e foi
 corrigida (commit `618feae`).
 
-⚠️ A sigla vem com **L minúsculo** no lugar do I romano (`GRCN-l`, `GRCN-ll`,
-`GRCN-lll`) — e o defeito está **no cadastro oficial**, não só no arquivo local: o
+️ A sigla vem com **L minúsculo** no lugar do I romano (`GRCN-l`, `GRCN-ll`,
+`GRCN-lll`)  -  e o defeito está **no cadastro oficial**, não só no arquivo local: o
 portal grafa "Calha Norte l/ll/lll" e repete a mesma substituição em `UMF l/ll/lll`.
 **Normalização no seed é obrigatória**, com teste de integridade (29 UCs / 9 gerências)
-— sem isso o roteamento falha em silêncio. Issues #21 (corrigido localmente) e #29
+ -  sem isso o roteamento falha em silêncio. Issues #21 (corrigido localmente) e #29
 (correção upstream).
 
 
 ---
 
-## D-009 — O zoneamento de plano de manejo é contexto que aponta para o plano, não filtro
+## D-009  -  O zoneamento de plano de manejo é contexto que aponta para o plano, não filtro
 
 **Data:** 21/10/2026 · **Status:** vigente (revisado na mesma data)
 
@@ -165,10 +165,10 @@ portal grafa "Calha Norte l/ll/lll" e repete a mesma substituição em `UMF l/ll
 
 **Por quê (duas razões):**
 
-1. **O sistema sempre alerta — mesmo em zona de manejo.** Quem diz o que pode ou não
+1. **O sistema sempre alerta  -  mesmo em zona de manejo.** Quem diz o que pode ou não
    pode é o **plano de gestão da unidade**, não o software. A zona entra no alerta como
    *contexto e ponteiro* para o instrumento que governa aquela área, não como critério
-   de supressão. Suprimir alerta por zona seria o sistema decidindo o que é permitido —
+   de supressão. Suprimir alerta por zona seria o sistema decidindo o que é permitido  - 
    competência que não é dele (coerente com D-003: o NGEO notifica, a gerência executa).
 2. **Não existe taxonomia global de zonas.** Cada plano de gestão nomeia e define as
    suas próprias zonas. `SIGLA` não é global: `ZA` = "Alta Intervenção" em
@@ -186,40 +186,40 @@ portal grafa "Calha Norte l/ll/lll" e repete a mesma substituição em `UMF l/ll
   Issue #23.
 - O alerta **informa a zona e a coordenada. Só.** Sem "verificar antes de agir", sem
   lembrete sobre o plano, sem interpretação. O gestor sabe qual é o plano da própria
-  unidade — chamá-lo de instruir é chamar de imbecil (D-011).
-- Zona de Amortecimento (ZA) existe para poucas UCs — não é universal. Issue #25.
+  unidade  -  chamá-lo de instruir é chamar de imbecil (D-011).
+- Zona de Amortecimento (ZA) existe para poucas UCs  -  não é universal. Issue #25.
 - **A zona não é feature** da frente A. O confundidor "fogo de manejo" nos rótulos
   permanece como **limitação declarada**, não como problema resolvido (§10).
 
 
 ---
 
-## D-011 — O sistema entrega instrumento, não instrução
+## D-011  -  O sistema entrega instrumento, não instrução
 
 **Data:** 21/10/2026 · **Status:** vigente
 
-**O quê:** nenhum artefato do sistema — alerta, painel, mensagem, documento — **instrui,
+**O quê:** nenhum artefato do sistema  -  alerta, painel, mensagem, documento  -  **instrui,
 lembra, explica ou interpreta**. O sistema entrega **material factual** para tomada de
 decisão rápida; a leitura e a ação são do destinatário.
 
 **Por quê:** o destinatário é gestor de gerência regional do IDEFLOR-Bio. Ele conhece a
 unidade, o plano de gestão, o terreno e o que é um foco de calor. Um sistema que
-reescreve o plano para o gestor, ou que explica o básico, é paternalismo — e pior, é
+reescreve o plano para o gestor, ou que explica o básico, é paternalismo  -  e pior, é
 ruído que atrasa a decisão no momento em que ela precisa ser rápida.
 
 **Implica:**
-- **Alerta:** só fatos — UC, zona (verbatim), coordenada (decimal + UTM), horário,
+- **Alerta:** só fatos  -  UC, zona (verbatim), coordenada (decimal + UTM), horário,
   severidade, confiança, nº de focos, fontes, link do mapa. Sem imperativo, sem
   "atenção", sem "recomenda-se", sem definição de termo técnico, sem lembrete de plano.
-- **Sem "quem é o responsável" no corpo da mensagem** — o roteamento já entrega à
+- **Sem "quem é o responsável" no corpo da mensagem**  -  o roteamento já entrega à
   gerência certa. Fica no registro.
 - **Sem "ref_plano"** no payload do alerta: apontar para o plano é o começo da
   instrução. A zona entra como informação verbatim e só.
 - **Interface:** o app abre no mapa. Sem landing page, sem hero, sem scroll-telling,
   sem CTA institucional, sem parágrafo explicativo, sem tooltip que defina termo.
-  Legenda de mapa é dado, não narrativa — permanece. Densidade alta, rótulos técnicos.
+  Legenda de mapa é dado, não narrativa  -  permanece. Densidade alta, rótulos técnicos.
 - **Dashboard** é ferramenta de trabalho, não vitrine institucional.
-- **Escala de severidade permanece** — é uma leitura derivada da evidência, útil e
+- **Escala de severidade permanece**  -  é uma leitura derivada da evidência, útil e
   factual, não uma instrução. Mas os fatos brutos vão junto, para o gestor re-derivar.
 - **O portal público / scrollytelling saiu do plano** (F9 removido). Se um dia
   precisar, é artefato da frente A, fora do caminho crítico.
@@ -229,12 +229,12 @@ ruído que atrasa a decisão no momento em que ela precisa ser rápida.
 
 ---
 
-## D-010 — O sistema nunca descarta um foco em silêncio; ele classifica a confiança
+## D-010  -  O sistema nunca descarta um foco em silêncio; ele classifica a confiança
 
 **Data:** 21/10/2026 · **Status:** vigente
 
 **O quê:** todo evento de fogo que toca uma UC **gera alerta**. O que muda é a
-**severidade** e a **confiança** declaradas no alerta — não a existência do alerta.
+**severidade** e a **confiança** declaradas no alerta  -  não a existência do alerta.
 
 **Por quê:** supressão silenciosa destrói confiança mais rápido que excesso de alerta.
 O gestor precisa poder confiar que "não recebi nada" significa "não houve nada", não
@@ -256,7 +256,7 @@ O gestor precisa poder confiar que "não recebi nada" significa "não houve nada
 
 ---
 
-## D-012 — Fontes de focos: primária, fallback e ordem de implementação
+## D-012  -  Fontes de focos: primária, fallback e ordem de implementação
 
 **Data:** 21/10/2026 · **Status:** vigente (completa D-004)
 
@@ -267,8 +267,8 @@ O gestor precisa poder confiar que "não recebi nada" significa "não houve nada
 | Papel | Fonte | Por quê |
 | :--- | :--- | :--- |
 | **Primária de detecção (alta resolução)** | **FIRMS VIIRS** (`VIIRS_NOAA20_NRT`, com `VIIRS_NOAA21_NRT` e `VIIRS_SNPP_NRT`) | 375 m; **< 3 h** de latência para o mundo todo; cobertura do Pará **confirmada por coleta real** (§7 do ESTADO_DA_ARTE); gratuito, com MAP_KEY |
-| **Primária de recência (alta cadência)** | **NOAA GOES ABI L2 FDC** (`ABI-L2-FDC`, bucket público `noaa-goes16`) | FHS a cada **10 min**; cobre as Américas (Pará incluído). É o único caminho para "o fogo ainda está lá?" — mas 2 km e **viés de terreno não corrigido** |
-| **Fallback / fonte independente parcial** | **INPE — Programa Queimadas / BDQueimadas** (focos a cada 10 min, CSV/KML/GeoServer WFS-WMS, **sem autenticação**) | Processa **10 satélites** próprios (inclui GOES, MetOp B/C, Meteosat). ⚠️ **Não é 100% independente do FIRMS**: o INPE também incorpora cobertura FIRMS. É fallback de *formato e de sensor*, não de cadeia |
+| **Primária de recência (alta cadência)** | **NOAA GOES ABI L2 FDC** (`ABI-L2-FDC`, bucket público `noaa-goes16`) | FHS a cada **10 min**; cobre as Américas (Pará incluído). É o único caminho para "o fogo ainda está lá?"  -  mas 2 km e **viés de terreno não corrigido** |
+| **Fallback / fonte independente parcial** | **INPE  -  Programa Queimadas / BDQueimadas** (focos a cada 10 min, CSV/KML/GeoServer WFS-WMS, **sem autenticação**) | Processa **10 satélites** próprios (inclui GOES, MetOp B/C, Meteosat). ️ **Não é 100% independente do FIRMS**: o INPE também incorpora cobertura FIRMS. É fallback de *formato e de sensor*, não de cadeia |
 | **Fallback de resolução (1 km)** | **FIRMS MODIS** (`MODIS_NRT`) | 1 km, mesma chave, mesma latência; serve para **confirmar persistência** quando o VIIRS falha (nuvem) |
 | **Rótulo histórico (frente A)** | **MapBiomas Fogo** (30 m, Landsat, 1985–2025) + **MCD64A1 v6.1** + **dNBR** (Landsat C2 L2 / Sentinel-2 L2A) | Área queimada, não detecção NRT |
 | **Risco meteorológico (baseline comparativo)** | **Risco de Fogo do INPE** (FWI observado + previsão 3 dias) | Já existe, é público e é o *baseline* contra o qual a frente A precisa se posicionar |
@@ -278,55 +278,55 @@ O gestor precisa poder confiar que "não recebi nada" significa "não houve nada
 
 | Premissa | Correção |
 | :--- | :--- |
-| `INPE_MONITORQUEIMADAS` | **Não existe com esse nome.** O INPE mantém o **Programa Queimadas / BDQueimadas**, com **dados abertos e sem chave**. O adapter `inpe.py` passa a ler de lá. `INPE_API_KEY` do `.env.example` **não tem** contraparte real — remover |
+| `INPE_MONITORQUEIMADAS` | **Não existe com esse nome.** O INPE mantém o **Programa Queimadas / BDQueimadas**, com **dados abertos e sem chave**. O adapter `inpe.py` passa a ler de lá. `INPE_API_KEY` do `.env.example` **não tem** contraparte real  -  remover |
 | `MapBiomas Alerta` como fonte de fogo | É **desmatamento**. O produto de fogo é **MapBiomas Fogo** (anual/mensal) |
 | `FIRMS_GOES` / `GOES16_ABI` como SOURCE do FIRMS | O `/api/area` **não lista GOES** (`GOES_NRT` só aparece em `/api/data_availability`). O caminho de GOES é o **produto NOAA `ABI-L2-FDC`**, adapter próprio |
-| `GOES-16` | **Foi substituído pelo GOES-19 como GOES East em 07/04/2025.** O adapter nomeia o **sensor** que vier no payload, não o satélite presumido. O INPE ainda rotula "GOES-16 BR" — não copiar esse rótulo |
+| `GOES-16` | **Foi substituído pelo GOES-19 como GOES East em 07/04/2025.** O adapter nomeia o **sensor** que vier no payload, não o satélite presumido. O INPE ainda rotula "GOES-16 BR"  -  não copiar esse rótulo |
 | `MCD14DL` como LST | É **fogo ativo MODIS NRT**. LST diária = **MOD11A1 / MYD11A1** |
 | "SAF/EDMI" | Sigla **não verificada**. Usar índices reais: SPI/SPEI/scPDSI/MCWD (JRC) + ANA "Monitor de Secas" + CEMADEN |
-| "ITU-R BT.839" | **Não localizada** (T.839 da ITU-T é JPEG XR). O padrão real de mensagem de alerta é **CAP — ITU-T X.1303 / OASIS CAP v1.2** (ver D-014) |
+| "ITU-R BT.839" | **Não localizada** (T.839 da ITU-T é JPEG XR). O padrão real de mensagem de alerta é **CAP  -  ITU-T X.1303 / OASIS CAP v1.2** (ver D-014) |
 
 ### 12.3 Ordem de implementação dos adapters
 
-1. `firms.py` — VIIRS NOAA-20 NRT (já provado por coleta real em 21/10/2026: 811 registros,
+1. `firms.py`  -  VIIRS NOAA-20 NRT (já provado por coleta real em 21/10/2026: 811 registros,
    14 colunas). Base: `scripts/probe_firms.py`.
-2. `inpe.py` — Programa Queimadas (CSV público). **Independência real do FIRMS** precisa ser
+2. `inpe.py`  -  Programa Queimadas (CSV público). **Independência real do FIRMS** precisa ser
    verificada na F2 (o INPE processa sensores próprios).
-3. `goes_abi.py` — NOAA `ABI-L2-FDC` do bucket `noaa-goes16`. Alto valor (10 min) e
-   **alto risco** (viés de terreno; coordenada deslocada em relevo — marcar no registro).
-4. `firms.py` (segunda rota) — MODIS NRT, para confirmação por sensor de resolução menor.
-5. `mapbiomas.py` / `dnb.r` — **frente A**, não F2.
+3. `goes_abi.py`  -  NOAA `ABI-L2-FDC` do bucket `noaa-goes16`. Alto valor (10 min) e
+   **alto risco** (viés de terreno; coordenada deslocada em relevo  -  marcar no registro).
+4. `firms.py` (segunda rota)  -  MODIS NRT, para confirmação por sensor de resolução menor.
+5. `mapbiomas.py` / `dnb.r`  -  **frente A**, não F2.
 
 ### 12.4 Implica
 
 - **D-004 é mantida** (multi-fonte desde o início) e **corrigida quanto aos nomes**.
 - A cadeia tem **dois** caminhos de dados com **latências diferentes** (NRT < 3 h e GOES
-  10 min) — o schema canônico precisa suportar explicitamente "releitura" do mesmo fogo
+  10 min)  -  o schema canônico precisa suportar explicitamente "releitura" do mesmo fogo
   por sensores distintos (D-013).
 - **Chave FIRMS**: obtida em 21/10/2026 e gravada em `.env` (gitignored). Foi emitida
-  para um e-mail descartável — **reemitir sob e-mail institucional** (issue #13) e mover
+  para um e-mail descartável  -  **reemitir sob e-mail institucional** (issue #13) e mover
   para `secrets/`.
 - Atribuição/licença por fonte → issue **#07** (continua pendente, agora com conteúdo).
 
 ---
 
-## D-013 — Dedup entre sensores: o que é "o mesmo fogo" e o que é "outro fogo"
+## D-013  -  Dedup entre sensores: o que é "o mesmo fogo" e o que é "outro fogo"
 
 **Data:** 21/10/2026 · **Status:** vigente (implementa D-004 e D-010)
 
 **Por quê:** o mesmo incêndio aparece no VIIRS, no MODIS e no GOES, com instantes e
 resoluções diferentes. Sem dedup, a contagem de focos é inflada e o agrupamento geográfico
-quebra (D-004). Mas D-010 proíbe **descartar em silêncio** — e dedup que apaga linha é
+quebra (D-004). Mas D-010 proíbe **descartar em silêncio**  -  e dedup que apaga linha é
 descarte.
 
 **O quê:** três níveis, cada um com critério explícito e auditável.
 
-### Nível 1 — leitura duplicada (mesmo sensor, mesma passagem)
+### Nível 1  -  leitura duplicada (mesmo sensor, mesma passagem)
 
 Chave natural: `produto + satelite + acq_date + acq_time + scan + track + lat + lon`.
 Índice **UNIQUE** em `focos`. É idempotência de ingestão, não decisão de domínio.
 
-### Nível 2 — mesmo fogo visto por sensores diferentes (**dedup cross-sensor**)
+### Nível 2  -  mesmo fogo visto por sensores diferentes (**dedup cross-sensor**)
 
 Duas leituras são **o mesmo fogo** se, e somente se:
 
@@ -336,25 +336,25 @@ d     ≤  max(raio_pixel_m1, raio_pixel_m2)   (distância entre as coordenadas)
 ```
 
 - `raio_pixel_m` por sensor: **VIIRS 375 m**, **MODIS 1 000 m**, **GOES ABI 2 000 m**
-  (no sub-satélite; cresce até a borda do disco — por isso GOES nunca "ganha" a
+  (no sub-satélite; cresce até a borda do disco  -  por isso GOES nunca "ganha" a
   coordenação de um registro de outro sensor).
 - O limiar espacial é o do sensor **mais grosseiro**: um pixel MODIS (1 km) e um pixel
   VIIRS (375 m) do mesmo incêndio podem diferir em quase 1 km.
 - O limiar temporal de 6 h é **parâmetro configurável** (`dedup_janela_horas`), com
-  valor inicial justificado pelo espaçamento de passagem de uma bacia polar (INFERÊNCIA —
+  valor inicial justificado pelo espaçamento de passagem de uma bacia polar (INFERÊNCIA  - 
   **não verificada nesta sessão**): a F2 tem de **calibrar** contra dados reais e
   registrar o valor escolhido no `DECISIONS.md`.
 
 **O que o dedup NÃO faz:** não apaga nada. As leituras continuam em `focos`, cada uma com
 seu `raw`. O dedup as **agrupa**: `focos.grupo_id` aponta para `focos_grupos`, que guarda
 o grupo (uma manhã). Um grupo tem:
-- `leitura_representante` — a leitura de **maior confiança** (`h` > `n` > `l`); em empate,
+- `leitura_representante`  -  a leitura de **maior confiança** (`h` > `n` > `l`); em empate,
   a de maior FRP; o `grupo_id` aponta para ela;
-- `sensores` — a lista de sensores que viram o fogo (é isso que alimenta
+- `sensores`  -  a lista de sensores que viram o fogo (é isso que alimenta
   `fontes_concordantes` no alerta);
-- `n_leituras` — quantas leituras de sensor compuseram o grupo.
+- `n_leituras`  -  quantas leituras de sensor compuseram o grupo.
 
-### Nível 3 — evento (vários fogos próximos)
+### Nível 3  -  evento (vários fogos próximos)
 
 Clustering espaço-temporal sobre **grupos**, não sobre leituras:
 `d ≤ 1 500 m` e `janela ≤ 6 h` (parâmetros de `eventos_fogo`, §5.2 do PLANO).
@@ -378,7 +378,7 @@ Clustering espaço-temporal sobre **grupos**, não sobre leituras:
 
 ---
 
-## D-014 — Schema canônico definitivo e padrão de mensagem
+## D-014  -  Schema canônico definitivo e padrão de mensagem
 
 **Data:** 21/10/2026 · **Status:** vigente (fecha o §5 do PLANO)
 
@@ -399,7 +399,7 @@ Adapter que implemente a documentação quebra em produção.
 | `scan`/`track` presentes | `scan_angle`, `track_angle` |
 | `version` = `2.0NRT` | `versao_produto` |
 | `daynight` = `D`/`N` | `dia_noite` |
-| GOES: coordenada **não corrigida para o terreno** | `posicao_terreno_corrigida boolean not null default true` — GOES entra como `false`, e o alerta declara a incerteza maior |
+| GOES: coordenada **não corrigida para o terreno** | `posicao_terreno_corrigida boolean not null default true`  -  GOES entra como `false`, e o alerta declara a incerteza maior |
 | Não existem `type`, `country`, `state`, `icao_id` no `/api/area` | não depender deles; `fonte` + `raw` bastam |
 
 ### 14.2 Tabela de proveniência por fonte
@@ -412,17 +412,17 @@ referência do PLANO §5.9.
 ### 14.3 Padrão de mensagem: CAP, não BT.839
 
 O briefing apontava "ITU-R BT.839" como padrão de alerta de incêndio. **A norma não foi
-localizada** — `T.839` da ITU-T é *Still-image compression — JPEG XR*
+localizada**  -  `T.839` da ITU-T é *Still-image compression  -  JPEG XR*
 (<https://www.itu.int/ITU-T/recommendations/rec.aspx?id=13914>, 21/10/2026).
-O padrão **verificado** que existe e serve é o **CAP — Common Alerting Protocol**:
-ITU-T X.1303 (CAP 1.1) e OASIS CAP v1.2 —
+O padrão **verificado** que existe e serve é o **CAP  -  Common Alerting Protocol**:
+ITU-T X.1303 (CAP 1.1) e OASIS CAP v1.2  - 
 <https://www.itu.int/ITU-T/recommendations/rec.aspx?rec=12150> ·
 <https://docs.oasis-open.org/emergency/cap/v1.2/pr02/CAP-v1.2-PR02.pdf> (21/10/2026).
 Ele dá targeting geográfico por **círculo** (casa com a incerteza posicional do foco),
 multilíngue, tempos efetivos/expiração, atualização e cancelamento.
 
 **Implica:**
-- O payload do alerta **pode** ser serializado em CAP sem mudar o conteúdo — a geometria
+- O payload do alerta **pode** ser serializado em CAP sem mudar o conteúdo  -  a geometria
   vira um círculo de raio = `raio_pixel_m`, e o `expires` vem da janela do evento.
 - **O conteúdo continua sendo "fato, não instrução"** (D-011): CAP define *como* estruturar
   a mensagem, não *o que* dizer. Nenhum campo CAP é usado para introduzir linguagem
@@ -438,7 +438,7 @@ multilíngue, tempos efetivos/expiração, atualização e cancelamento.
 
 ---
 
-## D-015 — Revisão de D-008: o piso de latência para o Pará é < 3 h, não ≤ 1 h
+## D-015  -  Revisão de D-008: o piso de latência para o Pará é < 3 h, não ≤ 1 h
 
 **Data:** 21/10/2026 · **Status:** vigente (revisão de D-008, não revoga D-008)
 
@@ -447,12 +447,12 @@ do satélite". A apuração de 21/10/2026 mostrou que esse número **não é alc
 FIRMS fora dos EUA/Canadá**:
 
 - FIRMS define **RT** = até 60 min e **URT** = < 60 s, mas **URT/RT existem só para
-  EUA e Canadá** ("for much of the US and Canada") —
+  EUA e Canadá** ("for much of the US and Canada")  - 
   <https://firms.modaps.eosdis.nasa.gov/api/area> ·
   <https://www.earthdata.nasa.gov/data/tools/firms/faq> (21/10/2026).
 - Para o resto do mundo (e portanto para o Pará) a modalidade disponível é **NRT, com
-  latência < 3 h** — "FIRMS makes the NRT data available within 3 hours of a satellite
-  observation (on a best-effort basis)" — mesma fonte.
+  latência < 3 h**  -  "FIRMS makes the NRT data available within 3 hours of a satellite
+  observation (on a best-effort basis)"  -  mesma fonte.
 
 **Reformulação (mantém o espírito de D-008, corrige o número):**
 
@@ -470,7 +470,7 @@ custa.
 
 **Implica:**
 - A promessa pública (issue #19) passa a ser **"detecção NRT"** (≤ 3 h) + **"recência
-  de atividade por GOES"** (≤ 30 min) — nunca "previsão em tempo real" (D-008, R3).
+  de atividade por GOES"** (≤ 30 min)  -  nunca "previsão em tempo real" (D-008, R3).
 - **A questão de fundo é mais séria que o número:** GOES-16 é o **GOES East** até
   07/04/2025; **o GOES East operacional hoje é o GOES-19**, enquanto o INPE ainda rotula
   "GOES-16 BR" nos downloads. A instrumentação do produto `ABI-L2-FDC` precisa ser lida
@@ -480,9 +480,9 @@ custa.
 
 ---
 
-## D-008 — Latência-alvo do alerta
+## D-008  -  Latência-alvo do alerta
 
-**Data:** 21/10/2026 · **Status:** vigente — **revisado por D-015** (21/10/2026)
+**Data:** 21/10/2026 · **Status:** vigente  -  **revisado por D-015** (21/10/2026)
 
 **O quê:** notificação de detecção em **≤ 1 h** a partir da aquisição do satélite;
 risco (frente A) em ciclo **diário**.
@@ -493,22 +493,22 @@ campo; a frente A é intrinsecamente diária e não pode ser vendida como "tempo
 **Implica:** D-004 é pré-requisito. A promessa pública deve ser "detecção NRT" e
 "risco diário", nunca "previsão em tempo real".
 
-> ⚠️ **Revisão D-015 (21/10/2026):** o número "≤ 1 h" **não é alcançável com FIRMS
-> fora dos EUA/Canadá** — URT/RT existem só para EUA/Canadá; para o Pará o piso do
+> ️ **Revisão D-015 (21/10/2026):** o número "≤ 1 h" **não é alcançável com FIRMS
+> fora dos EUA/Canadá**  -  URT/RT existem só para EUA/Canadá; para o Pará o piso do
 > FIRMS NRT é **< 3 h**. O alvo foi **reformulado por bloco** em D-015:
 > **recência ≤ 30 min (GOES ABI FDC)** + **detecção de alta resolução < 3 h (FIRMS VIIRS
-> NRT)** + **risco diário**. A decisão **não foi revogada** — foi corrigida com a
+> NRT)** + **risco diário**. A decisão **não foi revogada**  -  foi corrigida com a
 > evidência da apuração (`docs/ESTADO_DA_ARTE.md` §1.1 e §8-RK6).
 
 ---
 
-## D-016 — Fronteira de produto: o que o NGEO é e o que ele não é
+## D-016  -  Fronteira de produto: o que o NGEO é e o que ele não é
 
 **Data:** 21/10/2026 · **Status:** vigente
 
 **Apurado em:** `docs/ESTADO_DA_ARTE.md` §5 e §6 (21/10/2026), depois de identificar
 **ALARMES** (LASA/UFRJ), **SIFAU** (Wetlands International + LASA/UFRJ + UFMS), **Savana**
-(privado) e a plataforma **MapBiomas Fire Collection 5** — produtos que a primeira
+(privado) e a plataforma **MapBiomas Fire Collection 5**  -  produtos que a primeira
 apuração da T0 não tinha coberto.
 
 **Por quê:** o espaço "informação de fogo no Brasil" está ocupado, e por bons
@@ -520,10 +520,10 @@ histórico menor. A fronteira é o que impede a deriva.
 
 | Camada | É repetição? | Fundamento |
 | :--- | :--- | :--- |
-| **Detecção (foco de calor)** | **Sim — e tem que ser.** Ninguém vai detectar melhor que o FIRMS. Consumir e **qualificar** não é cópia. | `docs/ESTADO_DA_ARTE.md` §1, §7 |
-| **Agregração / estatística histórica** | **Sim — e por isso NÃO construímos.** BDQueimadas (1998→), MapBiomas Fire Collection 5 (1985–2025, com recorte por *áreas protegidas* na plataforma), ALARMES (estatísticas diárias por ROI). Quem faz isso tem arquivo maior. | `docs/ESTADO_DA_ARTE.md` §5 |
-| **Risco de ignição (frente A)** | **Ainda não — é a aposta.** No Brasil só existe **perigo meteorológico** (FWI/FFDI), que é **condicional à ignição**. | `docs/ESTADO_DA_ARTE.md` §2.5, §5 |
-| **Explicabilidade local por UC** | **Parcialmente.** Existe em paper (Cerrado, arXiv:2606.04170; Triunfo do Xingu, doi:10.1016/j.jsames.2025.105366) — mas para *susceptibilidade*/*detecção*, não para ignição, e **não dentro de um alerta operacional**. | `docs/ESTADO_DA_ARTE.md` §2.7 |
+| **Detecção (foco de calor)** | **Sim  -  e tem que ser.** Ninguém vai detectar melhor que o FIRMS. Consumir e **qualificar** não é cópia. | `docs/ESTADO_DA_ARTE.md` §1, §7 |
+| **Agregração / estatística histórica** | **Sim  -  e por isso NÃO construímos.** BDQueimadas (1998→), MapBiomas Fire Collection 5 (1985–2025, com recorte por *áreas protegidas* na plataforma), ALARMES (estatísticas diárias por ROI). Quem faz isso tem arquivo maior. | `docs/ESTADO_DA_ARTE.md` §5 |
+| **Risco de ignição (frente A)** | **Ainda não  -  é a aposta.** No Brasil só existe **perigo meteorológico** (FWI/FFDI), que é **condicional à ignição**. | `docs/ESTADO_DA_ARTE.md` §2.5, §5 |
+| **Explicabilidade local por UC** | **Parcialmente.** Existe em paper (Cerrado, arXiv:2606.04170; Triunfo do Xingu, doi:10.1016/j.jsames.2025.105366)  -  mas para *susceptibilidade*/*detecção*, não para ignição, e **não dentro de um alerta operacional**. | `docs/ESTADO_DA_ARTE.md` §2.7 |
 | **Encaminhamento institucional + zona do plano + registro auditável** | **Não.** Nenhum produto auditado endereça o evento à gerência da UC, cita a zona do plano, ou guarda o registro imutável do que foi notificado e quando. | `docs/ESTADO_DA_ARTE.md` §6-f |
 
 ### 16.2 Posicionamento (frase)
@@ -559,7 +559,7 @@ o fato acontece; a fila ç onde o trabalho acontece. (PLANO §9)
   detectabilidade** (nuvem/visada), para que a explicação seja sobre risco e não sobre o
   satélite.
 - `RISCO_ALTO` só dispara com **novidade** (mudança de faixa desde o último alerta da UC),
-  não todo dia — para não virar rotina e perder a confiança da gerência (D-010).
+  não todo dia  -  para não virar rotina e perder a confiança da gerência (D-010).
 - A frente A **não** usa "distançia ao fogo mais próximo" (isso é frente B).
 
 **Implica:** PLANO §7, §9 e §10 revisados; `README.md` reescrito como serviço
