@@ -8,39 +8,88 @@
       :root { --bg:#0b1220; --painel:#111a2e; --borda:#1f2a44; --texto:#e6edf7; --mudo:#8aa0c2; --acento:#ff6b35; }
       html[data-theme="light"] { --bg:#f4f6fa; --painel:#ffffff; --borda:#d6dce8; --texto:#1a2233; --mudo:#5a6b85; }
       * { box-sizing: border-box; }
-      body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--texto); margin: 0; padding: 24px; line-height: 1.6; }
-      .container { max-width: 960px; margin: 0 auto; }
+      body { font-family: "Inter", system-ui, sans-serif; background: var(--bg); color: var(--texto); margin: 0; padding: 24px; line-height: 1.6; }
+      .container { max-width: 1080px; margin: 0 auto; }
       h1 { font-size: 20px; margin: 0 0 8px; }
-      h2 { font-size: 13px; color: var(--mudo); text-transform: uppercase; letter-spacing: 0.08em; margin: 28px 0 8px; border-bottom: 1px solid var(--borda); padding-bottom: 4px; }
+      h2 { font-size: 13px; color: var(--mudo); text-transform: uppercase; letter-spacing: 0.08em; margin: 32px 0 8px; border-bottom: 1px solid var(--borda); padding-bottom: 4px; }
       h3 { font-size: 14px; margin: 16px 0 4px; }
       p, li { font-size: 13px; }
       table { border-collapse: collapse; width: 100%; font-size: 12px; margin: 8px 0; }
       th, td { border: 1px solid var(--borda); padding: 6px 8px; text-align: left; vertical-align: top; }
       th { background: var(--painel); }
       code { font-family: "JetBrains Mono", monospace; font-size: 12px; background: var(--painel); padding: 1px 4px; border-radius: 4px; }
+      pre { background: var(--painel); padding: 10px; border-radius: 6px; font-size: 12px; overflow: auto; }
       a { color: var(--acento); text-decoration: none; }
       .topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
       .btn { background: transparent; border: 1px solid var(--borda); color: var(--texto); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+      svg { max-width: 100%; height: auto; }
+      .fig { background: var(--painel); border: 1px solid var(--borda); border-radius: 8px; padding: 12px; margin: 8px 0; }
+      .caption { font-size: 11px; color: var(--mudo); margin-top: 4px; }
     </style>
   </head>
   <body>
     <div class="container">
       <div class="topo">
-        <h1>NGEO — Documentação</h1>
+        <h1>NGEO — Documentação técnica</h1>
         <div>
-          <a href="/">voltar ao mapa</a>
+          <a href="/">mapa</a>
           <button class="btn" id="tema" type="button">◐</button>
         </div>
       </div>
 
-      <h2>Visão geral</h2>
+      <h2>1. Visão geral</h2>
       <p>
-        O NGEO detecta focos de incêndio (múltiplos satélites), avalia contra as áreas
-        geridas pelo IDEFLOR-Bio e notifica a Gerência Regional responsável. O sistema
-        é um instrumento: detecta e avisa; o protocolo de ação é da gerência (D-003).
+        Plataforma que detecta focos de incêndio (múltiplos satélites), avalia contra as áreas
+        geridas pelo IDEFLOR-Bio e notifica a Gerência Regional responsável. O sistema é um
+        instrumento: detecta e avisa; o protocolo de ação é da gerência (D-003).
       </p>
 
-      <h2>Fontes de focos</h2>
+      <h2>2. Arquitetura</h2>
+      <div class="fig">
+        <svg viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="20" width="160" height="60" rx="8" fill="#1f6feb" fill-opacity="0.2" stroke="#1f6feb"/>
+          <text x="100" y="55" text-anchor="middle" fill="#e6edf7" font-size="12">Fontes (FIRMS/GOES/INPE)</text>
+          <rect x="220" y="20" width="160" height="60" rx="8" fill="#ff6b35" fill-opacity="0.2" stroke="#ff6b35"/>
+          <text x="300" y="55" text-anchor="middle" fill="#e6edf7" font-size="12">Adapters + Dedup</text>
+          <rect x="420" y="20" width="160" height="60" rx="8" fill="#7fb069" fill-opacity="0.2" stroke="#7fb069"/>
+          <text x="500" y="55" text-anchor="middle" fill="#e6edf7" font-size="12">Regras / Alertas</text>
+          <rect x="620" y="20" width="160" height="60" rx="8" fill="#f2c14e" fill-opacity="0.2" stroke="#f2c14e"/>
+          <text x="700" y="55" text-anchor="middle" fill="#e6edf7" font-size="12">Entrega (email/...)</text>
+          <rect x="320" y="150" width="260" height="70" rx="8" fill="#111a2e" stroke="#1f2a44"/>
+          <text x="450" y="180" text-anchor="middle" fill="#e6edf7" font-size="12">PostGIS + Redis</text>
+          <text x="450" y="200" text-anchor="middle" fill="#8aa0c2" font-size="11">focos, grupos, eventos, alertas, entregas</text>
+          <line x1="180" y1="50" x2="220" y2="50" stroke="#8aa0c2" stroke-width="1.5" marker-end="url(#a)"/>
+          <line x1="380" y1="50" x2="420" y2="50" stroke="#8aa0c2" stroke-width="1.5" marker-end="url(#a)"/>
+          <line x1="580" y1="50" x2="620" y2="50" stroke="#8aa0c2" stroke-width="1.5" marker-end="url(#a)"/>
+          <line x1="500" y1="80" x2="450" y2="150" stroke="#8aa0c2" stroke-width="1.5" marker-end="url(#a)"/>
+          <defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#8aa0c2"/></marker></defs>
+        </svg>
+        <div class="caption">Figura 1 — Arquitetura do pipeline de alerta.</div>
+      </div>
+
+      <h2>3. Fluxo de ingestão</h2>
+      <div class="fig">
+        <svg viewBox="0 0 900 120" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="30" width="120" height="40" rx="6" fill="#1f6feb" fill-opacity="0.2" stroke="#1f6feb"/>
+          <text x="80" y="55" text-anchor="middle" fill="#e6edf7" font-size="11">Coleta NRT</text>
+          <rect x="180" y="30" width="120" height="40" rx="6" fill="#ff6b35" fill-opacity="0.2" stroke="#ff6b35"/>
+          <text x="240" y="55" text-anchor="middle" fill="#e6edf7" font-size="11">Normalização</text>
+          <rect x="340" y="30" width="120" height="40" rx="6" fill="#7fb069" fill-opacity="0.2" stroke="#7fb069"/>
+          <text x="400" y="55" text-anchor="middle" fill="#e6edf7" font-size="11">Dedup (grupo)</text>
+          <rect x="500" y="30" width="120" height="40" rx="6" fill="#f2c14e" fill-opacity="0.2" stroke="#f2c14e"/>
+          <text x="560" y="55" text-anchor="middle" fill="#e6edf7" font-size="11">Clustering</text>
+          <rect x="660" y="30" width="120" height="40" rx="6" fill="#8aa0c2" fill-opacity="0.2" stroke="#8aa0c2"/>
+          <text x="720" y="55" text-anchor="middle" fill="#e6edf7" font-size="11">Regras / Alerta</text>
+          <line x1="140" y1="50" x2="180" y2="50" stroke="#8aa0c2" stroke-width="1.5" marker-end="url(#b)"/>
+          <line x1="300" y1="50" x2="340" y2="50" stroke="#8aa0c2" stroke-width="1.5" marker-end="url(#b)"/>
+          <line x1="460" y1="50" x2="500" y2="50" stroke="#8aa0c2" stroke-width="1.5" marker-end="url(#b)"/>
+          <line x1="620" y1="50" x2="660" y2="50" stroke="#8aa0c2" stroke-width="1.5" marker-end="url(#b)"/>
+          <defs><marker id="b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#8aa0c2"/></marker></defs>
+        </svg>
+        <div class="caption">Figura 2 — Fluxo de ingestão e geração de alerta.</div>
+      </div>
+
+      <h2>4. Fontes de focos</h2>
       <table>
         <tr><th>Fonte</th><th>Papel</th><th>Resolução</th><th>Latência (Pará)</th><th>Atribuição</th></tr>
         <tr><td>FIRMS VIIRS (primária)</td><td>detecção NRT</td><td>375 m</td><td>&lt; 3 h</td><td>NASA FIRMS</td></tr>
@@ -48,27 +97,10 @@
         <tr><td>INPE Programa Queimadas (fallback)</td><td>fallback</td><td>—</td><td>~10 min</td><td>INPE</td></tr>
       </table>
 
-      <h2>Schema canônico</h2>
-      <ul>
-        <li><code>focos</code> — uma leitura de sensor (mesmo fogo em 2 sensores = 2 linhas).</li>
-        <li><code>focos_grupos</code> — um fogo visto por 1+ sensores (dedup, D-013). Nada é apagado (D-010).</li>
-        <li><code>eventos_fogo</code> — agrupamento espaço-temporal (ocorrência de fogo).</li>
-        <li><code>alertas</code> — registro imutável do que foi notificado (D-003).</li>
-        <li><code>entregas</code> — log de envio, append-only.</li>
-        <li><code>ucs</code>, <code>ucs_zonas</code> — UCs e zoneamento verbatim (D-009).</li>
-        <li><code>gerencias_regionais</code> — 9 gerências DGMUC.</li>
-        <li><code>config_alerta</code> — protocolo por gerência (versionado).</li>
-        <li><code>fontes</code> — resolução, latência, termos, atribuição.</li>
-      </ul>
+      <h2>5. Dedup cross-sensor (D-013)</h2>
+      <p>Mesmo fogo = <code>|Δt| ≤ 6 h</code> <strong>e</strong> <code>d ≤ max(raio_pixel_m)</code>. A janela de 6 h é inferência (espaçamento de órbita polar) — pendente de calibração (#32). O dedup agrupa (<code>focos_grupos</code>), não apaga (D-010).</p>
 
-      <h2>Dedup cross-sensor (D-013)</h2>
-      <p>
-        Mesmo fogo = <code>|Δt| ≤ 6 h</code> <strong>e</strong> <code>d ≤ max(raio_pixel_m)</code>.
-        A janela de 6 h é inferência (espaçamento de órbita polar) — pendente de calibração (#32).
-        O dedup agrupa (<code>focos_grupos</code>), não apaga (D-010).
-      </p>
-
-      <h2>Motor de regras</h2>
+      <h2>6. Motor de regras</h2>
       <ul>
         <li><code>FOCO_EM_UC</code> — foco dentro da UC ou da ZA.</li>
         <li><code>FOCO_PROXIMO_UC</code> — foco a até <code>buffer_m</code> da UC.</li>
@@ -76,19 +108,33 @@
         <li><code>possivel_falso_positivo</code> declarado (nunca escondido).</li>
       </ul>
 
-      <h2>Template do alerta (D-011 — só fatos)</h2>
-      <pre style="background:var(--painel);padding:10px;border-radius:6px;font-size:12px">
-FOCO DETECTADO — &lt;data hora&gt; BRT
+      <h2>7. Dicionário de dados</h2>
+      <h3>Alerta</h3>
+      <table>
+        <tr><th>Campo</th><th>Tipo</th><th>Descrição</th></tr>
+        <tr><td>id</td><td>UUID</td><td>Identificador do alerta</td></tr>
+        <tr><td>tipo</td><td>text</td><td>FOCO_EM_UC / FOCO_PROXIMO_UC</td></tr>
+        <tr><td>gerencia_id</td><td>text</td><td>Gerência Regional destinatária</td></tr>
+        <tr><td>uc_id / uc_nome</td><td>int / text</td><td>UC afetada</td></tr>
+        <tr><td>severidade</td><td>text</td><td>baixa/media/alta/critica</td></tr>
+        <tr><td>confianca</td><td>text</td><td>alta/media/baixa</td></tr>
+        <tr><td>n_focos</td><td>int</td><td>Nº de focos no evento</td></tr>
+        <tr><td>fontes_concordantes</td><td>text[]</td><td>Sensores que viram o fogo</td></tr>
+        <tr><td>zona_sigla / zona_texto</td><td>text</td><td>Zoneamento verbatim (D-009)</td></tr>
+        <tr><td>geom</td><td>geometry</td><td>Posição (lat/lon)</td></tr>
+        <tr><td>gerado_em</td><td>timestamp</td><td>Data/hora de geração</td></tr>
+      </table>
+
+      <h2>8. Template do alerta (D-011)</h2>
+      <pre>FOCO DETECTADO — &lt;data hora&gt; BRT
 UC ........ &lt;nome&gt; (&lt;sigla&gt;)
 Zona ....... &lt;sigla&gt; &lt;texto&gt;
 Posição .... &lt;lat&gt; &lt;lon&gt;  (±&lt;resolução&gt; m)  + UTM
 Severidade . &lt;BAIXA|MEDIA|ALTA|CRITICA&gt;   Confiança: &lt;ALTA|MEDIA|BAIXA&gt;
 Focos ...... &lt;n&gt; em &lt;hh:mm&gt;   Fontes: &lt;lista&gt;
-[ abrir no mapa ]
-      </pre>
-      <p>Proibido no corpo: "verifique antes de agir", "atenção", "recomenda-se", lembrete de plano, definição de termo, "quem é o responsável".</p>
+[ abrir no mapa ]</pre>
 
-      <h2>Decisões de produto</h2>
+      <h2>9. Decisões de produto</h2>
       <ul>
         <li><strong>D-003</strong> — alerta termina na notificação; sem máquina de estados.</li>
         <li><strong>D-009</strong> — zoneamento é fato verbatim; o sistema não julga o permitido.</li>
@@ -97,24 +143,19 @@ Focos ...... &lt;n&gt; em &lt;hh:mm&gt;   Fontes: &lt;lista&gt;
         <li><strong>D-015</strong> — recência ≤ 30 min (GOES); detecção NRT &lt; 3 h (FIRMS VIIRS).</li>
       </ul>
 
-      <h2>Atribuição</h2>
-      <p>Ver <code>docs/ATRIBUICAO.md</code> no repositório. Termos legais de INPE e MapBiomas: NÃO VERIFICADOS.</p>
+      <h2>10. Atribuição</h2>
+      <p>Ver <code>docs/ATRIBUICAO.md</code>. Termos legais de INPE e MapBiomas: NÃO VERIFICADOS.</p>
 
-      <h2>Histórico / eficácia</h2>
-      <p style="color:var(--mudo)">
-        A ser populado com métricas de entrega (tentativas, sucessos, erros) e resposta
-        institucional. Endpoint <code>/api/alertas</code> e tabela <code>entregas</code> já registram.
-      </p>
+      <h2>11. Histórico / eficácia</h2>
+      <p style="color:var(--mudo)">A ser populado com métricas de entrega e resposta institucional.</p>
 
-      <h2>Issues abertas (resumo)</h2>
+      <h2>12. Referências</h2>
       <ul>
-        <li>#24 — 9 UCs sem zoneamento cartografado (limitação explícita).</li>
-        <li>#25 — Zonas de Amortecimento não universais.</li>
-        <li>#31 — MAP_KEY do FIRMS sob e-mail descartável (reemitir institucional).</li>
-        <li>#32 — calibrar janela de dedup (6 h é inferência).</li>
-        <li>#33 — schemas reais de MODIS/GOES/INPE.</li>
-        <li>#28 — autenticação do dashboard (MVP aberto).</li>
-        <li>#16 — basemap auto-hospedado.</li>
+        <li>NASA FIRMS — https://firms.modaps.eosdis.nasa.gov/</li>
+        <li>NOAA GOES-R — https://www.goes-r.gov/</li>
+        <li>INPE Programa Queimadas — https://queimadas.dgi.inpe.br/</li>
+        <li>IDEFLOR-Bio — https://ideflorbio.pa.gov.br/</li>
+        <li>MapLibre GL JS — https://maplibre.org/</li>
       </ul>
     </div>
 
