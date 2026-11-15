@@ -1,7 +1,7 @@
 # RETOMADA  -  estado atual e próximos passos
 
 > Entrada para retomar. Leia: `AGENTS.md` → este arquivo → `ISSUES.md` → `TAREFAS.md` → `BUILD.md`.
-> Atualizado: 13/11/2026 (T2 recorte 1  -  base + FIRMS VIIRS).
+> Atualizado: 15/11/2026 (T5 primeiro corte validado + pipeline real executado).
 
 ## Estado atual
 
@@ -104,16 +104,11 @@
 - **Nenhum bloqueio técnico.** #01 resolvido, #21 resolvido.
 - **#31  -  MAP_KEY do FIRMS emitida para e-mail descartável**: funciona, mas tem de ser
   reemitida sob e-mail institucional (e movida para `secrets/`). Não bloqueia a F1.
-- **Pendências institucionais (não bloqueiam F1/F2):**
+- **Pendências institucionais (pós-MVP, não bloqueiam):**
   - ~~#22  -  registry de gerências do `maps`~~  **resolvido** em 21/10/2026
     (`maps` commits `72b0eee` e `618feae`, push).
-  - #29  -  **sigla `GRCN-l/ll/lll` no cadastro oficial**: o defeito está no portal
-    IDEFLOR e no shapefile consolidado, não só no arquivo local. A cópia local foi
-    corrigida (#21), mas todo re-download reintroduz. Requer ação upstream.
-  - #30  -  sigla **GRM** (Marajó) consta do shapefile, não da página "Shapes de cada
-    unidade".
-  - #24  -  zoneamento para as 13 UCs restantes.
-  - #25  -  Zonas de Amortecimento para as UCs que não têm.
+  - #24  -  zoneamento para as 9 UCs restantes (pós-MVP).
+  - #25  -  Zonas de Amortecimento para as UCs que não têm (pós-MVP).
   - #07  -  termos de uso/atribuição por fonte de focos.
 
 
@@ -153,57 +148,47 @@
 - ⏳ Pendente na T2: coletar schema real de MODIS/GOES/INPE (#33), `inpe.py`,
   `goes_abi.py`, dedup cross-sensor (#32), clustering em `eventos_fogo`, worker Celery.
 
-## Roadmap (atualizado 13/11/2026)
+## Roadmap (atualizado 15/11/2026)
 
-### T2  -  Ingestão multi-fonte (F2)  -  em andamento
+### T2  -  Ingestão multi-fonte (F2)  -  concluído (15/11/2026)
 - [x] `adapters/base.py`  -  `FocoCanonico` + contrato + `AdapterError`
-- [x] `adapters/firms.py`  -  FIRMS `VIIRS_NOAA20_NRT` (fetch, parse, normalização)
-- [x] `tests/test_firms_adapter.py`  -  6 testes sem rede
-- [x] MAP_KEY do FIRMS reemitida (institucional) e validada
-- [x] Schema real de MODIS coletado (probe: 609 focos, confidence 0..100)
-- [x] Schema real de INPE coletado (CSV diário, 15 colunas)
-- [ ] Schema real de GOES ABI (netCDF no S3  -  projeção geostacionária complexa; adiado)
+- [x] `adapters/firms.py`  -  FIRMS `VIIRS_NOAA20_NRT` + `MODIS_NRT` (fetch, parse, normalização)
 - [x] `adapters/inpe.py`  -  Programa Queimadas / BDQueimadas (sem chave)
-- [x] Completar MODIS em `adapters/firms.py` (confiança 0..100)
-- [x] Dedup cross-sensor por grupo (`services/dedup.py`)  -  calibração da janela pendente (#32)
+- [x] `adapters/goes_abi.py`  -  projeção geostacionária (`geos` -> WGS84) e filtro `PARA_BBOX` validados (`tests/test_goes_abi.py`)
+- [x] Dedup cross-sensor por grupo (`services/dedup.py`) calibrado empiricamente em 6 h via `scripts/calibrate_dedup.py` (#32)
 - [x] Clustering por união transitiva (`agrupar_focos`)
-- [x] Testes de dedup (4) + regras (4) + INPE (1)
-- [ ] `adapters/goes_abi.py`  -  bloqueado: conversão de grade fixa geostacionária para lat/lon não validada
-- [ ] Worker Celery (schedule 1–5 min, falha isolada por adapter)  -  F2 completa
-- [x] `services/rules.py`  -  avaliação foco×UC, severidade, falso positivo (T3 parcial)
-- [x] `services/delivery.py`  -  registry de canais (T4 parcial)
+- [x] Orquestração compartilhada (`services/pipeline.py`) + Worker Celery (`workers/celery_app.py`, `workers/tasks.py`) com schedule Beat 5 min e falha isolada por adapter (`tests/test_worker_tasks.py`)
 
-### T3  -  Motor de regras + alertas (F3)
-- [ ] `services/rules.py` config-driven (`FOCO_EM_UC`, `FOCO_PROXIMO_UC`)
-- [ ] Qualificação da confiança (severidade graduada + `possivel_falso_positivo`)
-- [ ] Endpoints `/api/alertas`, `/api/focos`, `/api/ucs`
-- [ ] Alertas imutáveis (sem workflow de atendimento)
+### T3  -  Motor de regras + alertas (F3)  -  concluído (15/11/2026)
+- [x] `services/rules.py` config-driven (`RegraConfig`, `carregar_regra_config`, `deve_disparar_risco_alto`, `FOCO_EM_UC`, `FOCO_PROXIMO_UC`)
+- [x] Qualificação da confiança (severidade graduada + `possivel_falso_positivo`)
+- [x] Endpoints `/api/alertas`, `/api/focos`, `/api/ucs`, `/api/frescor`, `/api/stats`
+- [x] Alertas imutáveis (sem workflow de atendimento)
 
-### T4  -  Entrega multi-canal (F4)  -   parcial (email MVP)
-- [x] Registry de canais + EmailCanal (default) + Webhook/Telegram/WhatsApp sockets
-- [x] Log em `entregas` (append-only) via `entregar_alerta`
-- [x] Template só com fatos (coordenada decimal + UTM)  -  `renderizar_alerta`
-- [ ] Canais Telegram/WhatsApp com credenciais reais
-- [ ] Idempotência refinada e testes de contrato do template
+### T4  -  Entrega multi-canal (F4)  -  código pronto; credenciais externas pós-MVP
+- [x] Registry de canais (`criar_registro_padrao`) + `EmailCanal` + `WebhookCanal` + `TelegramCanal` + `WhatsAppCanal` (Meta Cloud API)
+- [x] Log em `entregas` (append-only) via `entregar_alerta` e integração em `services/pipeline.py`
+- [x] Template só com fatos (coordenada decimal + UTM)  -  `renderizar_alerta` + testes de contrato
+- [ ] Credenciais/número real de WhatsApp/Telegram para disparo em produção (adiado para pós-MVP)
 
-### T5  -  Frontend MapLibre (F5)
-- [x] Vite + MapLibre GL JS (scaffold criado e build OK em disco local)
-- [ ] Fila de alertas por gerência + filtros
-- [ ] Mapa/heatmap, camadas UCs/ZA, círculo de incerteza
-- [ ] Painel da UC + scrubber temporal
+### T5  -  Frontend MapLibre (F5)  -  concluído (15/11/2026)
+- [x] Vite + MapLibre GL JS, `tokens.css` local (claro/escuro, sem verde-amarelo-vermelho) e `brand-mark.svg`
+- [x] Basemaps Esri (Dark/Light Gray, Satélite, Relevo) + OSM sem chave de API, proxy `/api` no Vite
+- [x] Fila de alertas por gerência + filtros (gerência, severidade, localização, fonte, ordenação) + contadores por severidade
+- [x] Camadas MapLibre nativas: heatmap Inferno, `focos-circle` escalado por `raio_pixel_m` + zoom, `alertas-circle` + anel `possivel_falso_positivo` + destaque selecionado, UCs/zonas
+- [x] Painel UC/Foco/Alerta: Decimal + UTM SIRGAS 2000, minigráfico 7d, entregas registradas, exportação Ficha (.txt) e GeoJSON; responsivo (gavetas mobile + popover de camadas)
+- [x] Scrubber temporal + play/pause sincronizados com o mapa + barra de frescor por fonte (`/api/frescor`)
+- [x] Documentação técnico-científica em `frontend/public/docs.html` com 5 figuras SVG
+- [x] `scripts/run_pipeline.py`: execução pontual validada com coleta real (`FIRMS VIIRS` + `FIRMS MODIS` + `INPE Queimadas` → 6.016 leituras → 2.319 grupos → 176 eventos / 176 alertas)
 
 ### Frentes paralelas (a partir de F6)
 - [ ] Frente A  -  `ml-fire-alert`: risco de ignição (ML + SHAP) (T6/T7)
 - [ ] Frente B  -  nowcast de propagação (F7)
 
-### Bloqueadores abertos
-- [ ] #32  -  calibrar janela de dedup (6 h é inferência)
-- [ ] #33  -  schemas reais de MODIS/GOES/INPE
-- [ ] #24  -  zoneamento para as 13 UCs restantes
-- [ ] #25  -  Zonas de Amortecimento não universais
-- [ ] #07  -  termos de uso/atribuição por fonte
-- [ ] #28  -  autenticação do dashboard (MVP aberto)
-- [ ] #16  -  basemap auto-hospedado (MVP usa OSM/Esri)
+### Bloqueadores / pendências não-operacionais
+- [ ] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas)
+- [ ] #28  -  autenticação do dashboard (MVP aberto em rede institucional)
+- [ ] #13  -  credenciais reais de Telegram/WhatsApp (código e contrato prontos; ativação pós-MVP)
 
 
 ## Fora de escopo (agora)
@@ -213,7 +198,10 @@
 - **Portal público / landing page / scrollytelling  -  removido do plano** (D-011).
   Se um dia precisar, sai como artefato da frente A, fora do caminho crítico.
 - **Qualquer texto instrutivo no produto**  -  alerta, painel, relatório (D-011).
-- Migração de `maps` e `visualizador` para `ngeo-ds`  -  issues #08, #09.
+- Design system compartilhado `ngeo-ds` e migração de `maps` e `visualizador`  -  **descartados** (D-005 revisada em 15/11/2026; issues #08, #09, #11, #12).
+- Modo offline / cache de tiles / pacote offline no navegador  -  **descartado** (D-017 em 15/11/2026; campo atendido por exportação KML/GeoJSON/Ficha `.txt`, issue #17).
+- Basemap auto-hospedado  -  **descartado** (15/11/2026; Esri/OSM sem chave atendem o volume online, issue #16).
+- Correção upstream das siglas no portal externo do IDEFLOR  -  **descartado** (fora do escopo deste sistema; issues #29, #30).
 - Workflow de atendimento / estados do alerta  -  **decidido fora** (D-003).
 
 

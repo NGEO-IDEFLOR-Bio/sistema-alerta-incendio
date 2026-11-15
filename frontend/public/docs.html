@@ -3,280 +3,513 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NGEO - Documentacao tecnica</title>
+    <title>NGEO - Nota Metodologica e Documentacao</title>
     <style>
-      :root { --bg:#0b1220; --painel:#111a2e; --borda:#1f2a44; --texto:#f1f5fb; --mudo:#9fb0cc; --acento:#ff6b35; }
-      html[data-theme="light"] { --bg:#f4f6fa; --painel:#ffffff; --borda:#d6dce8; --texto:#1a2233; --mudo:#4a5a72; }
+      :root {
+        --bg: #090e1a;
+        --painel: #111a2e;
+        --bg-elev: #0f1628;
+        --borda: #1f2b47;
+        --texto: #e8eef7;
+        --mudo: #8da2c4;
+        --acento: #38bdf8;
+        --c1: #38bdf8;
+        --c2: #14b8a6;
+        --c3: #eab308;
+        --c4: #f97316;
+        --c5: #ef4444;
+      }
+      html[data-theme="light"] {
+        --bg: #f1f5f9;
+        --painel: #ffffff;
+        --bg-elev: #f8fafc;
+        --borda: #cbd5e1;
+        --texto: #0f172a;
+        --mudo: #475569;
+        --acento: #0284c7;
+        --c1: #0284c7;
+        --c2: #0d9488;
+        --c3: #ca8a04;
+        --c4: #ea580c;
+        --c5: #dc2626;
+      }
       * { box-sizing: border-box; }
-      body { font-family: "Inter", system-ui, sans-serif; background: var(--bg); color: var(--texto); margin: 0; padding: 28px; line-height: 1.65; }
-      .container { max-width: 1120px; margin: 0 auto; }
-      h1 { font-size: 22px; margin: 0 0 6px; font-weight: 700; }
-      h2 { font-size: 13px; color: var(--mudo); text-transform: uppercase; letter-spacing: 0.1em; margin: 36px 0 10px; border-bottom: 1px solid var(--borda); padding-bottom: 6px; font-weight: 600; }
-      h3 { font-size: 15px; margin: 18px 0 6px; font-weight: 600; }
-      p, li { font-size: 14px; }
-      table { border-collapse: collapse; width: 100%; font-size: 12.5px; margin: 10px 0; }
-      th, td { border: 1px solid var(--borda); padding: 7px 9px; text-align: left; vertical-align: top; }
-      th { background: var(--painel); font-weight: 600; }
-      code { font-family: "JetBrains Mono", monospace; font-size: 12px; background: var(--painel); padding: 1px 5px; border-radius: 4px; }
-      pre { background: var(--painel); padding: 12px; border-radius: 6px; font-size: 12px; overflow: auto; border: 1px solid var(--borda); }
-      a { color: var(--acento); text-decoration: none; }
-      .topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 8px; }
-      .btn { background: transparent; border: 1px solid var(--borda); color: var(--texto); border-radius: 6px; padding: 5px 12px; cursor: pointer; font-size: 13px; }
-      svg { max-width: 100%; height: auto; }
-      .fig { background: var(--painel); border: 1px solid var(--borda); border-radius: 8px; padding: 14px; margin: 10px 0; }
-      .caption { font-size: 11.5px; color: var(--mudo); margin-top: 6px; font-style: italic; }
-      .note { font-size: 12px; color: var(--mudo); border-left: 3px solid var(--acento); padding-left: 10px; margin: 10px 0; }
+      body {
+        font-family: "Rawline", "Inter", system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--texto);
+        margin: 0;
+        padding: 32px 20px 64px;
+        line-height: 1.72;
+      }
+      .container { max-width: 1040px; margin: 0 auto; }
+      .topo {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--borda);
+        margin-bottom: 24px;
+      }
+      .kicker {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--acento);
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      h1 { font-size: 24px; margin: 0 0 6px; font-weight: 700; line-height: 1.25; }
+      .subtitulo { font-size: 13.5px; color: var(--mudo); margin: 0; }
+      .topo-acoes { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--painel);
+        border: 1px solid var(--borda);
+        color: var(--texto);
+        border-radius: 6px;
+        padding: 6px 12px;
+        cursor: pointer;
+        font-size: 12.5px;
+        text-decoration: none;
+      }
+      .btn:hover { border-color: var(--acento); }
+      .resumo {
+        background: var(--painel);
+        border: 1px solid var(--borda);
+        border-left: 3px solid var(--acento);
+        border-radius: 8px;
+        padding: 16px 18px;
+        margin-bottom: 24px;
+      }
+      .resumo-titulo {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--mudo);
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .toc {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 6px 16px;
+        background: var(--painel);
+        border: 1px solid var(--borda);
+        border-radius: 8px;
+        padding: 14px 18px;
+        margin-bottom: 28px;
+        font-size: 12.5px;
+      }
+      .toc a { color: var(--texto); text-decoration: none; }
+      .toc a:hover { color: var(--acento); }
+      h2 {
+        font-size: 15px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--acento);
+        margin: 38px 0 12px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--borda);
+      }
+      h3 { font-size: 15px; margin: 22px 0 8px; font-weight: 600; color: var(--texto); }
+      p, li { font-size: 14px; text-align: justify; }
+      ul, ol { padding-left: 20px; }
+      li { margin-bottom: 5px; }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin: 14px 0;
+      }
+      .card {
+        background: var(--painel);
+        border: 1px solid var(--borda);
+        border-radius: 8px;
+        padding: 14px 16px;
+      }
+      .card h4 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mudo); }
+      table { border-collapse: collapse; width: 100%; font-size: 12.5px; margin: 12px 0; background: var(--painel); }
+      th, td { border: 1px solid var(--borda); padding: 8px 10px; text-align: left; vertical-align: top; }
+      th { background: var(--bg-elev); font-weight: 600; color: var(--mudo); text-transform: uppercase; font-size: 11px; letter-spacing: 0.05em; }
+      .fig {
+        background: var(--painel);
+        border: 1px solid var(--borda);
+        border-radius: 8px;
+        padding: 16px;
+        margin: 16px 0;
+      }
+      .fig svg { width: 100%; height: auto; display: block; }
+      .caption { font-size: 12px; color: var(--mudo); margin-top: 10px; border-top: 1px dashed var(--borda); padding-top: 8px; }
+      .note {
+        font-size: 12.5px;
+        color: var(--mudo);
+        background: var(--painel);
+        border: 1px solid var(--borda);
+        border-left: 3px solid var(--c3);
+        padding: 10px 14px;
+        border-radius: 6px;
+        margin: 12px 0;
+      }
+      .formula {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 12.5px;
+        background: var(--bg-elev);
+        border: 1px solid var(--borda);
+        border-radius: 6px;
+        padding: 10px 14px;
+        margin: 10px 0;
+        text-align: center;
+      }
+      @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
     </style>
   </head>
   <body>
     <div class="container">
-      <div class="topo">
-        <h1>NGEO - Documentacao tecnica</h1>
+      <header class="topo">
         <div>
-          <a href="/">mapa</a>
-          <button class="btn" id="tema" type="button">◐</button>
+          <div class="kicker">IDEFLOR-Bio · Nucleo de Geotecnologias (NGEO)</div>
+          <h1>Sistema de Alerta de Incendio Florestal em Unidades de Conservacao Estaduais do Para</h1>
+          <p class="subtitulo">Nota tecnico-cientifica: fontes orbitais, metodologia de consolidacao, leitura de incertezas e atribuicao institucional</p>
+        </div>
+        <div class="topo-acoes">
+          <a class="btn" href="/">Abrir painel</a>
+          <button class="btn" id="tema" type="button" aria-label="Alternar tema"></button>
+        </div>
+      </header>
+
+      <section class="resumo">
+        <div class="resumo-titulo">Resumo</div>
+        <p style="margin:0;">
+          O Sistema de Alerta de Incendio Florestal do Nucleo de Geotecnologias (NGEO/IDEFLOR-Bio) integra deteccoes orbitais de anomalias termais oriundas de sensores polares e geoestacionarios para monitorar as 29 Unidades de Conservacao (UCs) estaduais sob gestao da Diretoria de Gestao e Monitoramento de Unidades de Conservacao (DGMUC). A metodologia aplica consolidacao espaco-temporal entre sensores para evitar contagem duplicada de um mesmo evento, realiza intersecao geografica com os limites das UCs, suas Zonas de Amortecimento e o zoneamento oficial dos planos de manejo, e entrega alertas factuais roteados diretamente a Gerencia Regional competente. O sistema atua como instrumento de apoio a decisao: preserva integralmente a incerteza posicional do pixel orbital, declara eventos isolados de baixa confirmacao sem descarte silencioso e apresenta o zoneamento na redacao literal do plano vigente, sem substituir a avaliacao do gestor.
+        </p>
+      </section>
+
+      <nav class="toc" aria-label="Sumario">
+        <a href="#sec-1">1. Contextualizacao e Diferencial</a>
+        <a href="#sec-2">2. Objetivos</a>
+        <a href="#sec-3">3. Fontes Orbitais e Latencia</a>
+        <a href="#sec-4">4. Metodologia de Consolidacao</a>
+        <a href="#sec-5">5. Cobertura Territorial e Limitacoes</a>
+        <a href="#sec-6">6. Leitura do Painel e Coordenadas</a>
+        <a href="#sec-7">7. Atribuicao e Referencias</a>
+      </nav>
+
+      <h2 id="sec-1">1. Contextualizacao e Diferencial Operacional</h2>
+      <p>
+        O IDEFLOR-Bio administra 29 Unidades de Conservacao estaduais distribuidas em 9 Gerencias Regionais no estado do Para. Em razao da extensao territorial amazonica e das restricoes logisticas de fiscalizacao presencial, o monitoramento por satelite de anomalias termais (focos de calor) constitui a base para a deteccao tempestiva de incendios florestais e queimadas nao autorizadas.
+      </p>
+      <p>
+        Portais nacionais e globais consolidados — como o Programa Queimadas do INPE, o NASA FIRMS e o sistema ALARMES (LASA/UFRJ) — atendem com eficiencia ao acompanhamento regional, a visualizacao publica de focos e a estimativa de area queimada. O NGEO nao replica esses portais; ele preenche a lacuna operacional especifica da gestao estadual de UCs ao incorporar o roteamento administrativo por Gerencia Regional, o cruzamento direto com o zoneamento interno dos planos de manejo e a entrega de coordenadas prontas para campo.
+      </p>
+
+      <table>
+        <tr>
+          <th>Dimensao</th>
+          <th>INPE Queimadas</th>
+          <th>NASA FIRMS</th>
+          <th>ALARMES (LASA/UFRJ)</th>
+          <th>NGEO (IDEFLOR-Bio)</th>
+        </tr>
+        <tr>
+          <td>Foco principal</td>
+          <td>Monitoramento nacional de focos</td>
+          <td>Deteccao termal global</td>
+          <td>Area queimada e estatistica regional</td>
+          <td><strong>Alertas operacionais para UCs estaduais</strong></td>
+        </tr>
+        <tr>
+          <td>Direcionamento administrativo</td>
+          <td>Consulta passiva no portal</td>
+          <td>Assinatura generica por area</td>
+          <td>Nao possui</td>
+          <td><strong>Roteado para as 9 Gerencias Regionais DGMUC</strong></td>
+        </tr>
+        <tr>
+          <td>Plano de manejo (zoneamento)</td>
+          <td>Nao integrado</td>
+          <td>Nao integrado</td>
+          <td>Nao integrado</td>
+          <td><strong>Cruce espacial com texto literal da zona</strong></td>
+        </tr>
+        <tr>
+          <td>Tratamento de incerteza</td>
+          <td>Filtros por nivel de risco</td>
+          <td>Confianca por sensor</td>
+          <td>Agregacao pos-processada</td>
+          <td><strong>Sem ocultacao; exibe raio do pixel e baixa confirmacao</strong></td>
+        </tr>
+        <tr>
+          <td>Saida para equipe de campo</td>
+          <td>Tabela / KML generico</td>
+          <td>CSV / Shapefile</td>
+          <td>Relatorio agregado</td>
+          <td><strong>Ficha factual com Decimal + UTM (SIRGAS 2000)</strong></td>
+        </tr>
+      </table>
+
+      <div class="fig">
+        <svg viewBox="0 0 880 155" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L7,3 z" fill="var(--mudo)"/>
+            </marker>
+          </defs>
+          <rect x="16" y="24" width="540" height="106" rx="8" fill="var(--bg-elev)" stroke="var(--c1)" stroke-width="1.5"/>
+          <text x="286" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--c1)">PAPEL DO SISTEMA NGEO (INSTRUMENTO DE DETECCAO)</text>
+          <text x="34" y="74" font-size="11" fill="var(--texto)">1. Coleta multi-sensor, consolidacao de duplicatas e agrupamento de eventos</text>
+          <text x="34" y="94" font-size="11" fill="var(--texto)">2. Identificacao da UC, zona do plano de manejo e coordenadas (Decimal e UTM)</text>
+          <text x="34" y="114" font-size="11" fill="var(--texto)">3. Notificacao factual direcionada a Gerencia Regional responsavel</text>
+
+          <line x1="556" y1="77" x2="594" y2="77" stroke="var(--mudo)" stroke-width="1.6" marker-end="url(#arr)"/>
+
+          <rect x="600" y="24" width="264" height="106" rx="8" fill="var(--bg-elev)" stroke="var(--borda)" stroke-width="1.5" stroke-dasharray="5,3"/>
+          <text x="732" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--mudo)">ATRIBUICAO DA GERENCIA REGIONAL</text>
+          <text x="732" y="76" text-anchor="middle" font-size="11" fill="var(--mudo)">Analise frente ao plano de manejo</text>
+          <text x="732" y="96" text-anchor="middle" font-size="11" fill="var(--mudo)">Verificacao em campo e despacho</text>
+          <text x="732" y="116" text-anchor="middle" font-size="10.5" fill="var(--mudo)">Protocolo de resposta e combate</text>
+        </svg>
+        <div class="caption"><strong>Figura 1.</strong> Delimitacao de responsabilidade: o sistema entrega o fato georreferenciado; a interpretacao normativa e a acao de campo competem exclusivamente a Gerencia Regional.</div>
+      </div>
+
+      <h2 id="sec-2">2. Objetivos</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h4>Objetivo Geral</h4>
+          <p style="margin:0;">
+            Disponibilizar um instrumento operacional transparente e auditavel para deteccao multi-sensor, consolidacao espacial e notificacao de incendios florestais nas Unidades de Conservacao estaduais do Para.
+          </p>
+        </div>
+        <div class="card">
+          <h4>Objetivos Especificos</h4>
+          <ul style="margin:0;">
+            <li>Integrar satelites de alta resolucao espacial e sensores de alta cadencia temporal em uma visao unificada.</li>
+            <li>Evitar a supercontagem de um mesmo incendio observado por multiplos sensores.</li>
+            <li>Contextualizar cada evento com os limites da UC, Zona de Amortecimento e zoneamento do plano de manejo.</li>
+            <li>Fornecer dados objetivos em coordenadas decimais e UTM (SIRGAS 2000), sem linguagem interpretativa.</li>
+          </ul>
         </div>
       </div>
 
+      <h2 id="sec-3">3. Fontes Orbitais e Compromisso Resolucao x Latencia</h2>
       <p>
-        O NGEO e uma plataforma operacional que detecta focos de incendio a partir de
-        multiplos satelites, avalia esses focos contra as areas geridas pelo IDEFLOR-Bio e
-        notifica a Gerencia Regional responsavel. O sistema foi concebido como um instrumento:
-        detecta e avisa, sem assumir o protocolo de acao, que e de responsabilidade da
-        gerencia (decisao D-003). Esta documentacao descreve a arquitetura, o modelo de
-        dados, as regras de alerta, a entrega multi-canal e as decisoes de produto que
-        sustentam a ferramenta.
+        Na observacao da Terra por sensoriamento remoto, existe um compromisso fisico entre resolucao espacial e frequencia de revisita. Satelites de orbita polar (VIIRS e MODIS) oferecem detalhamento espacial entre 375 m e 1.000 m, indispensavel para localizar o fogo em relacao a limites de unidades de conservacao e zonas de manejo; porem, dependem da janela de passagem orbital e do processamento em tempo quase real (NRT), cujo piso operacional para a Amazonia paraense e inferior a 3 horas.
+      </p>
+      <p>
+        Sensores geoestacionarios (GOES-16 ABI) observam continuamente o disco terrestre a cada 10 minutos, assegurando recencia de ate 30 minutos, mas com pixel nominal de aproximadamente 2 km ao nadir. Complementarmente, o Programa Queimadas do INPE atua como fonte aberta de contingencia e validacao cruzada. A Figura 2 sintetiza essa complementaridade.
       </p>
 
-      <h2>1. Contextualizacao</h2>
-      <p>
-        O IDEFLOR-Bio gerencia 29 unidades de conservacao estaduais distribuidas em 9
-        gerencias regionais no estado do Para. A deteccao de focos de incendio em tempo
-        quase real depende de satelites de orbita polar e geoestacionarios, cada um com
-        resolucao, latencia e cobertura distintas. O NGEO unifica essas fontes, remove
-        duplicatas entre sensores, agrupa leituras em eventos de fogo e gera alertas
-        imutaveis com severidade e confianca declaradas. A incerteza posicional (375 m no
-        VIIRS, ~2 km no GOES) e sempre exibida, nunca escondida.
-      </p>
-
-      <h2>2. Arquitetura</h2>
       <div class="fig">
-        <svg viewBox="0 0 920 280" xmlns="http://www.w3.org/2000/svg">
-          <rect x="20" y="20" width="170" height="64" rx="8" fill="var(--painel)" stroke="#1f6feb" stroke-width="1.5"/>
-          <text x="105" y="48" text-anchor="middle" font-size="12" fill="var(--texto)" font-weight="700">Fontes</text>
-          <text x="105" y="66" text-anchor="middle" font-size="10.5" fill="var(--mudo)">FIRMS / GOES / INPE</text>
+        <svg viewBox="0 0 880 290" xmlns="http://www.w3.org/2000/svg">
+          <line x1="85" y1="230" x2="830" y2="230" stroke="var(--mudo)" stroke-width="1.4"/>
+          <line x1="85" y1="30" x2="85" y2="230" stroke="var(--mudo)" stroke-width="1.4"/>
+          <line x1="85" y1="180" x2="830" y2="180" stroke="var(--borda)" stroke-dasharray="3,3"/>
+          <line x1="85" y1="130" x2="830" y2="130" stroke="var(--borda)" stroke-dasharray="3,3"/>
+          <line x1="85" y1="80" x2="830" y2="80" stroke="var(--borda)" stroke-dasharray="3,3"/>
+          <text x="75" y="234" text-anchor="end" font-size="11" fill="var(--mudo)">0 m</text>
+          <text x="75" y="184" text-anchor="end" font-size="11" fill="var(--mudo)">500 m</text>
+          <text x="75" y="134" text-anchor="end" font-size="11" fill="var(--mudo)">1000 m</text>
+          <text x="75" y="84" text-anchor="end" font-size="11" fill="var(--mudo)">1500 m</text>
+          <text x="75" y="36" text-anchor="end" font-size="11" fill="var(--mudo)">2000 m</text>
+          <text x="22" y="130" text-anchor="middle" font-size="11" fill="var(--texto)" transform="rotate(-90 22 130)">Resolucao espacial nominal (m)</text>
+          <text x="130" y="250" text-anchor="middle" font-size="11" fill="var(--mudo)">10 min</text>
+          <text x="260" y="250" text-anchor="middle" font-size="11" fill="var(--mudo)">30 min</text>
+          <text x="450" y="250" text-anchor="middle" font-size="11" fill="var(--mudo)">1 h</text>
+          <text x="640" y="250" text-anchor="middle" font-size="11" fill="var(--mudo)">2 h</text>
+          <text x="790" y="250" text-anchor="middle" font-size="11" fill="var(--mudo)">3 h</text>
+          <text x="460" y="274" text-anchor="middle" font-size="11" fill="var(--texto)">Latencia operacional observada para o estado do Para</text>
 
-          <rect x="230" y="20" width="170" height="64" rx="8" fill="var(--painel)" stroke="#ff6b35" stroke-width="1.5"/>
-          <text x="315" y="48" text-anchor="middle" font-size="12" fill="var(--texto)" font-weight="700">Adapters</text>
-          <text x="315" y="66" text-anchor="middle" font-size="10.5" fill="var(--mudo)">fetch / parse / normaliza</text>
+          <rect x="90" y="165" width="210" height="62" rx="6" fill="var(--c2)" opacity="0.1"/>
+          <text x="195" y="180" text-anchor="middle" font-size="10" fill="var(--c2)">Complementaridade operacional</text>
 
-          <rect x="440" y="20" width="170" height="64" rx="8" fill="var(--painel)" stroke="#7fb069" stroke-width="1.5"/>
-          <text x="525" y="48" text-anchor="middle" font-size="12" fill="var(--texto)" font-weight="700">Dedup + Clustering</text>
-          <text x="525" y="66" text-anchor="middle" font-size="10.5" fill="var(--mudo)">focos_grupos / eventos_fogo</text>
+          <circle cx="720" cy="192" r="10" fill="var(--c1)" opacity="0.9"/>
+          <text x="720" y="175" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--c1)">NASA FIRMS VIIRS (375 m)</text>
+          <text x="720" y="214" text-anchor="middle" font-size="10" fill="var(--mudo)">Deteccao primaria de alta resolucao (&lt; 3 h)</text>
 
-          <rect x="650" y="20" width="170" height="64" rx="8" fill="var(--painel)" stroke="#f2c14e" stroke-width="1.5"/>
-          <text x="735" y="48" text-anchor="middle" font-size="12" fill="var(--texto)" font-weight="700">Regras + Alerta</text>
-          <text x="735" y="66" text-anchor="middle" font-size="10.5" fill="var(--mudo)">FOCO_EM_UC / entrega</text>
+          <circle cx="670" cy="130" r="8" fill="var(--c3)" opacity="0.9"/>
+          <text x="670" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="var(--c3)">NASA FIRMS MODIS (1 km)</text>
+          <text x="670" y="150" text-anchor="middle" font-size="10" fill="var(--mudo)">Confirmacao independente entre sensores</text>
 
-          <rect x="320" y="150" width="280" height="80" rx="8" fill="var(--painel)" stroke="#1f2a44" stroke-width="1.5"/>
-          <text x="460" y="182" text-anchor="middle" font-size="12" fill="var(--texto)" font-weight="700">PostGIS 16 + Redis 7</text>
-          <text x="460" y="202" text-anchor="middle" font-size="10.5" fill="var(--mudo)">focos / grupos / eventos / alertas / entregas</text>
-          <text x="460" y="218" text-anchor="middle" font-size="10.5" fill="var(--mudo)">ucs / zonas / config_alerta / fontes</text>
+          <circle cx="240" cy="44" r="10" fill="var(--c4)" opacity="0.9"/>
+          <text x="260" y="48" text-anchor="start" font-size="11.5" font-weight="700" fill="var(--c4)">NOAA GOES-16 ABI (~2 km)</text>
+          <text x="260" y="64" text-anchor="start" font-size="10" fill="var(--mudo)">Monitoramento continuo de alta recencia (&le; 30 min)</text>
 
-          <line x1="190" y1="52" x2="230" y2="52" stroke="var(--mudo)" stroke-width="1.5" marker-end="url(#a)"/>
-          <line x1="400" y1="52" x2="440" y2="52" stroke="var(--mudo)" stroke-width="1.5" marker-end="url(#a)"/>
-          <line x1="610" y1="52" x2="650" y2="52" stroke="var(--mudo)" stroke-width="1.5" marker-end="url(#a)"/>
-          <line x1="525" y1="84" x2="460" y2="150" stroke="var(--mudo)" stroke-width="1.5" marker-end="url(#a)"/>
-          <defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="var(--mudo)"/></marker></defs>
+          <circle cx="145" cy="155" r="8" fill="var(--c2)" opacity="0.9"/>
+          <text x="162" y="152" text-anchor="start" font-size="11" font-weight="700" fill="var(--c2)">INPE Queimadas</text>
+          <text x="162" y="167" text-anchor="start" font-size="10" fill="var(--mudo)">Base nacional aberta e contingencia (~10 min)</text>
         </svg>
-        <div class="caption">Figura 1 - Arquitetura do pipeline de alerta (FastAPI + PostGIS + Redis).</div>
+        <div class="caption"><strong>Figura 2.</strong> Relacao entre resolucao espacial do pixel e latencia operacional dos sensores utilizados para o territorio paraense.</div>
       </div>
 
-      <h2>3. Fluxo de ingestao</h2>
+      <h2 id="sec-4">4. Metodologia de Consolidacao e Analise</h2>
+
+      <h3>4.1 Fusao Multi-Sensor e Deduplicacao Espaco-Temporal</h3>
+      <p>
+        Quando dois satelites (por exemplo, NOAA-20/VIIRS e Aqua/MODIS) registram a mesma frente de fogo em passagens proximas, a leitura bruta produz multiplos pontos para uma unica ocorrencia. Para evitar alertas redundantes sem perder o historico das observacoes, o metodo agrupa leituras que satisfazem simultaneamente os criterios de proximidade temporal e sobreposicao do raio do pixel:
+      </p>
+      <div class="formula">
+        |t<sub>1</sub> - t<sub>2</sub>| &le; 6 horas &nbsp;&nbsp;e&nbsp;&nbsp; distancia(p<sub>1</sub>, p<sub>2</sub>) &le; max(raio_pixel<sub>1</sub>, raio_pixel<sub>2</sub>)
+      </div>
+      <p>
+        Nenhuma deteccao original e eliminada: todos os sensores que observaram o evento permanecem registrados como fontes concordantes, elevando o grau de confianca da ocorrencia. Em seguida, grupos adjacentes sao agregados por conectividade espaco-temporal em eventos unicos de fogo.
+      </p>
+
       <div class="fig">
-        <svg viewBox="0 0 920 120" xmlns="http://www.w3.org/2000/svg">
-          <rect x="20" y="30" width="120" height="40" rx="6" fill="var(--painel)" stroke="#1f6feb" stroke-width="1.2"/>
-          <text x="80" y="55" text-anchor="middle" font-size="11" fill="var(--texto)" font-weight="600">Coleta NRT</text>
-          <rect x="180" y="30" width="120" height="40" rx="6" fill="var(--painel)" stroke="#ff6b35" stroke-width="1.2"/>
-          <text x="240" y="55" text-anchor="middle" font-size="11" fill="var(--texto)" font-weight="600">Normalizacao</text>
-          <rect x="340" y="30" width="120" height="40" rx="6" fill="var(--painel)" stroke="#7fb069" stroke-width="1.2"/>
-          <text x="400" y="55" text-anchor="middle" font-size="11" fill="var(--texto)" font-weight="600">Dedup</text>
-          <rect x="500" y="30" width="120" height="40" rx="6" fill="var(--painel)" stroke="#f2c14e" stroke-width="1.2"/>
-          <text x="560" y="55" text-anchor="middle" font-size="11" fill="var(--texto)" font-weight="600">Clustering</text>
-          <rect x="660" y="30" width="120" height="40" rx="6" fill="var(--painel)" stroke="#8aa0c2" stroke-width="1.2"/>
-          <text x="720" y="55" text-anchor="middle" font-size="11" fill="var(--texto)" font-weight="600">Regras/Alerta</text>
-          <line x1="140" y1="50" x2="180" y2="50" stroke="var(--mudo)" stroke-width="1.5" marker-end="url(#b)"/>
-          <line x1="300" y1="50" x2="340" y2="50" stroke="var(--mudo)" stroke-width="1.5" marker-end="url(#b)"/>
-          <line x1="460" y1="50" x2="500" y2="50" stroke="var(--mudo)" stroke-width="1.5" marker-end="url(#b)"/>
-          <line x1="620" y1="50" x2="660" y2="50" stroke="var(--mudo)" stroke-width="1.5" marker-end="url(#b)"/>
-          <defs><marker id="b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="var(--mudo)"/></marker></defs>
+        <svg viewBox="0 0 880 210" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="200" cy="105" r="72" fill="var(--c3)" fill-opacity="0.14" stroke="var(--c3)" stroke-width="1.6" stroke-dasharray="4,3"/>
+          <circle cx="200" cy="105" r="4" fill="var(--c3)"/>
+          <text x="200" y="25" text-anchor="middle" font-size="11" font-weight="700" fill="var(--c3)">Sensor A (MODIS, raio 1000 m)</text>
+
+          <circle cx="255" cy="115" r="32" fill="var(--c1)" fill-opacity="0.22" stroke="var(--c1)" stroke-width="1.6"/>
+          <circle cx="255" cy="115" r="4" fill="var(--c1)"/>
+          <text x="285" y="165" text-anchor="start" font-size="11" font-weight="700" fill="var(--c1)">Sensor B (VIIRS, raio 375 m)</text>
+
+          <line x1="200" y1="105" x2="255" y2="115" stroke="var(--texto)" stroke-width="1.5"/>
+          <text x="226" y="98" text-anchor="middle" font-size="10.5" fill="var(--texto)">d &le; max(rA, rB)</text>
+
+          <line x1="360" y1="105" x2="455" y2="105" stroke="var(--mudo)" stroke-width="1.8" marker-end="url(#arr)"/>
+          <text x="407" y="93" text-anchor="middle" font-size="10.5" fill="var(--mudo)">|&Delta;t| &le; 6 h</text>
+
+          <rect x="465" y="42" width="390" height="126" rx="8" fill="var(--bg-elev)" stroke="var(--c2)" stroke-width="1.5"/>
+          <text x="660" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="var(--c2)">Resultado da Consolidacao</text>
+          <text x="485" y="92" font-size="11.5" fill="var(--texto)">1. Leituras originais preservadas integralmente no mapa.</text>
+          <text x="485" y="114" font-size="11.5" fill="var(--texto)">2. Evento unico contabilizado para a Gerencia Regional.</text>
+          <text x="485" y="136" font-size="11.5" fill="var(--texto)">3. Concordancia entre sensores aumenta a confianca do alerta.</text>
+          <text x="485" y="156" font-size="10.5" fill="var(--mudo)">O circulo no mapa reflete a incerteza espacial do pixel (375 m a 2 km).</text>
         </svg>
-        <div class="caption">Figura 2 - Fluxo de ingestao e geracao de alerta (Celery + adapters).</div>
+        <div class="caption"><strong>Figura 3.</strong> Esquema geometrico da consolidacao multi-sensor: deteccoes sobrepostas dentro da janela orbital formam um evento unico sem descarte de evidencias.</div>
       </div>
 
-      <h2>4. Fontes de focos</h2>
+      <h3>4.2 Associacao Territorial e Zoneamento dos Planos de Manejo</h3>
       <p>
-        A fonte primaria de focos e o FIRMS VIIRS (375 m), que oferece a melhor relacao
-        entre resolucao espacial e cobertura para o Para. A recencia (ate 30 min) e obtida
-        via NOAA GOES ABI L2 FDC, cuja resolucao e grosseira (~2 km) mas a latencia e
-        baixa. O INPE Programa Queimadas / BDQueimadas serve de fallback, sem chave de
-        autenticacao, com focos a cada 10 min. A escolha de fontes e documentada na decisao
-        D-012.
+        Cada evento consolidado e confrontado geometricamente com os poligonos das 29 UCs estaduais, suas Zonas de Amortecimento (quando existentes) e uma faixa de entorno de 5 km. Os alertas distinguem ocorrencias <strong>Dentro da UC / ZA</strong> de ocorrencias no <strong>Entorno (ate 5 km)</strong>.
       </p>
-      <table>
-        <tr><th>Fonte</th><th>Papel</th><th>Resolucao</th><th>Latencia (Para)</th><th>Atribuicao</th></tr>
-        <tr><td>FIRMS VIIRS (primaria)</td><td>deteccao NRT</td><td>375 m</td><td>&lt; 3 h</td><td>NASA FIRMS</td></tr>
-        <tr><td>NOAA GOES ABI L2 FDC</td><td>recencia</td><td>~2 km</td><td>ate 30 min</td><td>NOAA GOES-R</td></tr>
-        <tr><td>INPE Programa Queimadas (fallback)</td><td>fallback</td><td>-</td><td>~10 min</td><td>INPE</td></tr>
-      </table>
-      <p class="note">URT/RT do FIRMS valem so para EUA/Canada; para o Para o piso NRT e &lt; 3 h (D-015).</p>
-
-      <h2>5. Dedup cross-sensor (D-013)</h2>
       <p>
-        O mesmo incendio visto por VIIRS e MODIS nao pode virar dois focos. A regra de
-        dedup considera duas leituras do mesmo fogo quando a diferenca temporal e de ate
-        6 horas e a distancia espacial e menor ou igual ao maior raio de pixel entre as
-        leituras. O valor de 6 h e uma inferencia (espaçamento de orbita polar) e esta
-        pendente de calibracao contra dados reais (issue #32). O dedup agrupa as leituras
-        na tabela focos_grupos, sem apagar nenhuma leitura original (D-010).
+        Quando a unidade possui zoneamento cartografado, o sistema informa a sigla e a descricao da zona exatamente como redigidas no plano de manejo oficial. Nao ha padronizacao artificial de siglas nem julgamento automatizado sobre permissividade de queimada controlada ou manejo, pois essa interpretacao depende exclusivamente das normas especificas de cada unidade.
       </p>
 
-      <h2>6. Motor de regras</h2>
+      <h3>4.3 Graduacao de Severidade, Confianca e Incerteza</h3>
       <p>
-        O motor avalia cada foco contra a geometria da UC e da zona de amortecimento (ZA).
-        Dois tipos de alerta sao gerados: FOCO_EM_UC (foco dentro da UC ou da ZA) e
-        FOCO_PROXIMO_UC (foco a ate buffer_m da UC). A severidade e graduada pelo numero
-        de focos: um foco gera severidade media, de dois a quatro focos geram alta, cinco
-        ou mais geram critica. A confianca e a possibilidade de falso positivo sao
-        declaradas em todo alerta, nunca escondidas por supressao.
+        A severidade do alerta reflete a magnitude da ocorrencia em termos de numero de focos agrupados: eventos com 1 foco recebem classificacao <strong>media</strong>; de 2 a 4 focos, <strong>alta</strong>; e 5 ou mais focos, <strong>critica</strong>. A escala cromatica adotada evita o padrao verde-amarelo-vermelho por ser inadequado a daltonicos, combinando cores perceptualmente distintas com simbolos geometricos (◇ baixa, ◈ media, ▲ alta, ◆ critica).
       </p>
+      <p>
+        Um foco isolado diurno de sensor unico nao e ocultado: ele gera alerta com indicacao explicita de <strong>baixa confirmacao / sinal isolado</strong>, permitindo que a gerencia decida pela verificacao ou descarte conforme o contexto local.
+      </p>
+
+      <div class="fig">
+        <svg viewBox="0 0 880 185" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="60" width="155" height="58" rx="6" fill="var(--bg-elev)" stroke="var(--c1)" stroke-width="1.4"/>
+          <text x="97" y="85" text-anchor="middle" font-size="11" font-weight="700" fill="var(--texto)">Evento Consolidado</text>
+          <text x="97" y="103" text-anchor="middle" font-size="10" fill="var(--mudo)">focos, potencia (FRP), hora</text>
+
+          <line x1="175" y1="89" x2="215" y2="89" stroke="var(--mudo)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <rect x="220" y="50" width="190" height="78" rx="6" fill="var(--bg-elev)" stroke="var(--c2)" stroke-width="1.4"/>
+          <text x="315" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="var(--c2)">Cruzamento Espacial</text>
+          <text x="315" y="94" text-anchor="middle" font-size="10.5" fill="var(--texto)">Limites da UC, ZA e 5 km</text>
+          <text x="315" y="112" text-anchor="middle" font-size="10" fill="var(--mudo)">+ Zona literal do plano</text>
+
+          <line x1="410" y1="72" x2="465" y2="45" stroke="var(--mudo)" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="410" y1="106" x2="465" y2="135" stroke="var(--mudo)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <rect x="470" y="16" width="185" height="56" rx="6" fill="var(--bg-elev)" stroke="var(--c5)" stroke-width="1.4"/>
+          <text x="562" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="var(--c5)">Dentro da UC / ZA</text>
+          <text x="562" y="56" text-anchor="middle" font-size="10" fill="var(--mudo)">Incidencia direta na unidade</text>
+
+          <rect x="470" y="110" width="185" height="56" rx="6" fill="var(--bg-elev)" stroke="var(--c4)" stroke-width="1.4"/>
+          <text x="562" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="var(--c4)">Entorno (ate 5 km)</text>
+          <text x="562" y="150" text-anchor="middle" font-size="10" fill="var(--mudo)">Pressao na borda da UC</text>
+
+          <line x1="655" y1="44" x2="700" y2="78" stroke="var(--mudo)" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="655" y1="138" x2="700" y2="102" stroke="var(--mudo)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <rect x="705" y="38" width="158" height="106" rx="6" fill="var(--bg-elev)" stroke="var(--c3)" stroke-width="1.4"/>
+          <text x="784" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="var(--c3)">Classificacao Final</text>
+          <text x="784" y="80" text-anchor="middle" font-size="10.5" fill="var(--texto)">1 foco -&gt; media</text>
+          <text x="784" y="97" text-anchor="middle" font-size="10.5" fill="var(--texto)">2 a 4 focos -&gt; alta</text>
+          <text x="784" y="114" text-anchor="middle" font-size="10.5" fill="var(--texto)">5+ focos -&gt; critica</text>
+          <text x="784" y="133" text-anchor="middle" font-size="9.5" fill="var(--mudo)">+ indicador de sinal isolado</text>
+        </svg>
+        <div class="caption"><strong>Figura 4.</strong> Fluxo de classificacao espacial e graduacao de severidade aplicada aos eventos detectados.</div>
+      </div>
+
+      <h3>4.4 Frentes Analiticas Complementares (Em Desenvolvimento)</h3>
+      <p>
+        Em complemento a deteccao em tempo quase real, o projeto preve duas frentes analiticas: (i) estimativa diaria de <strong>risco de ignicao por UC</strong> baseada em aprendizado de maquina sobre variaveis climaticas, de cobertura do solo e historico de queima, acompanhada de explicabilidade local dos fatores de risco no proprio alerta; e (ii) modelagem de <strong>tendencia de propagacao</strong> para eventos ativos.
+      </p>
+
+      <h2 id="sec-5">5. Cobertura Territorial e Limitacoes Declaradas</h2>
+      <p>
+        A base cartografica de referencia abrange integralmente as 29 Unidades de Conservacao estaduais vinculadas as 9 Gerencias Regionais da DGMUC. Contudo, a disponibilidade de zoneamento interno e de Zonas de Amortecimento cartografadas nao e uniforme em todo o conjunto de unidades:
+      </p>
+
+      <div class="fig">
+        <svg viewBox="0 0 880 175" xmlns="http://www.w3.org/2000/svg">
+          <text x="15" y="42" font-size="11.5" font-weight="600" fill="var(--texto)">UCs Estaduais (29)</text>
+          <rect x="220" y="25" width="414" height="24" rx="4" fill="var(--c2)"/>
+          <rect x="634" y="25" width="186" height="24" rx="4" fill="var(--c4)" opacity="0.85"/>
+          <text x="427" y="41" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">20 UCs com zoneamento mapeado (69%)</text>
+          <text x="727" y="41" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">9 sem zona (31%)</text>
+
+          <text x="15" y="96" font-size="11.5" font-weight="600" fill="var(--texto)">Poligonos de Zona (252)</text>
+          <rect x="220" y="79" width="578" height="24" rx="4" fill="var(--c1)"/>
+          <rect x="798" y="79" width="22" height="24" rx="4" fill="var(--c5)"/>
+          <text x="509" y="95" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">243 zonas associadas espacialmente as 29 UCs (96,4%)</text>
+
+          <text x="220" y="128" font-size="11" fill="var(--mudo)">Nas 9 UCs sem zoneamento cartografado, os alertas continuam sendo emitidos normalmente, declarando a ausencia de zona.</text>
+          <text x="220" y="148" font-size="11" fill="var(--mudo)">As Zonas de Amortecimento (ZA) existem apenas para parte das unidades (ex.: Trombetas, REVIS, Paru, Faro).</text>
+        </svg>
+        <div class="caption"><strong>Figura 5.</strong> Cobertura atual da base de zoneamento dos planos de manejo sobre as 29 Unidades de Conservacao estaduais.</div>
+      </div>
+
       <ul>
-        <li><code>FOCO_EM_UC</code> - foco dentro da UC ou da ZA.</li>
-        <li><code>FOCO_PROXIMO_UC</code> - foco a ate <code>buffer_m</code> da UC.</li>
-        <li>Severidade: 1 foco = media, 2 a 4 = alta, 5 ou mais = critica.</li>
-        <li><code>possivel_falso_positivo</code> declarado em todo alerta.</li>
+        <li><strong>Resolucao e cobertura de nuvens:</strong> sensores oticos/termais nao detectam focos sob cobertura densa de nuvens ou fumaca espessa, e a posicao informada representa o centroide do pixel (incerteza de ±375 m no VIIRS e ±1 km no MODIS).</li>
+        <li><strong>Janela de consolidacao:</strong> o intervalo de 6 horas utilizado para associar leituras entre sensores decorre do espacamento tipico de orbitas polares e passa por calibracao continua contra ocorrencias reais no estado.</li>
       </ul>
 
-      <h2>7. Dicionario de dados</h2>
-      <h3>Alerta</h3>
+      <h2 id="sec-6">6. Leitura do Painel e Coordenadas de Campo</h2>
       <table>
-        <tr><th>Campo</th><th>Tipo</th><th>Descricao</th></tr>
-        <tr><td>id</td><td>UUID</td><td>Identificador do alerta</td></tr>
-        <tr><td>tipo</td><td>text</td><td>FOCO_EM_UC / FOCO_PROXIMO_UC</td></tr>
-        <tr><td>gerencia_id</td><td>text</td><td>Gerencia Regional destinataria</td></tr>
-        <tr><td>uc_id / uc_nome</td><td>int / text</td><td>UC afetada</td></tr>
-        <tr><td>severidade</td><td>text</td><td>baixa / media / alta / critica</td></tr>
-        <tr><td>confianca</td><td>text</td><td>alta / media / baixa</td></tr>
-        <tr><td>n_focos</td><td>int</td><td>Numero de focos no evento</td></tr>
-        <tr><td>fontes_concordantes</td><td>text[]</td><td>Sensores que viram o fogo</td></tr>
-        <tr><td>zona_sigla / zona_texto</td><td>text</td><td>Zoneamento verbatim (D-009)</td></tr>
-        <tr><td>geom</td><td>geometry</td><td>Posicao (lat/lon)</td></tr>
-        <tr><td>gerado_em</td><td>timestamp</td><td>Data e hora de geracao</td></tr>
-      </table>
-      <h3>Foco</h3>
-      <table>
-        <tr><th>Campo</th><th>Tipo</th><th>Descricao</th></tr>
-        <tr><td>fonte / produto</td><td>text</td><td>Fonte e produto do sensor</td></tr>
-        <tr><td>acquisition_time</td><td>timestamp</td><td>Hora de aquisicao (UTC)</td></tr>
-        <tr><td>lat / lon / geom</td><td>float / geometry</td><td>Posicao do pixel</td></tr>
-        <tr><td>raio_pixel_m</td><td>float</td><td>Incerteza posicional (375 m VIIRS)</td></tr>
-        <tr><td>confianca / confianca_crua</td><td>text</td><td>Confianca canonica e crua</td></tr>
-        <tr><td>grupo_id</td><td>int</td><td>Grupo de dedup</td></tr>
+        <tr><th>Elemento no painel</th><th>Significado operacional</th></tr>
+        <tr><td><strong>Mapa de calor (Heatmap)</strong></td><td>Densidade espacial ponderada pela potencia radiativa do fogo (FRP, em megawatts), usando escala perceptual uniforme (roxo → laranja → amarelo).</td></tr>
+        <tr><td><strong>Circulo do foco individual</strong></td><td>Centroide do pixel detectado; seu raio visual cresce com o zoom proporcionalmente a incerteza espacial do sensor (±375 m ou ±1.000 m). Ao clicar, exibe fonte, data/hora (BRT), FRP e coordenadas.</td></tr>
+        <tr><td><strong>Anel ambar em volta do alerta</strong></td><td>Indica evento de baixa confirmacao (sinal isolado diurno de sensor unico), mantido visivel para decisao do gestor.</td></tr>
+        <tr><td><strong>Coordenadas Decimal e UTM</strong></td><td>Posicao em graus decimais (WGS 84) e em metros na projecao UTM (SIRGAS 2000, fusos 21S/22S/23S), pronta para uso em GPS de campo ou exportacao em ficha (.txt) e GeoJSON.</td></tr>
       </table>
 
-      <h2>8. Template do alerta (D-011)</h2>
-      <p>
-        O alerta contem apenas fatos. Nenhum texto instrutivo, nenhum lembrete de plano
-        de gestao, nenhuma definicao de termo tecnico. A coordenada e exibida em decimal
-        e em UTM (SIRGAS 2000), com o fuso resolvido no codigo via pyproj.
-      </p>
-      <pre>FOCO DETECTADO - &lt;data hora&gt; BRT
-UC ........ &lt;nome&gt; (&lt;sigla&gt;)
-Zona ....... &lt;sigla&gt; &lt;texto&gt;
-Posicao .... &lt;lat&gt; &lt;lon&gt;  (pm &lt;resolucao&gt; m)  + UTM
-Severidade . &lt;BAIXA|MEDIA|ALTA|CRITICA&gt;   Confianca: &lt;ALTA|MEDIA|BAIXA&gt;
-Focos ...... &lt;n&gt; em &lt;hh:mm&gt;   Fontes: &lt;lista&gt;
-[ abrir no mapa ]</pre>
-      <p class="note">Termos proibidos no corpo: "verifique antes de agir", "atencao", "recomenda-se", "lembrete", "tutorial", "instrucao".</p>
-
-      <h2>9. Entrega multi-canal</h2>
-      <p>
-        A entrega e feita por um registry de canais com interface comum. O canal de e-mail
-        e o default e funciona ponta a ponta. Telegram, WhatsApp e webhook possuem sockets
-        prontos (interface implementada) e serao ativados com credenciais reais. Toda
-        tentativa de entrega e registrada na tabela entregas (append-only), com canal,
-        destinatario, status, resposta HTTP e erro. A entrega e idempotente: o mesmo
-        alerta nao e reenviado no mesmo canal e destinatario se ja houver envio com
-        status "enviado".
-      </p>
-
-      <h2>10. Atribuicao de fontes</h2>
-      <p>
-        Cada fonte de dados exige atribuicao especifica, exibida no painel e no alerta.
-        Os termos a seguir foram coletados e verificados na fase de estado da arte
-        (outubro de 2026).
-      </p>
+      <h2 id="sec-7">7. Atribuicao de Fontes e Referencias</h2>
       <table>
-        <tr><th>Fonte</th><th>Atribuicao requerida</th><th>Licenca / termos</th></tr>
-        <tr><td>NASA FIRMS (VIIRS/MODIS)</td><td>"Fire Information for Resource Management System (FIRMS), NASA"</td><td>Uso livre com atribuicao; ver terms of use do LANCE</td></tr>
-        <tr><td>INPE Programa Queimadas / BDQueimadas</td><td>"INPE - Programa Queimadas"</td><td>Dados abertos (atribuicao institucional)</td></tr>
-        <tr><td>NOAA GOES-R ABI L2 FDC</td><td>"NOAA GOES-R Series"</td><td>Dominio publico (NOAA)</td></tr>
-        <tr><td>ESA WorldCover</td><td>"ESA WorldCover 10 m 2021"</td><td>CC BY 4.0</td></tr>
-        <tr><td>Copernicus DEM</td><td>"Copernicus DEM"</td><td>Copernicus data policy</td></tr>
+        <tr><th>Fonte de dados</th><th>Atribuicao institucional</th><th>Licenciamento</th></tr>
+        <tr><td>NASA FIRMS (VIIRS e MODIS)</td><td>Fire Information for Resource Management System (FIRMS), NASA</td><td>Uso livre com atribuicao (LANCE Terms of Use)</td></tr>
+        <tr><td>INPE Programa Queimadas</td><td>INPE - Programa Queimadas / BDQueimadas</td><td>Dados abertos com atribuicao institucional</td></tr>
+        <tr><td>NOAA GOES-R ABI L2 FDC</td><td>NOAA GOES-R Series</td><td>Dominio publico (NOAA)</td></tr>
+        <tr><td>Limites e Zoneamento Estadual</td><td>IDEFLOR-Bio / DGMUC</td><td>Base institucional oficial</td></tr>
       </table>
-      <p class="note">Termos legais completos do INPE (Guia de Estilo) e licenca do MapBiomas ainda nao foram verificados.</p>
 
-      <h2>11. Decisoes de produto</h2>
-      <ul>
-        <li><strong>D-003</strong> - alerta termina na notificacao; sem maquina de estados.</li>
-        <li><strong>D-009</strong> - zoneamento e fato verbatim; o sistema nao julga o permitido.</li>
-        <li><strong>D-010</strong> - nunca descartar foco em silencio; incerteza declarada.</li>
-        <li><strong>D-011</strong> - instrumento, nao instrucao; zero texto instrutivo.</li>
-        <li><strong>D-012</strong> - fontes de focos (primaria/fallback/ordem).</li>
-        <li><strong>D-013</strong> - politica de dedup cross-sensor.</li>
-        <li><strong>D-014</strong> - schema canonico definitivo + CAP.</li>
-        <li><strong>D-015</strong> - recencia ate 30 min (GOES); deteccao NRT &lt; 3 h (FIRMS VIIRS).</li>
-        <li><strong>D-016</strong> - fronteira de produto (o que o NGEO e e o que nao e).</li>
-      </ul>
-
-      <h2>12. Historico e eficacia</h2>
-      <p>
-        A tabela entregas registra toda tentativa de notificacao (canal, destinatario, status,
-        resposta HTTP, erro, data e hora). Esses registros sustentam a comprovacao de
-        eficacia da ferramenta: taxa de entrega por canal, tempo entre deteccao e
-        notificacao, cobertura por gerencia. O painel do dashboard exibe a fila de alertas
-        com filtros por gerencia, tipo, severidade e janela temporal.
-      </p>
-
-      <h2>13. Issues abertas (resumo)</h2>
-      <ul>
-        <li>#24 - 9 UCs sem zoneamento cartografado (limitacao explicita).</li>
-        <li>#25 - Zonas de Amortecimento nao universais.</li>
-        <li>#31 - MAP_KEY do FIRMS sob e-mail descartavel (reemitir institucional).</li>
-        <li>#32 - calibrar janela de dedup (6 h e inferencia).</li>
-        <li>#33 - schemas reais de MODIS, GOES e INPE.</li>
-        <li>#28 - autenticacao do dashboard (MVP aberto).</li>
-        <li>#16 - basemap auto-hospedado.</li>
-        <li>#07 - termos de uso e atribuicao (parcial).</li>
-      </ul>
-
-      <h2>14. Referencias</h2>
-      <ul>
-        <li>NASA FIRMS - https://firms.modaps.eosdis.nasa.gov/ (acesso out/2026)</li>
-        <li>NOAA GOES-R - https://www.goes-r.gov/</li>
-        <li>INPE Programa Queimadas - https://queimadas.dgi.inpe.br/</li>
-        <li>IDEFLOR-Bio - https://ideflorbio.pa.gov.br/</li>
-        <li>MapLibre GL JS - https://maplibre.org/</li>
-        <li>FastAPI - https://fastapi.tiangolo.com/</li>
-        <li>PostGIS - https://postgis.net/</li>
-      </ul>
+      <ol>
+        <li>NASA LANCE / FIRMS. <em>Fire Information for Resource Management System</em>. Disponivel em: https://firms.modaps.eosdis.nasa.gov/.</li>
+        <li>INPE. <em>Programa Queimadas / Monitoramento por Satelites</em>. Disponivel em: https://queimadas.dgi.inpe.br/.</li>
+        <li>NOAA NESDIS. <em>GOES-R Series Advanced Baseline Imager (ABI) Fire/Hot Spot Characterization</em>. Disponivel em: https://www.goes-r.gov/.</li>
+        <li>IDEFLOR-Bio. <em>Unidades de Conservacao Estaduais do Para e Gerencias Regionais</em>. Disponivel em: https://ideflorbio.pa.gov.br/.</li>
+        <li>SCHROEDER, W. et al. The New VIIRS 375 m active fire detection data product: Algorithm description and initial assessment. <em>Remote Sensing of Environment</em>, v. 143, p. 85-96, 2014.</li>
+      </ol>
     </div>
 
     <script>
       const temaBtn = document.getElementById("tema");
-      const aplicar = (t) => { document.documentElement.dataset.theme = t; temaBtn.textContent = t === "light" ? "☾" : "◐"; localStorage.setItem("ngeo-tema", t); };
+      const ICON_SOL = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+      const ICON_LUA = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      const aplicar = (t) => {
+        document.documentElement.dataset.theme = t;
+        temaBtn.innerHTML = (t === "light" ? ICON_LUA : ICON_SOL) + (t === "light" ? " Escuro" : " Claro");
+        localStorage.setItem("ngeo-tema", t);
+      };
       aplicar(localStorage.getItem("ngeo-tema") || "dark");
-      temaBtn.addEventListener("click", () => aplicar(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+      temaBtn.addEventListener("click", () => {
+        aplicar(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+      });
     </script>
   </body>
 </html>

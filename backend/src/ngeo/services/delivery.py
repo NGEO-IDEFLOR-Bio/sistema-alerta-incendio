@@ -161,12 +161,73 @@ class TelegramCanal:
 
 
 class WhatsAppCanal:
-    """Socket pronto  -  implementação real depende de número/credenciais (Meta Cloud API)."""
+    """Canal WhatsApp via Meta Cloud API (pronto para receber token/numero)."""
 
     nome = "whatsapp"
 
+    def __init__(
+        self,
+        token: str = "",
+        phone_number_id: str = "",
+        api_version: str = "v20.0",
+        timeout: int = 30,
+    ) -> None:
+        self.token = token
+        self.phone_number_id = phone_number_id
+        self.api_version = api_version
+        self.timeout = timeout
+
     def enviar(self, destinatario: str, assunto: str, corpo: str) -> ResultadoEntrega:
-        return ResultadoEntrega("erro", erro="whatsapp nao configurado")
+        if not self.token or not self.phone_number_id:
+            return ResultadoEntrega("erro", erro="whatsapp nao configurado")
+        url = f"https://graph.facebook.com/{self.api_version}/{self.phone_number_id}/messages"
+        payload = json.dumps(
+            {
+                "messaging_product": "whatsapp",
+                "to": destinatario,
+                "type": "text",
+                "text": {"body": f"{assunto}\n\n{corpo}"},
+            }
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            url,
+            data=payload,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {self.token}",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                return ResultadoEntrega("enviado", resposta_http=getattr(resp, "status", None))
+        except Exception as exc:  # noqa: BLE001
+            return ResultadoEntrega("erro", erro=str(exc))
+
+
+def criar_registro_padrao() -> RegistroCanais:
+    """Instancia o registry com todos os canais a partir das settings."""
+    settings = get_settings()
+    reg = RegistroCanais()
+    reg.registrar(
+        EmailCanal(
+            host=settings.smtp_host,
+            port=settings.smtp_port,
+            user=settings.smtp_user,
+            password=settings.smtp_password,
+            from_addr=settings.smtp_from,
+            use_tls=settings.smtp_use_tls,
+        )
+    )
+    reg.registrar(WebhookCanal())
+    reg.registrar(TelegramCanal(bot_token=settings.telegram_bot_token))
+    reg.registrar(
+        WhatsAppCanal(
+            token=settings.whatsapp_token,
+            phone_number_id=settings.whatsapp_phone_number_id,
+        )
+    )
+    return reg
 
 
 def _attr(obj: Any, nome: str, default: Any = None) -> Any:

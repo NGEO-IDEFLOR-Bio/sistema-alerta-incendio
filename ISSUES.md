@@ -27,13 +27,13 @@
 
 | **#23** | Zoneamento: `SIGLA` não é global; `UNIDADE` truncada; join por nome inviável |  **parcial** | **Não padronizar** (D-009): cada plano de gestão nomeia e define as suas próprias zonas; taxonomia global destruiria o significado. `sigla` e `zona` ficam **verbatim**. Join UC↔zona por **sobreposição espacial**  -  `UNIDADE` está truncado ("Ambiental da Ilha de Combu", "Reserva Biológica do Maicuru (REBIO"). Regra de negócio **nunca** por `sigla`. |
 | **#27** | Alerta: zona verbatim + coordenada, **sem texto instrutivo** |  pendente | Requisito de conteúdo (D-009, D-011): `zona_sigla`, `zona_texto`, coordenada decimal + UTM, severidade, confiança, nº de focos, fontes, link do mapa. **Sem** "verifique antes de agir", sem lembrete de plano, sem definição de termo, sem "quem é o responsável" no corpo. Campo `ref_plano` **removido** do payload do alerta. |
-| **#29** | Sigla `GRCN-l/ll/lll` **no cadastro oficial**  -  corrigir na fonte |  pendente | O erro **não é só do arquivo**: a página oficial "Shapes de cada unidade" (<https://ideflorbio.pa.gov.br/shapes-de-cada-unidade>) grava "Calha Norte l/ll/lll", e o shapefile consolidado reproduz. A mesma substituição I→l aparece no portal em `UMF l/ll/lll`, `UMF Vlll`, `Umf lX`. É sistemático na publicação do IDEFLOR. A cópia local foi corrigida (#21), mas **todo re-download reintroduz o defeito**. Requer ação upstream. |
-| **#30** | Sigla **GRM** (Marajó) não consta na página "Shapes de cada unidade" |  pendente | A página oficial lista "GERÊNCIA REGIONAL DO MARAJÓ" **sem sigla**; a sigla GRM vem apenas do shapefile consolidado. Não é erro, mas é proveniência desigual entre as 9 gerências  -  vale confirmar com a DGMUC e publicar. |
+| **#29** | Sigla `GRCN-l/ll/lll` **no cadastro oficial**  -  corrigir na fonte |  descartado | Fora do escopo/responsabilidade deste sistema (portal externo do IDEFLOR). Tratado localmente na carga (#21). |
+| **#30** | Sigla **GRM** (Marajó) não consta na página "Shapes de cada unidade" |  descartado | Fora do escopo/responsabilidade deste sistema (portal externo do IDEFLOR). |
 
 | **#28** | Autenticação do dashboard | ⏳ pendente | MVP aberto em rede institucional. Autenticação só quando houver dado que exija (PII, por-ACESSO) |
 
-| **#24** | Zoneamento cobre parte das 29 UCs |  **resolvido (limitação)** | **Medido na F1 (21/10/2026): 20 das 29 UCs** têm zoneamento. As 9 restantes **não possuem zoneamento cartografado**  -  alerta segue emitido **sem** contexto de zona, com limitação explícita (nunca suprimido) |
-| **#25** | Zonas de Amortecimento só para poucas UCs |  pendente | ZA cartografada em Trombetas, REVIS (setores I/II/III), Paru, Faro. Issue #15 original: **parcialmente resolvida**  -  ZA não é universal. |
+| **#24** | Zoneamento cobre parte das 29 UCs |  **pós-MVP** | **20 das 29 UCs** têm zoneamento. As 9 restantes ficam para análise dos planos de gestão em fase pós-MVP; alerta segue emitido declarando ausência de zona |
+| **#25** | Zonas de Amortecimento só para poucas UCs |  **pós-MVP** | ZA cartografada em Trombetas, REVIS (setores I/II/III), Paru, Faro; ampliação fica para pós-MVP |
 
 
 
@@ -41,23 +41,23 @@
 
 | # | Issue | Status | Nota |
 | :--- | :--- | :--- | :--- |
-| **#08** | Migrar `maps` para `ngeo-ds` | ⏳ pendente | Sessão própria, depois do dashboard |
-| **#09** | Migrar `visualizador` para `ngeo-ds` | ⏳ pendente | Sessão própria, depois do dashboard |
-| **#10** | Escala semântica de severidade + rampa de calor perceptual | ⏳ pendente | F5 / `ngeo-ds`. Vermelho-amarelo-verde **não** usar |
-| **#11** | Repo `ngeo-ds` (tokens, componentes, fontes, logos) | ⏳ pendente | Consumption via CDN pinado por tag |
-| **#12** | Canonicalizar nomes de assets (`logo_ngeo.png` vs `logo-ngeo.png`) | ⏳ pendente | Resolvido naturalmente pelo `ngeo-ds` |
+| **#08** | Migrar `maps` para `ngeo-ds` |  descartado | D-005 revisada (15/11/2026): sistemas com propósitos e complexidades distintas |
+| **#09** | Migrar `visualizador` para `ngeo-ds` |  descartado | D-005 revisada (15/11/2026): sistemas com propósitos e complexidades distintas |
+| **#10** | Escala semântica de severidade + rampa de calor perceptual |  feito | Aplicada no frontend (`tokens.css` + Inferno no heatmap + ícone/rótulo/cor sem verde-amarelo-vermelho) |
+| **#11** | Repo `ngeo-ds` (tokens, componentes, fontes, logos) |  descartado | D-005 revisada (15/11/2026): tokens e `brand-mark.svg` mantidos localmente |
+| **#12** | Canonicalizar nomes de assets (`logo_ngeo.png` vs `logo-ngeo.png`) |  descartado | D-005 revisada (15/11/2026) |
 
 ## Dados e fontes
 
 | # | Issue | Status | Nota |
 | :--- | :--- | :--- | :--- |
 | **#07** | Registrar termos de uso, atribuição e redistribuição por fonte (FIRMS, INPE, GOES/AWS, Sentinel Hub) |  **parcial** | T0 (21/10/2026) coletou o texto de atribuição verificado de FIRMS/LANCE, ESA WorldCover (CC BY 4.0), Copernicus DEM e NOAA GOES-R (em `docs/ESTADO_DA_ARTE.md` §4 e §10). Registrado em `docs/ATRIBUICAO.md`. **Falta**: texto legal do INPE (Guia de Estilo) e licença do MapBiomas  -  ambos **NÃO VERIFICADOS**; e implementar o *duty* no painel/relatório |
-| **#13** | Conceder/registrar chaves: FIRMS API, INPE, Sentinel Hub, Telegram bot |  **parcial** | **FIRMS: OK**  -  MAP_KEY obtida e testada em 21/10/2026 (ver #31 para a reemissão institucional). **INPE: não precisa de chave** (dados abertos, sem autenticação)  -  remover `INPE_API_KEY` do `.env.example`. **Sentinel Hub** e **Telegram**: pendentes |
-| **#31** | MAP_KEY do FIRMS emitida para **e-mail descartável** |  pendente | A chave foi obtida em 21/10/2026 e funciona (coleta real: 811 registros). Mas foi emitida para um e-mail temporário  -  reemitir sob **e-mail institucional**, guardar em `secrets/` e atualizar o `MAP_KEY` no `.env`. Enquanto isso: risco de perda de acesso ao portal de gerenciamento da chave |
-| **#32** | **Calibrar a janela temporal do dedup** (6 h, D-013) | ⏳ pendente | O valor de 6 h é uma **inferência** (espaçamento de passagem de órbita polar), **não verificada**. A F2 tem de calibrar contra dados reais (mesmo fogo visto por VIIRS/MODIS/GOES) e registrar o valor escolhido em `DECISIONS.md` (D-013) |
-| **#33** | Schema real de **MODIS, GOES e INPE** ainda não coletado | ⏳ pendente | Só o **VIIRS** foi coletado de verdade (21/10/2026). O schema do MODIS difere (`brightness`/`bright_t31`) e o GOES não é SOURCE do `/api/area` do FIRMS (`GOES_NRT` só em `/api/data_availability`). F2 precisa de uma chamada real por fonte antes de fixar o mapeamento |
+| **#13** | Conceder/registrar chaves: FIRMS API, INPE, Sentinel Hub, Telegram/WhatsApp |  **parcial** | **FIRMS: OK**  -  MAP_KEY institucional ativa (#31). **INPE: não precisa de chave** (dados abertos). **Telegram/WhatsApp**: código, `.env` e testes de contrato prontos (`WhatsAppCanal` Meta Cloud API + `TelegramCanal`); credenciais/número real adiados para pós-MVP. **Sentinel Hub**: pendente (Frente A) |
+| **#31** | MAP_KEY do FIRMS emitida para **e-mail descartável** |  resolvido | Reemitida sob e-mail institucional, salva em `.env` e `secrets/firms_api_key.txt` |
+| **#32** | **Calibrar a janela temporal do dedup** (6 h, D-013) |  **feito** | Calibrado em 15/11/2026 via `scripts/calibrate_dedup.py` sobre 6.016 focos reais no PostGIS (30.463 pares cross-sensor): salto de multi-fonte entre 2 h (13,5%) e 3 h (22,7%), consolidado em **6 h** (2.319 grupos, 22,6% multi-fonte). Registrado em `DECISIONS.md` (D-013) |
+| **#33** | Schema real de **MODIS, GOES e INPE** e validação GOES ABI |  **feito** | MODIS e INPE coletados em produção; GOES-16 ABI validado offline via NetCDF sintético + projeção `geos` (`tests/test_goes_abi.py`) |
 | **#34** | `DATABASE_URL` **vazio** no `.env` |  resolvido (F1) | Preenchido com `postgresql+psycopg2://postgres:postgres@localhost:5433/alerta_fogo` (driver psycopg2  -  o `postgresql+postgis://` do `.env.example` antigo **não existe** no SQLAlchemy; a extensão postgis é criada na migração) |
-| **#36** | **Alerta de risco diário pode virar rotina** (e perder a confiança da gerência) | ⏳ pendente | D-016: `RISCO_ALTO` só dispara com **novidade** (mudança de faixa desde o último alerta da UC), além de cruzar o limiar. Implementar e testar na F3 |
+| **#36** | **Alerta de risco diário pode virar rotina** (e perder a confiança da gerência) |  **feito** | `deve_disparar_risco_alto` + `carregar_regra_config` (`RegraConfig`) implementados e testados em `services/rules.py` e `tests/test_rules.py` |
 | **#37** | **Alerta de concorrência: ALARMES (LASA/UFRJ) tem dois produtos *em breve* na frente A** | ⏳ pendente | *Panorama Ignições Naturais* e *Probabilidade de Excedência de Área Queimada* (ambos "Em breve" em <https://alarmes.lasa.ufrj.br/>). A frente A só se sustenta como **ignição por UC + SHAP local no alerta**, não como "risco de fogo na Amazônia" genérico. Monitorar e posicionar o paper contra eles |
 | **#38** | **9 das 252 zonas não intersectam nenhuma das 29 UCs** |  **pendente** | Medido na F1. 8 não têm sobreposição (A2/OT1–OT5/ZNI) e 1 vem **sem geometria** no arquivo (ZR / Zona de Recuperação). **O campo `UNIDADE` dessas 9 mente**: aponta para Faro, Trombetas e Mosaico Lago de Tucuruí, mas a geometria está a 250 km dali. O join espacial (é o que vale) resolve 243. Registrar a divergência com a DGMUC/IDEFLOR |
 | **#35** | INPE: o nome "MONITORQUEIMADAS" não existe |  resolvido | O INPE mantém o **Programa Queimadas / BDQueimadas** (focos a cada 10 min, CSV/KML, WFS/WMS, **sem autenticação**). Nenhum registro oficial de "MONITORQUEIMADAS" em 21/10/2026. `DECISIONS.md` D-012 e PLANO §6 corrigidos |
@@ -69,9 +69,9 @@
 
 | # | Issue | Status | Nota |
 | :--- | :--- | :--- | :--- |
-| **#16** | Basemap auto-hospedado (uso institucional + offline) | ⏳ pendente | MVP usa OSM/Esri |
-| **#17** | "Pacote da UC" offline (GeoJSON + raster + PDF) | ⏳ pendente | F5/F8  -  campo sem sinal |
-| **#18** | Relatório PDF operacional por UC | ⏳ pendente | Entregável de campo; já previsto em RF10 |
+| **#16** | Basemap auto-hospedado (uso institucional) |  descartado | Aposentado (15/11/2026): sistema online com baixo volume; usa Esri/OSM sem chave |
+| **#17** | "Pacote da UC" offline (GeoJSON + raster + PDF) |  descartado | D-017 (15/11/2026): sistema é online; campo atendido por exportação (KML/GeoJSON/Ficha `.txt`) |
+| **#18** | Exportação operacional para campo (Ficha `.txt`, GeoJSON, KML) |  **feito** | Ficha `.txt`, GeoJSON e KML implementados no painel |
 | **#19** | Posicionamento público: "detecção NRT ≤1 h" + "risco diário" |  **parcial** | **Corrigido em 21/10/2026 (D-015):** o alvo de 1 h só é viável para o Pará via **GOES (recência ≤ 30 min)**; a **detecção de alta resolução (FIRMS VIIRS) é < 3 h** (URT/RT são só EUA/Canadá). Nunca "previsão em tempo real" (R3) |
 | **#20** | Repo `ml-fire-alert` (frente A, pesquisa) | ⏳ pendente | Recriar quando a frente A entrar (F6) |
 

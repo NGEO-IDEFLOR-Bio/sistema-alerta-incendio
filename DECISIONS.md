@@ -89,23 +89,15 @@ MONITORQUEIMADAS e GOES-16 via AWS Open Data. Todas desde o início.
 
 ---
 
-## D-005  -  Design system compartilhado no repo `ngeo-ds`
+## D-005  -  Design system compartilhado no repo `ngeo-ds` *(revisada em 15/11/2026)*
 
-**Data:** 21/10/2026 · **Status:** vigente
+**Data:** 21/10/2026 (revisada em 15/11/2026) · **Status:** substituída por tokens locais
 
-**O quê:** tokens, componentes, fontes Rawline e logos institucionais passam a viver num
-repositório único (`ngeo-ds`), consumido via CDN pinado por versão.
-
-**Por quê:** hoje `maps` (CSS próprio, tokens `--gov-*`) e `visualizador` (Tailwind CDN)
-implementam **a mesma paleta** (`#1351b4`, `#071d41`, `#0c326f`) por dois mecanismos
-diferentes, com fontes e logos duplicados e nomes inconsistentes
-(`logo_ngeo.png` vs `logo-ngeo.png`). Divergência vai crescer.
+**O quê:** originalmente previa extrair tokens, componentes, fontes Rawline e logos para um repositório único (`ngeo-ds`) e migrar `maps` e `visualizador`. **Em 15/11/2026**, decidiu-se **não** criar `ngeo-ds` nem migrar `maps` e `visualizador`: o dashboard do NGEO é um HUD de sala de situação com complexidade própria, incompatível com a simplicidade dos outros dois repositórios.
 
 **Implica:**
-- O dashboard novo consome `ngeo-ds` desde o dia 1.
-- `maps` e `visualizador` migram em **sessões separadas** depois (issues #08, #09).
-- Precisa de **escala semântica de severidade** (baixa/média/alta/crítica) e de **rampa
-  de calor perceptualmente uniforme** (não vermelho-amarelo-verde)  -  ver issue #10.
+- Tokens, paleta perceptual (sem verde-amarelo-vermelho) e marca (`brand-mark.svg`) vivem localmente em `frontend/`.
+- Issues `#08`, `#09`, `#11` e `#12` descartadas; `#10` resolvida localmente.
 
 ---
 
@@ -340,10 +332,12 @@ d     ≤  max(raio_pixel_m1, raio_pixel_m2)   (distância entre as coordenadas)
   coordenação de um registro de outro sensor).
 - O limiar espacial é o do sensor **mais grosseiro**: um pixel MODIS (1 km) e um pixel
   VIIRS (375 m) do mesmo incêndio podem diferir em quase 1 km.
-- O limiar temporal de 6 h é **parâmetro configurável** (`dedup_janela_horas`), com
-  valor inicial justificado pelo espaçamento de passagem de uma bacia polar (INFERÊNCIA  - 
-  **não verificada nesta sessão**): a F2 tem de **calibrar** contra dados reais e
-  registrar o valor escolhido no `DECISIONS.md`.
+- O limiar temporal de 6 h foi **calibrado empiricamente em 15/11/2026** via
+  `scripts/calibrate_dedup.py` sobre 6.016 focos reais (`FIRMS_VIIRS` 1.931, `FIRMS_MODIS`
+  1.878, `INPE_QUEIMADAS` 2.207; 30.463 pares cross-sensor `<= 2.5 km`): curva de grupos
+  mostra salto entre 2 h (3.095 grupos, 13,5% multi-fonte) e 3 h (2.558 grupos, 22,7%
+  multi-fonte), estabilizando em **6 h** (2.319 grupos, 22,6% multi-fonte) sem fundir
+  eventos de dias distintos como em 12 h (2.065 grupos). Valor **6 h** mantido como padrão.
 
 **O que o dedup NÃO faz:** não apaga nada. As leituras continuam em `focos`, cada uma com
 seu `raw`. O dedup as **agrupa**: `focos.grupo_id` aponta para `focos_grupos`, que guarda
@@ -565,3 +559,15 @@ o fato acontece; a fila ç onde o trabalho acontece. (PLANO §9)
 **Implica:** PLANO §7, §9 e §10 revisados; `README.md` reescrito como serviço
 institucional; `docs/ESTADO_DA_ARTE.md` §5 e §6-f atualizados com ALARMES, SIFAU, Savana e
 MapBiomas Fire Collection.
+
+---
+
+## D-017  -  Sistema online com exportação para campo (KML / GeoJSON / Ficha)
+
+**Data:** 15/11/2026 · **Status:** vigente
+
+**O quê:** o sistema é **online**. Não implementa modo offline no navegador (Service Worker, cache de tiles raster nem pacote offline de campo). O uso em campo sem conectividade é atendido pela **exportação direta** de arquivos leves (**KML**, GeoJSON e ficha `.txt` com coordenadas decimais e UTM SIRGAS 2000) compatíveis com aplicativos móveis de campo (Google Earth, Avenza, OsmAnd).
+
+**Por quê:** evita complexidade de sincronização/cache offline no frontend enquanto entrega exatamente o ativo que a equipe de campo utiliza.
+
+**Implica:** issue `#17` (Pacote da UC offline) descartada; adicionar exportação KML ao painel.

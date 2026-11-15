@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from ngeo.core.config import get_settings
 from ngeo.db.base import build_engine, build_session_factory
-from ngeo.db.orm import Alerta, Foco, Uc
+from ngeo.db.orm import Alerta, Entrega, Foco, Uc
 
 router = APIRouter()
 
@@ -49,22 +49,26 @@ def listar_ucs(session: Annotated[Session, Depends(get_session)]) -> list[dict]:
 @router.get("/focos")
 def listar_focos(
     session: Annotated[Session, Depends(get_session)],
-    limite: int = Query(500, ge=1, le=5000),
+    limite: int = Query(5000, ge=1, le=20000),
+    horas: int | None = Query(None, ge=1, le=2000),
+    fonte: str | None = None,
 ) -> list[dict]:
-    rows = session.execute(
-        select(
-            Foco.id,
-            Foco.fonte,
-            Foco.lat,
-            Foco.lon,
-            Foco.acquisition_time,
-            Foco.confianca,
-            Foco.frp_mw,
-            Foco.raio_pixel_m,
-        )
-        .order_by(Foco.acquisition_time.desc())
-        .limit(limite)
-    ).all()
+    stmt = select(
+        Foco.id,
+        Foco.fonte,
+        Foco.lat,
+        Foco.lon,
+        Foco.acquisition_time,
+        Foco.confianca,
+        Foco.frp_mw,
+        Foco.raio_pixel_m,
+    )
+    if horas is not None:
+        corte = datetime.now(UTC) - timedelta(hours=horas)
+        stmt = stmt.where(Foco.acquisition_time >= corte)
+    if fonte:
+        stmt = stmt.where(Foco.fonte == fonte)
+    rows = session.execute(stmt.order_by(Foco.acquisition_time.desc()).limit(limite)).all()
     return [
         {
             "id": r.id,
@@ -97,6 +101,7 @@ def listar_alertas(
         Alerta.uc_nome,
         Alerta.severidade,
         Alerta.confianca,
+        Alerta.possivel_falso_positivo,
         Alerta.n_focos,
         Alerta.fontes_concordantes,
         Alerta.zona_sigla,
@@ -125,6 +130,7 @@ def listar_alertas(
             "uc_nome": r.uc_nome,
             "severidade": r.severidade,
             "confianca": r.confianca,
+            "possivel_falso_positivo": bool(r.possivel_falso_positivo),
             "n_focos": r.n_focos,
             "fontes": list(r.fontes_concordantes or []),
             "zona_sigla": r.zona_sigla,
@@ -151,6 +157,7 @@ def obter_alerta(
         Alerta.uc_nome,
         Alerta.severidade,
         Alerta.confianca,
+        Alerta.possivel_falso_positivo,
         Alerta.n_focos,
         Alerta.fontes_concordantes,
         Alerta.zona_sigla,
@@ -172,6 +179,7 @@ def obter_alerta(
         "uc_nome": row.uc_nome,
         "severidade": row.severidade,
         "confianca": row.confianca,
+        "possivel_falso_positivo": bool(row.possivel_falso_positivo),
         "n_focos": row.n_focos,
         "fontes": list(row.fontes_concordantes or []),
         "zona_sigla": row.zona_sigla,
@@ -182,6 +190,57 @@ def obter_alerta(
         "lat": float(row.lat) if row.lat is not None else None,
         "lon": float(row.lon) if row.lon is not None else None,
     }
+
+
+@router.get("/alertas/{alerta_id}/entregas")
+def listar_entregas_alerta(
+    alerta_id: str,
+    session: Annotated[Session, Depends(get_session)],
+) -> list[dict]:
+    rows = session.execute(
+        select(
+            Entrega.id,
+            Entrega.canal,
+            Entrega.destinatario,
+            Entrega.status,
+            Entrega.resposta_http,
+            Entrega.erro,
+            Entrega.enviado_em,
+        )
+        .where(Entrega.alerta_id == alerta_id)
+        .order_by(Entrega.enviado_em.desc())
+    ).all()
+    return [
+        {
+            "id": r.id,
+            "canal": r.canal,
+            "destinatario": r.destinatario,
+            "status": r.status,
+            "resposta_http": r.resposta_http,
+            "erro": r.erro,
+            "enviado_em": r.enviado_em.isoformat() if r.enviado_em else None,
+        }
+        for r in rows
+    ]
+
+
+@router.get("/frescor")
+def frescor_fontes(session: Annotated[Session, Depends(get_session)]) -> list[dict]:
+    rows = session.execute(
+        select(
+            Foco.fonte,
+            func.max(Foco.acquisition_time).label("ultima_aquisicao"),
+            func.count(Foco.id).label("total"),
+        ).group_by(Foco.fonte)
+    ).all()
+    return [
+        {
+            "fonte": r.fonte,
+            "ultima_aquisicao": r.ultima_aquisicao.isoformat() if r.ultima_aquisicao else None,
+            "total": int(r.total),
+        }
+        for r in rows
+    ]
 
 
 @router.get("/ucs/geojson")

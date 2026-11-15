@@ -3,51 +3,109 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NGEO  -  Alerta de Incêndio</title>
+    <title>NGEO - Alerta de Incendio Florestal</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <header class="barra">
-      <div class="marca">NGEO · Alerta de Incêndio Florestal</div>
+      <div class="marca-wrap">
+        <img class="brand-logo" src="/brand-mark.svg" alt="NGEO / IDEFLOR-Bio" />
+        <span class="marca">NGEO · Alerta de Incêndio Florestal</span>
+      </div>
       <div class="acoes">
+        <div class="camadas-wrap" id="camadas-wrap">
+          <button id="btn-camadas" class="btn-camadas" type="button" aria-expanded="false">camadas ▾</button>
+          <div class="camadas-barra" id="camadas-barra" aria-label="Camadas">
+            <label><input type="checkbox" id="lyr-heat" checked /> heatmap</label>
+            <label><input type="checkbox" id="lyr-focos" checked /> focos</label>
+            <label><input type="checkbox" id="lyr-alertas" checked /> alertas</label>
+            <label><input type="checkbox" id="lyr-ucs" checked /> UCs</label>
+            <label><input type="checkbox" id="lyr-zonas" checked /> zonas</label>
+          </div>
+        </div>
+        <select id="basemap" class="basemap-select" aria-label="Mapa base">
+          <option value="auto">base: tema</option>
+          <option value="satelite">base: satélite</option>
+          <option value="topo">base: relevo</option>
+          <option value="osm">base: OSM</option>
+        </select>
         <a class="link-docs" href="/docs.html">documentação</a>
-        <button id="tema" type="button" aria-label="Alternar tema">◐</button>
-        <div class="status" id="status">backend:  - </div>
+        <button id="tema" type="button" aria-label="Alternar tema" title="Alternar tema"></button>
+        <div class="status" id="status">backend: -</div>
       </div>
     </header>
 
-    <main class="layout">
+    <main class="layout" id="layout">
       <aside class="painel painel-esq" id="fila">
-        <div class="painel-titulo">Fila de alertas</div>
+        <div class="painel-topo">
+          <div class="painel-titulo">Fila de alertas <span class="contagem" id="contagem-alertas">0</span></div>
+          <button class="btn-retrair" id="toggle-esq" type="button" title="Retrair fila">‹</button>
+        </div>
         <div class="filtros">
           <select id="f-gerencia"><option value="">todas gerências</option></select>
-          <select id="f-severidade"><option value="">todas severidades</option><option>baixa</option><option>media</option><option>alta</option><option>critica</option></select>
-          <select id="f-tipo"><option value="">todos tipos</option><option>FOCO_EM_UC</option><option>FOCO_PROXIMO_UC</option></select>
+          <div class="filtros-row">
+            <select id="f-severidade">
+              <option value="">severidade</option>
+              <option value="baixa">◇ baixa</option>
+              <option value="media">◈ media</option>
+              <option value="alta">▲ alta</option>
+              <option value="critica">◆ critica</option>
+            </select>
+            <select id="f-tipo">
+              <option value="">localização</option>
+              <option value="FOCO_EM_UC">Dentro da UC / ZA</option>
+              <option value="FOCO_PROXIMO_UC">Entorno (≤ 5 km)</option>
+            </select>
+          </div>
+          <div class="filtros-row">
+            <select id="f-fonte">
+              <option value="">todas fontes</option>
+              <option value="FIRMS_VIIRS">VIIRS (375 m)</option>
+              <option value="FIRMS_MODIS">MODIS (1 km)</option>
+              <option value="INPE_QUEIMADAS">INPE Queimadas</option>
+              <option value="GOES_ABI">GOES-16</option>
+            </select>
+            <select id="f-ordem">
+              <option value="recentes">ordem: recentes</option>
+              <option value="severidade">ordem: severidade</option>
+            </select>
+          </div>
         </div>
+        <div class="resumo-sev" id="resumo-sev"></div>
         <div class="painel-corpo" id="lista-alertas">sem dados</div>
       </aside>
 
       <section class="mapa-wrap">
+        <button class="btn-expandir btn-expandir-esq" id="abrir-esq" type="button" title="Abrir fila" hidden>› <span class="btn-exp-txt" id="abrir-esq-txt">Alertas</span></button>
+        <button class="btn-expandir btn-expandir-dir" id="abrir-dir" type="button" title="Abrir painel UC" hidden><span class="btn-exp-txt">Detalhe</span> ‹</button>
         <div id="map"></div>
       </section>
 
       <aside class="painel painel-dir" id="uc">
-        <div class="painel-titulo">Unidade de Conservação</div>
-        <div class="painel-corpo" id="detalhe-uc">selecione um alerta</div>
+        <div class="painel-topo">
+          <button class="btn-retrair" id="toggle-dir" type="button" title="Retrair painel">›</button>
+          <div class="painel-titulo">Unidade / Evento</div>
+        </div>
+        <div class="painel-corpo" id="detalhe-uc">
+          <div class="vazio">selecione um alerta, foco ou UC</div>
+        </div>
       </aside>
     </main>
 
     <footer class="rodape">
       <div class="legenda">
-        <span class="baixa">baixa</span>
-        <span class="media">media</span>
-        <span class="alta">alta</span>
-        <span class="critica">critica</span>
+        <span class="sev-item baixa"><i class="sev-ico">◇</i> baixa</span>
+        <span class="sev-item media"><i class="sev-ico">◈</i> media</span>
+        <span class="sev-item alta"><i class="sev-ico">▲</i> alta</span>
+        <span class="sev-item critica"><i class="sev-ico">◆</i> critica</span>
+        <span class="sep">|</span>
+        <span class="leg-camada"><i class="swatch-uc"></i> UC</span>
+        <span class="leg-camada"><i class="swatch-zona"></i> Zona</span>
       </div>
       <div class="scrubber">
-        <button id="play">▶</button>
-        <input type="range" id="tempo" min="0" max="168" value="24" />
-        <span id="janela">24h</span>
+        <button id="play" type="button" aria-label="Reproduzir janela">▶</button>
+        <input type="range" id="tempo" min="6" max="168" step="6" value="168" />
+        <span id="janela">168h</span>
       </div>
     </footer>
 

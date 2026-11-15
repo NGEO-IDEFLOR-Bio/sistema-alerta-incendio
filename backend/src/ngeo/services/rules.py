@@ -80,3 +80,56 @@ def possivel_falso_positivo(n_focos: int, n_fontes: int, noturno: bool) -> bool:
     if n_focos == 1 and not noturno:
         return True
     return n_fontes < 2
+
+
+@dataclass(frozen=True)
+class RegraConfig:
+    buffer_m: float = 5000.0
+    min_focos: int = 1
+    canais: tuple[str, ...] = ("email",)
+    destinatarios: tuple[str, ...] = ()
+    ativo: bool = True
+
+
+def _get_attr(obj: Any, key: str, default: Any = None) -> Any:
+    if isinstance(obj, dict):
+        return obj.get(key, default)
+    return getattr(obj, key, default)
+
+
+def carregar_regra_config(configs: list[Any], uc_id: int | None = None) -> RegraConfig:
+    """Resolve a regra efetiva para uma UC a partir dos registros de `config_alerta`.
+
+    Prioriza configuração específica ativa da UC; se ausente, usa a global (`uc_id is None`).
+    """
+    especifica = None
+    global_cfg = None
+    for cfg in configs:
+        if not _get_attr(cfg, "ativo", True):
+            continue
+        cfg_uc_id = _get_attr(cfg, "uc_id", None)
+        if uc_id is not None and cfg_uc_id == uc_id:
+            especifica = cfg
+            break
+        if cfg_uc_id is None and global_cfg is None:
+            global_cfg = cfg
+
+    escolhida = especifica or global_cfg
+    if escolhida is None:
+        return RegraConfig()
+
+    canais = tuple(_get_attr(escolhida, "canais", None) or ("email",))
+    destinatarios = tuple(_get_attr(escolhida, "destinatarios", None) or ())
+    return RegraConfig(
+        buffer_m=float(_get_attr(escolhida, "buffer_m", 5000.0) or 5000.0),
+        min_focos=int(_get_attr(escolhida, "min_focos", 1) or 1),
+        canais=canais,
+        destinatarios=destinatarios,
+        ativo=bool(_get_attr(escolhida, "ativo", True)),
+    )
+
+
+def deve_disparar_risco_alto(risco_anterior: str | None, risco_atual: str) -> bool:
+    """Dispara alerta preditivo apenas na transição para risco alto/crítico."""
+    alerta_niveis = {"alto", "critico"}
+    return risco_atual in alerta_niveis and risco_anterior not in alerta_niveis

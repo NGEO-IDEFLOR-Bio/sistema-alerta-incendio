@@ -1,0 +1,51 @@
+:root {
+  --bg: #090e1a;
+  --bg-elevated: #0f1628;
+  --painel: #111a2e;
+  --painel-hover: #17233d;
+  --borda: #1f2b47;
+  --texto: #e8eef7;
+  --mudo: #8da2c4;
+  --acento: #38bdf8;
+  --acento-contraste: #090e1a;
+
+  /* Camadas cartográficas */
+  --mapa-estado: #64748b;
+  --mapa-municipio: #475569;
+  --mapa-uc: #3b82f6;
+  --mapa-zona: #14b8a6;
+
+  /* Severidade discreta (sem verde-amarelo-vermelho; pareada com ícone + rótulo) */
+  --sev-baixa: #38bdf8;
+  --sev-media: #eab308;
+  --sev-alta: #f97316;
+  --sev-critica: #ef4444;
+
+  --font-sans: "Rawline", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --barra-h: 44px;
+  --rodape-h: 44px;
+  --painel-w: 320px;
+}
+
+html[data-theme="light"] {
+  --bg: #f1f5f9;
+  --bg-elevated: #e2e8f0;
+  --painel: #ffffff;
+  --painel-hover: #f8fafc;
+  --borda: #cbd5e1;
+  --texto: #0f172a;
+  --mudo: #475569;
+  --acento: #0284c7;
+  --acento-contraste: #ffffff;
+
+  --mapa-estado: #475569;
+  --mapa-municipio: #94a3b8;
+  --mapa-uc: #2563eb;
+  --mapa-zona: #0d9488;
+
+  --sev-baixa: #0284c7;
+  --sev-media: #ca8a04;
+  --sev-alta: #ea580c;
+  --sev-critica: #dc2626;
+}

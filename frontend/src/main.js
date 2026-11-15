@@ -1,180 +1,651 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import maplibregl from "maplibre-gl";
 
-const API = "http://localhost:8000/api";
+const API = import.meta.env.VITE_API_URL || "/api";
 
-const map = new maplibregl.Map({
-  container: "map",
-  style: "https://demotiles.maplibre.org/style.json",
-  center: [-52.0, -3.0],
-  zoom: 5,
-});
+const SEV_META = {
+  BAIXA: { cor: "#38bdf8", ico: "◇", label: "baixa" },
+  MEDIA: { cor: "#eab308", ico: "◈", label: "media" },
+  ALTA: { cor: "#f97316", ico: "▲", label: "alta" },
+  CRITICA: { cor: "#ef4444", ico: "◆", label: "critica" },
+};
 
-map.addControl(new maplibregl.NavigationControl(), "top-right");
+const TIPO_LABEL = {
+  FOCO_EM_UC: "Dentro da UC / ZA",
+  FOCO_PROXIMO_UC: "Entorno (≤ 5 km)",
+};
 
-const status = document.getElementById("status");
-const lista = document.getElementById("lista-alertas");
-const detalhe = document.getElementById("detalhe-uc");
+const FONTE_LABEL = {
+  FIRMS_VIIRS: "NASA FIRMS (VIIRS 375 m)",
+  FIRMS_MODIS: "NASA FIRMS (MODIS 1 km)",
+  INPE_QUEIMADAS: "INPE Queimadas",
+  GOES_ABI: "NOAA GOES-16 ABI",
+};
 
-let todosAlertas = [];
-let todosFocos = [];
+const CONF_LABEL = {
+  low: "baixa",
+  nominal: "média",
+  high: "alta",
+  baixa: "baixa",
+  media: "média",
+  alta: "alta",
+};
 
-function severidadeCor(s) {
-  const m = { BAIXA: "#7fb069", MEDIA: "#f2c14e", ALTA: "#ff6b35", CRITICA: "#d62828" };
-  return m[String(s).toUpperCase()] || "#8aa0c2";
+function labelTipo(t) {
+  return TIPO_LABEL[t] || t || "-";
 }
 
-function mostrarDetalheAlerta(a) {
-  detalhe.innerHTML = `
-    <strong>${a.uc_nome ?? "UC"}</strong><br>
-    Gerência: ${a.gerencia_id ?? "-"}<br>
-    Severidade: ${a.severidade}<br>
-    Confiança: ${a.confianca}<br>
-    Focos: ${a.n_focos}<br>
-    Fontes: ${(a.fontes || []).join(", ") || "-"}<br>
-    Zona: ${a.zona_sigla ?? "-"} ${a.zona_texto ?? ""}<br>
-    Posição: ${a.lat != null ? a.lat.toFixed(5) + ", " + a.lon.toFixed(5) : "-"}
-  `;
-  if (a.lat != null && a.lon != null) map.flyTo({ center: [a.lon, a.lat], zoom: 8 });
+function labelFonte(f) {
+  return FONTE_LABEL[f] || f || "-";
+}
+
+function labelConf(c) {
+  if (!c) return "-";
+  return CONF_LABEL[String(c).toLowerCase()] || c;
+}
+
+function sevMeta(s) {
+  return SEV_META[String(s || "").toUpperCase()] || { cor: "#8da2c4", ico: "○", label: String(s || "-") };
 }
 
 function fmtData(iso) {
   if (!iso) return "-";
-  try {
-    const d = new Date(iso);
-    const pad = (n) => String(n).padStart(2, "0");
-    return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} UTC`;
-  } catch {
-    return iso;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const brt = new Date(d.getTime() - 3 * 3600_000);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${pad(brt.getUTCDate())}/${pad(brt.getUTCMonth() + 1)}/${brt.getUTCFullYear()} ${pad(brt.getUTCHours())}:${pad(brt.getUTCMinutes())} BRT`;
+}
+
+function fmtDataCurta(iso) {
+  if (!iso) return "-";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const brt = new Date(d.getTime() - 3 * 3600_000);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${pad(brt.getUTCDate())}/${pad(brt.getUTCMonth() + 1)} ${pad(brt.getUTCHours())}:${pad(brt.getUTCMinutes())}`;
+}
+
+// Conversao WGS84/SIRGAS2000 para UTM Sul (fusos 21S/22S/23S no Para)
+function toUTM(lat, lon) {
+  if (lat == null || lon == null) return "-";
+  const a = 6378137.0;
+  const f = 1 / 298.257222101;
+  const e2 = 2 * f - f * f;
+  const ep2 = e2 / (1 - e2);
+  const k0 = 0.9996;
+  const zone = Math.floor((lon + 180) / 6) + 1;
+  const lon0 = ((zone - 1) * 6 - 180 + 3) * (Math.PI / 180);
+  const phi = lat * (Math.PI / 180);
+  const lam = lon * (Math.PI / 180);
+  const N = a / Math.sqrt(1 - e2 * Math.sin(phi) ** 2);
+  const T = Math.tan(phi) ** 2;
+  const C = ep2 * Math.cos(phi) ** 2;
+  const A = Math.cos(phi) * (lam - lon0);
+  const M =
+    a *
+    ((1 - e2 / 4 - (3 * e2 ** 2) / 64 - (5 * e2 ** 3) / 256) * phi -
+      ((3 * e2) / 8 + (3 * e2 ** 2) / 32 + (45 * e2 ** 3) / 1024) * Math.sin(2 * phi) +
+      ((15 * e2 ** 2) / 256 + (45 * e2 ** 3) / 1024) * Math.sin(4 * phi) -
+      ((35 * e2 ** 3) / 3072) * Math.sin(6 * phi));
+  const easting =
+    k0 *
+      N *
+      (A +
+        ((1 - T + C) * A ** 3) / 6 +
+        ((5 - 18 * T + T ** 2 + 72 * C - 58 * ep2) * A ** 5) / 120) +
+    500000;
+  const northing =
+    k0 *
+      (M +
+        N *
+          Math.tan(phi) *
+          (A ** 2 / 2 +
+            ((5 - T + 9 * C + 4 * C ** 2) * A ** 4) / 24 +
+            ((61 - 58 * T + T ** 2 + 600 * C - 330 * ep2) * A ** 6) / 720)) +
+    (lat < 0 ? 10000000 : 0);
+  const hemi = lat < 0 ? "S" : "N";
+  return `${zone}${hemi} ${Math.round(easting)}E ${Math.round(northing)}N`;
+}
+
+const initialTheme = localStorage.getItem("ngeo-tema") || "dark";
+
+const mapStyle = {
+  version: 8,
+  sources: {
+    "basemap-dark": {
+      type: "raster",
+      tiles: ["https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"],
+      tileSize: 256,
+      attribution: "Esri, HERE, Garmin, OpenStreetMap",
+    },
+    "basemap-light": {
+      type: "raster",
+      tiles: ["https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"],
+      tileSize: 256,
+      attribution: "Esri, HERE, Garmin, OpenStreetMap",
+    },
+    "basemap-satelite": {
+      type: "raster",
+      tiles: ["https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+      tileSize: 256,
+      attribution: "Esri, Maxar, Earthstar Geographics",
+    },
+    "basemap-topo": {
+      type: "raster",
+      tiles: ["https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"],
+      tileSize: 256,
+      attribution: "Esri, HERE, Garmin, OpenStreetMap",
+    },
+    "basemap-osm": {
+      type: "raster",
+      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+      tileSize: 256,
+      attribution: "OpenStreetMap contributors",
+    },
+  },
+  layers: [
+    {
+      id: "basemap-dark",
+      type: "raster",
+      source: "basemap-dark",
+      layout: { visibility: initialTheme === "dark" ? "visible" : "none" },
+    },
+    {
+      id: "basemap-light",
+      type: "raster",
+      source: "basemap-light",
+      layout: { visibility: initialTheme === "light" ? "visible" : "none" },
+    },
+    {
+      id: "basemap-satelite",
+      type: "raster",
+      source: "basemap-satelite",
+      layout: { visibility: "none" },
+    },
+    {
+      id: "basemap-topo",
+      type: "raster",
+      source: "basemap-topo",
+      layout: { visibility: "none" },
+    },
+    {
+      id: "basemap-osm",
+      type: "raster",
+      source: "basemap-osm",
+      layout: { visibility: "none" },
+    },
+  ],
+};
+
+const map = new maplibregl.Map({
+  container: "map",
+  style: mapStyle,
+  center: [-52.0, -3.5],
+  zoom: 5.2,
+});
+
+map.addControl(new maplibregl.NavigationControl(), "top-right");
+map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
+
+const statusEl = document.getElementById("status");
+const listaEl = document.getElementById("lista-alertas");
+const contagemEl = document.getElementById("contagem-alertas");
+const abrirEsqTxtEl = document.getElementById("abrir-esq-txt");
+const resumoSevEl = document.getElementById("resumo-sev");
+const detalheEl = document.getElementById("detalhe-uc");
+const tempoInput = document.getElementById("tempo");
+const janelaEl = document.getElementById("janela");
+const playBtn = document.getElementById("play");
+
+let todosAlertas = [];
+let todosFocos = [];
+let alertaAtivoId = null;
+let mapaPronto = false;
+let playTimer = null;
+
+function emptyFC() {
+  return { type: "FeatureCollection", features: [] };
+}
+
+function filtrosAtuais() {
+  return {
+    gerencia: document.getElementById("f-gerencia").value,
+    severidade: document.getElementById("f-severidade").value,
+    tipo: document.getElementById("f-tipo").value,
+    fonte: document.getElementById("f-fonte").value,
+    ordem: document.getElementById("f-ordem").value,
+    horas: Number(tempoInput.value) || 168,
+  };
+}
+
+const SEV_PESO = { CRITICA: 4, ALTA: 3, MEDIA: 2, BAIXA: 1 };
+
+function filtrarAlertas() {
+  const { gerencia, severidade, tipo, fonte, ordem, horas } = filtrosAtuais();
+  const corte = Date.now() - horas * 3600_000;
+  const lista = todosAlertas.filter((a) => {
+    if (gerencia && a.gerencia_id !== gerencia) return false;
+    if (severidade && String(a.severidade).toLowerCase() !== severidade) return false;
+    if (tipo && a.tipo !== tipo) return false;
+    if (fonte && !(a.fontes || []).includes(fonte)) return false;
+    if (a.gerado_em && horas < 168) {
+      const ts = new Date(a.gerado_em).getTime();
+      if (!Number.isNaN(ts) && ts < corte) return false;
+    }
+    return true;
+  });
+  if (ordem === "severidade") {
+    lista.sort((a, b) => {
+      const pa = SEV_PESO[String(a.severidade || "").toUpperCase()] || 0;
+      const pb = SEV_PESO[String(b.severidade || "").toUpperCase()] || 0;
+      if (pb !== pa) return pb - pa;
+      return (b.n_focos || 0) - (a.n_focos || 0);
+    });
+  }
+  return lista;
+}
+
+function filtrarFocos() {
+  const { fonte, horas } = filtrosAtuais();
+  const corte = Date.now() - horas * 3600_000;
+  return todosFocos.filter((f) => {
+    if (fonte && f.fonte !== fonte) return false;
+    if (horas < 168 && f.acquisition_time) {
+      const ts = new Date(f.acquisition_time).getTime();
+      if (!Number.isNaN(ts) && ts < corte) return false;
+    }
+    return true;
+  });
+}
+
+function alertasToGeoJSON(items) {
+  return {
+    type: "FeatureCollection",
+    features: items
+      .filter((a) => a.lat != null && a.lon != null)
+      .map((a) => ({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: [a.lon, a.lat] },
+        properties: {
+          id: a.id,
+          uc_id: a.uc_id,
+          uc_nome: a.uc_nome || "UC",
+          gerencia_id: a.gerencia_id || "-",
+          tipo: a.tipo,
+          severidade: String(a.severidade || "").toUpperCase(),
+          confianca: a.confianca || "-",
+          n_focos: a.n_focos || 0,
+          possivel_falso_positivo: Boolean(a.possivel_falso_positivo),
+          gerado_em: a.gerado_em,
+        },
+      })),
+  };
+}
+
+function focosToGeoJSON(items) {
+  return {
+    type: "FeatureCollection",
+    features: items
+      .filter((f) => f.lat != null && f.lon != null)
+      .map((f) => ({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: [f.lon, f.lat] },
+        properties: {
+          id: f.id,
+          fonte: f.fonte,
+          confianca: f.confianca || "-",
+          frp_mw: f.frp_mw ?? 0,
+          raio_pixel_m: f.raio_pixel_m ?? 375,
+          acquisition_time: f.acquisition_time,
+        },
+      })),
+  };
+}
+
+function miniSerieSVG(ucId, ucNome) {
+  const alertasUc = todosAlertas.filter((a) => (ucId ? a.uc_id === ucId : a.uc_nome === ucNome));
+  const buckets = [0, 0, 0, 0, 0, 0, 0];
+  const agora = Date.now();
+  alertasUc.forEach((a) => {
+    if (!a.gerado_em) return;
+    const dias = Math.floor((agora - new Date(a.gerado_em).getTime()) / 86400_000);
+    if (dias >= 0 && dias < 7) buckets[6 - dias] += a.n_focos || 1;
+  });
+  const max = Math.max(1, ...buckets);
+  const bars = buckets
+    .map((v, i) => {
+      const h = Math.max(2, Math.round((v / max) * 28));
+      const x = i * 36 + 6;
+      const y = 40 - h;
+      const lbl = v > 0 ? `<text x="${x + 12}" y="${y - 3}" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--texto)">${v}</text>` : "";
+      return `${lbl}<rect x="${x}" y="${y}" width="24" height="${h}" rx="2" fill="var(--acento)" opacity="${v > 0 ? 0.9 : 0.2}"/>
+              <text x="${x + 12}" y="52" text-anchor="middle" font-size="8" fill="var(--mudo)">-${6 - i}d</text>`;
+    })
+    .join("");
+  return `<div class="serie-box">
+    <div class="serie-titulo">Focos em alertas por dia (7d)</div>
+    <svg viewBox="0 0 264 56" width="100%" height="56">${bars}</svg>
+  </div>`;
+}
+
+function baixarArquivo(nome, conteudo, mime) {
+  const blob = new Blob([conteudo], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nome;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function mostrarDetalheAlerta(a) {
+  alertaAtivoId = a.id;
+  if (window.innerWidth <= 980) abrirPainelDir();
+  if (mapaPronto && map.getLayer("alertas-selecionado")) {
+    map.setFilter("alertas-selecionado", ["==", ["get", "id"], String(a.id)]);
+  }
+  renderLista();
+  const m = sevMeta(a.severidade);
+  const zonaTexto = a.zona_disponivel === false
+    ? "sem zoneamento cartografado"
+    : `${a.zona_sigla ?? "-"} ${a.zona_texto ?? ""}`.trim();
+  const fpTag = a.possivel_falso_positivo ? `<span class="badge-fp">baixa confirmação</span>` : "";
+
+  detalheEl.innerHTML = `
+    <div class="detalhe-titulo">${a.uc_nome ?? "UC"}</div>
+    <div class="detalhe-grid">
+      <div class="kpi">
+        <div class="kpi-lbl">Severidade</div>
+        <div class="kpi-val" style="color:${m.cor}">${m.ico} ${m.label}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Focos</div>
+        <div class="kpi-val">${a.n_focos ?? 0}</div>
+      </div>
+    </div>
+    <div class="detalhe-linha"><span>Gerência</span><strong>${a.gerencia_id ?? "-"}</strong></div>
+    <div class="detalhe-linha"><span>Posição</span><strong>${labelTipo(a.tipo)}</strong></div>
+    <div class="detalhe-linha"><span>Confiança</span><strong>${labelConf(a.confianca)} ${fpTag}</strong></div>
+    <div class="detalhe-linha"><span>Fontes</span><strong>${(a.fontes || []).map(labelFonte).join(", ") || "-"}</strong></div>
+    <div class="detalhe-linha"><span>Zona</span><strong>${zonaTexto}</strong></div>
+    <div class="detalhe-linha"><span>Detectado em</span><strong>${fmtData(a.gerado_em)}</strong></div>
+    <div class="detalhe-linha"><span>Decimal</span><strong>${a.lat != null ? `${a.lat.toFixed(5)}, ${a.lon.toFixed(5)}` : "-"}</strong></div>
+    <div class="detalhe-linha"><span>UTM</span><strong>${toUTM(a.lat, a.lon)}</strong></div>
+    ${miniSerieSVG(a.uc_id, a.uc_nome)}
+    <div class="entregas-box" id="entregas-box">
+      <div class="serie-titulo">Entregas registradas</div>
+      <div class="vazio">carregando...</div>
+    </div>
+    ${a.lat != null && a.lon != null ? `<button class="btn-foco" id="btn-centralizar" type="button">Centralizar no mapa</button>` : ""}
+    <div class="acoes-export">
+      <button class="btn-foco" id="btn-export-txt" type="button">Ficha (.txt)</button>
+      <button class="btn-foco" id="btn-export-geojson" type="button">GeoJSON</button>
+      <button class="btn-foco" id="btn-export-kml" type="button">KML</button>
+    </div>
+  `;
+
+  fetch(`${API}/alertas/${a.id}/entregas`)
+    .then((r) => r.json())
+    .then((rows) => {
+      const box = document.getElementById("entregas-box");
+      if (!box) return;
+      if (!Array.isArray(rows) || rows.length === 0) {
+        box.innerHTML = `<div class="serie-titulo">Entregas registradas</div><div class="vazio">nenhuma entrega registrada</div>`;
+        return;
+      }
+      const itens = rows
+        .map((e) => `<div class="entrega-item"><span>${e.canal} (${e.status})</span><span>${fmtData(e.enviado_em)}</span></div>`)
+        .join("");
+      box.innerHTML = `<div class="serie-titulo">Entregas registradas</div>${itens}`;
+    })
+    .catch(() => {
+      const box = document.getElementById("entregas-box");
+      if (box) box.innerHTML = `<div class="serie-titulo">Entregas registradas</div><div class="vazio">indisponível</div>`;
+    });
+
+  const btn = document.getElementById("btn-centralizar");
+  if (btn) {
+    btn.addEventListener("click", () => map.flyTo({ center: [a.lon, a.lat], zoom: 10 }));
+  }
+
+  document.getElementById("btn-export-txt").addEventListener("click", () => {
+    const ficha = [
+      `NGEO / IDEFLOR-Bio - FICHA DE ALERTA`,
+      `ID: ${a.id}`,
+      `DATA/HORA: ${fmtData(a.gerado_em)}`,
+      `GERENCIA: ${a.gerencia_id ?? "-"}`,
+      `UC: ${a.uc_nome ?? "-"}`,
+      `ZONA (VERBATIM): ${zonaTexto}`,
+      `TIPO: ${a.tipo ?? "-"}`,
+      `SEVERIDADE: ${a.severidade ?? "-"}`,
+      `CONFIANCA: ${a.confianca ?? "-"} (possivel_falso_positivo=${Boolean(a.possivel_falso_positivo)})`,
+      `FOCOS: ${a.n_focos ?? 0}`,
+      `FONTES: ${(a.fontes || []).map(labelFonte).join(", ") || "-"}`,
+      `DECIMAL: ${a.lat != null ? `${a.lat.toFixed(5)}, ${a.lon.toFixed(5)}` : "-"}`,
+      `UTM SIRGAS 2000: ${toUTM(a.lat, a.lon)}`,
+    ].join("\n");
+    baixarArquivo(`alerta_${a.id}.txt`, ficha, "text/plain;charset=utf-8");
+  });
+
+  document.getElementById("btn-export-geojson").addEventListener("click", () => {
+    const fc = {
+      type: "FeatureCollection",
+      features: a.lat != null && a.lon != null
+        ? [{ type: "Feature", geometry: { type: "Point", coordinates: [a.lon, a.lat] }, properties: a }]
+        : [],
+    };
+    baixarArquivo(`alerta_${a.id}.geojson`, JSON.stringify(fc, null, 2), "application/geo+json");
+  });
+
+  document.getElementById("btn-export-kml").addEventListener("click", () => {
+    const esc = (v) => String(v ?? "").replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c]));
+    const coords = a.lat != null && a.lon != null ? `${a.lon},${a.lat},0` : "";
+    const desc = [
+      `Gerência: ${a.gerencia_id ?? "-"}`,
+      `Posição: ${labelTipo(a.tipo)}`,
+      `Severidade: ${a.severidade ?? "-"}`,
+      `Confiança: ${labelConf(a.confianca)}`,
+      `Focos: ${a.n_focos ?? 0}`,
+      `Fontes: ${(a.fontes || []).map(labelFonte).join(", ") || "-"}`,
+      `Zona: ${zonaTexto}`,
+      `Detectado: ${fmtData(a.gerado_em)}`,
+      `UTM: ${toUTM(a.lat, a.lon)}`,
+    ].join("\n");
+    const kml = `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>${esc(a.uc_nome ?? "Alerta NGEO")}</name>
+    <Placemark>
+      <name>${esc(`${a.uc_nome ?? "UC"} (${a.severidade ?? "-"})`)}</name>
+      <description>${esc(desc)}</description>
+      ${coords ? `<Point><coordinates>${coords}</coordinates></Point>` : ""}
+    </Placemark>
+  </Document>
+</kml>`;
+    baixarArquivo(`alerta_${a.id}.kml`, kml, "application/vnd.google-earth.kml+xml");
+  });
+
+  if (a.lat != null && a.lon != null) {
+    map.flyTo({ center: [a.lon, a.lat], zoom: 9 });
   }
 }
 
 function mostrarDetalheFoco(f) {
-  detalhe.innerHTML = `
-    <div class="detalhe-titulo">Foco</div>
-    <div class="detalhe-linha"><span>Fonte</span><strong>${f.fonte}</strong></div>
-    <div class="detalhe-linha"><span>Satélite</span><strong>${f.satelite ?? "-"}</strong></div>
-    <div class="detalhe-linha"><span>Confiança</span><strong>${f.confianca ?? "-"}</strong></div>
-    <div class="detalhe-linha"><span>FRP</span><strong>${f.frp_mw ?? "-"} MW</strong></div>
-    <div class="detalhe-linha"><span>Raio</span><strong>${f.raio_pixel_m ?? "-"} m</strong></div>
-    <div class="detalhe-linha"><span>Aquisição</span><strong>${fmtData(f.acquisition_time)}</strong></div>
-    <div class="detalhe-linha"><span>Posição</span><strong>${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}</strong></div>
+  if (window.innerWidth <= 980) abrirPainelDir();
+  const lat = f.lat != null ? Number(f.lat) : null;
+  const lon = f.lon != null ? Number(f.lon) : null;
+  const frp = f.frp_mw != null && Number(f.frp_mw) > 0 ? `${Number(f.frp_mw).toFixed(1)} MW` : "-";
+  detalheEl.innerHTML = `
+    <div class="detalhe-titulo">Foco de calor</div>
+    <div class="detalhe-grid">
+      <div class="kpi">
+        <div class="kpi-lbl">FRP</div>
+        <div class="kpi-val">${frp}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Incerteza</div>
+        <div class="kpi-val">±${Math.round(Number(f.raio_pixel_m) || 375)} m</div>
+      </div>
+    </div>
+    <div class="detalhe-linha"><span>Fonte</span><strong>${labelFonte(f.fonte)}</strong></div>
+    <div class="detalhe-linha"><span>Confiança</span><strong>${labelConf(f.confianca)}</strong></div>
+    <div class="detalhe-linha"><span>Data / Hora</span><strong>${fmtData(f.acquisition_time)}</strong></div>
+    <div class="detalhe-linha"><span>Decimal</span><strong>${lat != null ? `${lat.toFixed(5)}, ${lon.toFixed(5)}` : "-"}</strong></div>
+    <div class="detalhe-linha"><span>UTM</span><strong>${toUTM(lat, lon)}</strong></div>
   `;
-  if (f.lat != null && f.lon != null) map.flyTo({ center: [f.lon, f.lat], zoom: 9 });
 }
 
 function renderLista() {
-  const g = document.getElementById("f-gerencia").value;
-  const s = document.getElementById("f-severidade").value;
-  const t = document.getElementById("f-tipo").value;
-  const filtrados = todosAlertas.filter((a) =>
-    (!g || a.gerencia_id === g) &&
-    (!s || String(a.severidade).toLowerCase() === s) &&
-    (!t || a.tipo === t)
-  );
+  const filtrados = filtrarAlertas();
+  contagemEl.textContent = String(filtrados.length);
+  if (abrirEsqTxtEl) abrirEsqTxtEl.textContent = `Alertas (${filtrados.length})`;
+  const cnt = { CRITICA: 0, ALTA: 0, MEDIA: 0, BAIXA: 0 };
+  filtrados.forEach((a) => {
+    const k = String(a.severidade || "").toUpperCase();
+    if (cnt[k] !== undefined) cnt[k] += 1;
+  });
+  resumoSevEl.innerHTML =
+    `<span style="color:${SEV_META.CRITICA.cor}">◆ ${cnt.CRITICA}</span>` +
+    `<span style="color:${SEV_META.ALTA.cor}">▲ ${cnt.ALTA}</span>` +
+    `<span style="color:${SEV_META.MEDIA.cor}">◈ ${cnt.MEDIA}</span>` +
+    `<span style="color:${SEV_META.BAIXA.cor}">◇ ${cnt.BAIXA}</span>`;
 
-  lista.innerHTML = "";
+  listaEl.innerHTML = "";
   if (filtrados.length === 0) {
-    lista.textContent = "sem alertas";
+    listaEl.innerHTML = `<div class="vazio">sem alertas no recorte</div>`;
     return;
   }
   filtrados.forEach((a) => {
+    const m = sevMeta(a.severidade);
     const el = document.createElement("div");
-    el.className = "alerta-item";
-    el.style.borderLeft = `3px solid ${severidadeCor(a.severidade)}`;
-    el.innerHTML = `<strong>${a.uc_nome ?? "UC"}</strong><br><small>${a.severidade} · ${a.n_focos} focos · ${a.gerencia_id}</small>`;
+    el.className = `alerta-item${a.id === alertaAtivoId ? " ativo" : ""}`;
+    el.style.borderLeftColor = m.cor;
+    el.innerHTML = `
+      <div class="alerta-cab">
+        <span class="badge-sev" style="color:${m.cor}">${m.ico} ${m.label}</span>
+        ${a.possivel_falso_positivo ? `<span class="badge-fp">sinal isolado</span>` : ""}
+      </div>
+      <div class="alerta-uc">${a.uc_nome ?? "UC"}</div>
+      <div class="alerta-meta">
+        <span>${a.gerencia_id ?? "-"}</span>
+        <span>${a.n_focos ?? 0} focos</span>
+        <span>${labelTipo(a.tipo)}</span>
+        <span>${fmtDataCurta(a.gerado_em)}</span>
+      </div>
+    `;
     el.addEventListener("click", () => mostrarDetalheAlerta(a));
-    lista.appendChild(el);
+    listaEl.appendChild(el);
   });
 }
 
-fetch(`${API}/health`)
-  .then((r) => r.json())
-  .then((d) => {
-    status.textContent = `backend: ${d.status ?? "ok"} · alertas ${d.contagens?.alertas ?? 0} · focos ${d.contagens?.focos ?? 0}`;
+function atualizarMapaDados() {
+  if (!mapaPronto) return;
+  const srcAlertas = map.getSource("alertas");
+  const srcFocos = map.getSource("focos");
+  if (srcAlertas) srcAlertas.setData(alertasToGeoJSON(filtrarAlertas()));
+  if (srcFocos) srcFocos.setData(focosToGeoJSON(filtrarFocos()));
+}
+
+function aplicarFiltros() {
+  renderLista();
+  atualizarMapaDados();
+}
+
+function fmtIdade(iso) {
+  if (!iso) return "-";
+  const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (mins < 60) return `${mins}m`;
+  const hrs = Math.round(mins / 60);
+  return `${hrs}h`;
+}
+
+Promise.all([
+  fetch(`${API}/health`).then((r) => r.json()),
+  fetch(`${API}/frescor`).then((r) => r.json()).catch(() => []),
+])
+  .then(([d, frescor]) => {
+    const curto = { FIRMS_VIIRS: "VIIRS", FIRMS_MODIS: "MODIS", INPE_QUEIMADAS: "INPE", GOES_ABI: "GOES" };
+    const fStr = Array.isArray(frescor) && frescor.length > 0
+      ? " | " + frescor.map((f) => `${curto[f.fonte] || f.fonte}:${fmtIdade(f.ultima_aquisicao)}`).join(" ")
+      : "";
+    statusEl.textContent = `api: ${d.status ?? "ok"} · ${d.contagens?.alertas ?? 0} alertas · ${d.contagens?.focos ?? 0} focos${fStr}`;
   })
   .catch(() => {
-    status.textContent = "backend: offline";
+    statusEl.textContent = "api: offline";
   });
 
 fetch(`${API}/alertas?horas=168`)
   .then((r) => r.json())
   .then((alertas) => {
     todosAlertas = Array.isArray(alertas) ? alertas : [];
-    // popular select de gerências
     const sel = document.getElementById("f-gerencia");
-    const gerencias = [...new Set(todosAlertas.map((a) => a.gerencia_id).filter(Boolean))];
+    const gerencias = [...new Set(todosAlertas.map((a) => a.gerencia_id).filter(Boolean))].sort();
     gerencias.forEach((g) => {
       const opt = document.createElement("option");
       opt.value = g;
       opt.textContent = g;
       sel.appendChild(opt);
     });
-    renderLista();
-
-    todosAlertas.forEach((a) => {
-      if (a.lat == null || a.lon == null) return;
-      const tamanho = Math.max(10, Math.min(28, 14));
-      const elMarker = document.createElement("div");
-      elMarker.className = "fogo-marker";
-      elMarker.style.width = `${tamanho}px`;
-      elMarker.style.height = `${tamanho}px`;
-      elMarker.style.background = severidadeCor(a.severidade);
-      elMarker.title = `${a.severidade} · ${a.n_focos} focos`;
-      elMarker.addEventListener("click", (e) => {
-        e.stopPropagation();
-        mostrarDetalheAlerta(a);
-        new maplibregl.Popup({ closeOnClick: true, offset: 10 })
-          .setLngLat([a.lon, a.lat])
-          .setHTML(`<strong>${a.uc_nome ?? "UC"}</strong><br>${a.severidade} · ${a.n_focos} focos`)
-          .addTo(map);
-      });
-      new maplibregl.Marker({ element: elMarker, anchor: "center" })
-        .setLngLat([a.lon, a.lat])
-        .addTo(map);
-    });
+    aplicarFiltros();
   })
   .catch(() => {
-    lista.textContent = "falha ao carregar alertas";
+    listaEl.innerHTML = `<div class="vazio">falha ao carregar alertas</div>`;
   });
 
-fetch(`${API}/focos?limite=2000`)
+fetch(`${API}/focos?limite=10000&horas=168`)
   .then((r) => r.json())
   .then((focos) => {
     todosFocos = Array.isArray(focos) ? focos : [];
-    todosFocos.forEach((f) => {
-      if (f.lat == null || f.lon == null) return;
-      const tamanho = Math.max(6, Math.min(14, (f.raio_pixel_m || 375) / 30));
-      const elFoco = document.createElement("div");
-      elFoco.className = "foco-marker";
-      elFoco.style.width = `${tamanho}px`;
-      elFoco.style.height = `${tamanho}px`;
-      elFoco.title = `${f.fonte} · ${f.confianca ?? ""}`;
-      elFoco.addEventListener("click", (e) => {
-        e.stopPropagation();
-        mostrarDetalheFoco(f);
-        new maplibregl.Popup({ closeOnClick: true, offset: 8 })
-          .setLngLat([f.lon, f.lat])
-          .setHTML(`<strong>Foco</strong><br>${f.fonte}<br>conf: ${f.confianca ?? "-"}<br>FRP: ${f.frp_mw ?? "-"} MW<br>${fmtData(f.acquisition_time)}`)
-          .addTo(map);
-      });
-      new maplibregl.Marker({ element: elFoco, anchor: "center" })
-        .setLngLat([f.lon, f.lat])
-        .addTo(map);
-    });
+    atualizarMapaDados();
   })
   .catch(() => {});
 
-["f-gerencia", "f-severidade", "f-tipo"].forEach((id) => {
-  document.getElementById(id).addEventListener("change", renderLista);
+["f-gerencia", "f-severidade", "f-tipo", "f-fonte", "f-ordem"].forEach((id) => {
+  document.getElementById(id).addEventListener("change", aplicarFiltros);
+});
+
+tempoInput.addEventListener("input", () => {
+  janelaEl.textContent = `${tempoInput.value}h`;
+  aplicarFiltros();
+});
+
+playBtn.addEventListener("click", () => {
+  if (playTimer) {
+    clearInterval(playTimer);
+    playTimer = null;
+    playBtn.textContent = "▶";
+    return;
+  }
+  playBtn.textContent = "⏸";
+  if (Number(tempoInput.value) >= 168) tempoInput.value = "6";
+  playTimer = setInterval(() => {
+    const prox = Number(tempoInput.value) + 6;
+    if (prox > 168) {
+      clearInterval(playTimer);
+      playTimer = null;
+      playBtn.textContent = "▶";
+      return;
+    }
+    tempoInput.value = String(prox);
+    janelaEl.textContent = `${prox}h`;
+    aplicarFiltros();
+  }, 450);
 });
 
 map.on("load", () => {
+  mapaPronto = true;
+
   fetch(`${API}/estado/geojson`)
     .then((r) => r.json())
     .then((data) => {
       map.addSource("estado", { type: "geojson", data });
-      map.addLayer({ id: "estado-line", type: "line", source: "estado", paint: { "line-color": "#8aa0c2", "line-width": 2 } });
+      map.addLayer({
+        id: "estado-line",
+        type: "line",
+        source: "estado",
+        paint: { "line-color": "#64748b", "line-width": 1.6 },
+      });
     })
     .catch(() => {});
 
@@ -182,7 +653,12 @@ map.on("load", () => {
     .then((r) => r.json())
     .then((data) => {
       map.addSource("municipios", { type: "geojson", data });
-      map.addLayer({ id: "municipios-line", type: "line", source: "municipios", paint: { "line-color": "#5a6b85", "line-width": 0.6, "line-opacity": 0.6 } });
+      map.addLayer({
+        id: "municipios-line",
+        type: "line",
+        source: "municipios",
+        paint: { "line-color": "#475569", "line-width": 0.5, "line-opacity": 0.45 },
+      });
     })
     .catch(() => {});
 
@@ -190,20 +666,18 @@ map.on("load", () => {
     .then((r) => r.json())
     .then((data) => {
       map.addSource("ucs", { type: "geojson", data });
-      map.addLayer({ id: "ucs-fill", type: "fill", source: "ucs", paint: { "fill-color": "#1f6feb", "fill-opacity": 0.12 } });
-      map.addLayer({ id: "ucs-line", type: "line", source: "ucs", paint: { "line-color": "#1f6feb", "line-width": 1.5 } });
-
-      map.on("click", "ucs-fill", (e) => {
-        const p = e.features?.[0]?.properties || {};
-        detalhe.innerHTML = `
-          <div class="detalhe-titulo">Unidade de Conservação</div>
-          <div class="detalhe-linha"><span>Nome</span><strong>${p.nome ?? p.nome_ ?? "-"}</strong></div>
-          <div class="detalhe-linha"><span>ID</span><strong>${p.id ?? "-"}</strong></div>
-          <div class="detalhe-linha"><span>Gerência</span><strong>${p.gerencia ?? p.GERENCIA ?? "-"}</strong></div>
-        `;
+      map.addLayer({
+        id: "ucs-fill",
+        type: "fill",
+        source: "ucs",
+        paint: { "fill-color": "#3b82f6", "fill-opacity": 0.12 },
       });
-      map.on("mouseenter", "ucs-fill", () => { map.getCanvas().style.cursor = "pointer"; });
-      map.on("mouseleave", "ucs-fill", () => { map.getCanvas().style.cursor = ""; });
+      map.addLayer({
+        id: "ucs-line",
+        type: "line",
+        source: "ucs",
+        paint: { "line-color": "#3b82f6", "line-width": 1.4 },
+      });
     })
     .catch(() => {});
 
@@ -211,25 +685,302 @@ map.on("load", () => {
     .then((r) => r.json())
     .then((data) => {
       map.addSource("zonas", { type: "geojson", data });
-      map.addLayer({ id: "zonas-fill", type: "fill", source: "zonas", paint: { "fill-color": "#ff6b35", "fill-opacity": 0.18 } });
-      map.addLayer({ id: "zonas-line", type: "line", source: "zonas", paint: { "line-color": "#ff6b35", "line-width": 1, "line-dasharray": [2, 2] } });
+      map.addLayer({
+        id: "zonas-fill",
+        type: "fill",
+        source: "zonas",
+        paint: { "fill-color": "#14b8a6", "fill-opacity": 0.14 },
+      });
+      map.addLayer({
+        id: "zonas-line",
+        type: "line",
+        source: "zonas",
+        paint: { "line-color": "#14b8a6", "line-width": 1, "line-dasharray": [2, 2] },
+      });
     })
     .catch(() => {});
+
+  // Fontes nativas de focos e alertas
+  map.addSource("focos", { type: "geojson", data: emptyFC() });
+  map.addSource("alertas", { type: "geojson", data: emptyFC() });
+
+  // Rampa perceptual Inferno (sem verde-amarelo-vermelho)
+  map.addLayer({
+    id: "focos-heat",
+    type: "heatmap",
+    source: "focos",
+    maxzoom: 12,
+    paint: {
+      "heatmap-weight": ["interpolate", ["linear"], ["coalesce", ["get", "frp_mw"], 5], 0, 0.2, 50, 0.7, 150, 1],
+      "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 4, 0.7, 10, 1.8],
+      "heatmap-color": [
+        "interpolate",
+        ["linear"],
+        ["heatmap-density"],
+        0, "rgba(13,8,135,0)",
+        0.2, "#46039f",
+        0.4, "#9c179e",
+        0.6, "#d8576b",
+        0.8, "#fb9f3a",
+        1, "#f0f921",
+      ],
+      "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 4, 10, 9, 22, 12, 30],
+      "heatmap-opacity": ["interpolate", ["linear"], ["zoom"], 9, 0.8, 12, 0],
+    },
+  });
+
+  // Incerteza posicional escalada em funcao do raio_pixel_m e zoom
+  map.addLayer({
+    id: "focos-circle",
+    type: "circle",
+    source: "focos",
+    paint: {
+      "circle-radius": [
+        "interpolate",
+        ["exponential", 2],
+        ["zoom"],
+        5, 3,
+        10, ["max", 4, ["/", ["coalesce", ["get", "raio_pixel_m"], 375], 70]],
+        14, ["max", 7, ["/", ["coalesce", ["get", "raio_pixel_m"], 375], 6]],
+      ],
+      "circle-color": "#fb9f3a",
+      "circle-opacity": ["interpolate", ["linear"], ["zoom"], 6.5, 0, 8.5, 0.5],
+      "circle-stroke-color": "#f0f921",
+      "circle-stroke-width": 1,
+      "circle-stroke-opacity": ["interpolate", ["linear"], ["zoom"], 6.5, 0, 8.5, 0.85],
+    },
+  });
+
+  map.addLayer({
+    id: "alertas-fp-ring",
+    type: "circle",
+    source: "alertas",
+    filter: ["==", ["get", "possivel_falso_positivo"], true],
+    paint: {
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 10, 10, 15, 13, 20],
+      "circle-color": "transparent",
+      "circle-stroke-color": "#eab308",
+      "circle-stroke-width": 1.6,
+      "circle-stroke-opacity": 0.85,
+    },
+  });
+
+  map.addLayer({
+    id: "alertas-selecionado",
+    type: "circle",
+    source: "alertas",
+    filter: ["==", ["get", "id"], ""],
+    paint: {
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 13, 10, 19, 13, 25],
+      "circle-color": "transparent",
+      "circle-stroke-color": "#38bdf8",
+      "circle-stroke-width": 2.6,
+    },
+  });
+
+  map.addLayer({
+    id: "alertas-circle",
+    type: "circle",
+    source: "alertas",
+    paint: {
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 6, 10, 10, 13, 14],
+      "circle-color": [
+        "match",
+        ["get", "severidade"],
+        "BAIXA", SEV_META.BAIXA.cor,
+        "MEDIA", SEV_META.MEDIA.cor,
+        "ALTA", SEV_META.ALTA.cor,
+        "CRITICA", SEV_META.CRITICA.cor,
+        "#8da2c4",
+      ],
+      "circle-stroke-color": "#ffffff",
+      "circle-stroke-width": 1.8,
+    },
+  });
+
+  map.on("click", (e) => {
+    const layers = ["focos-circle", "alertas-circle", "ucs-fill"].filter((id) => map.getLayer(id));
+    if (layers.length === 0) return;
+
+    const bbox = [
+      [e.point.x - 5, e.point.y - 5],
+      [e.point.x + 5, e.point.y + 5],
+    ];
+    const focosExact = map.getLayer("focos-circle")
+      ? map.queryRenderedFeatures(e.point, { layers: ["focos-circle"] })
+      : [];
+    const alertasHit = map.getLayer("alertas-circle")
+      ? map.queryRenderedFeatures(bbox, { layers: ["alertas-circle"] })
+      : [];
+    const focosHit = focosExact.length
+      ? focosExact
+      : map.getLayer("focos-circle")
+        ? map.queryRenderedFeatures(bbox, { layers: ["focos-circle"] })
+        : [];
+
+    if (focosHit.length > 0 && (focosExact.length > 0 || alertasHit.length === 0)) {
+      const feat = focosHit[0];
+      const p = feat.properties || {};
+      const coords = feat.geometry?.coordinates;
+      if (!coords) return;
+      const focoObj = { ...p, lon: coords[0], lat: coords[1] };
+      mostrarDetalheFoco(focoObj);
+      new maplibregl.Popup({ closeOnClick: true, offset: 8 })
+        .setLngLat([coords[0], coords[1]])
+        .setHTML(
+          `<strong>${labelFonte(p.fonte)}</strong><br>` +
+          `${fmtData(p.acquisition_time)}<br>` +
+          `FRP: ${p.frp_mw != null && Number(p.frp_mw) > 0 ? `${Number(p.frp_mw).toFixed(1)} MW` : "-"} · ` +
+          `conf: ${labelConf(p.confianca)}<br>` +
+          `${coords[1].toFixed(5)}, ${coords[0].toFixed(5)}`
+        )
+        .addTo(map);
+      return;
+    }
+
+    if (alertasHit.length > 0) {
+      const id = alertasHit[0].properties?.id;
+      const encontrado = todosAlertas.find((a) => String(a.id) === String(id));
+      if (encontrado) {
+        mostrarDetalheAlerta(encontrado);
+        new maplibregl.Popup({ closeOnClick: true, offset: 10 })
+          .setLngLat([encontrado.lon, encontrado.lat])
+          .setHTML(`<strong>${encontrado.uc_nome ?? "UC"}</strong><br>${encontrado.severidade} · ${encontrado.n_focos} focos`)
+          .addTo(map);
+      }
+      return;
+    }
+
+    const ucHit = map.getLayer("ucs-fill")
+      ? map.queryRenderedFeatures(e.point, { layers: ["ucs-fill"] })
+      : [];
+    if (ucHit.length > 0) {
+      const p = ucHit[0].properties || {};
+      const ucId = p.id ?? null;
+      const ucNome = p.nome ?? p.nome_ ?? "-";
+      const alertasUc = todosAlertas.filter((a) => (ucId != null ? a.uc_id === ucId : a.uc_nome === ucNome));
+      const focos24h = alertasUc
+        .filter((a) => a.gerado_em && Date.now() - new Date(a.gerado_em).getTime() <= 86400_000)
+        .reduce((acc, a) => acc + (a.n_focos || 0), 0);
+
+      detalheEl.innerHTML = `
+        <div class="detalhe-titulo">${ucNome}</div>
+        <div class="detalhe-grid">
+          <div class="kpi"><div class="kpi-lbl">Alertas (7d)</div><div class="kpi-val">${alertasUc.length}</div></div>
+          <div class="kpi"><div class="kpi-lbl">Focos (24h)</div><div class="kpi-val">${focos24h}</div></div>
+        </div>
+        <div class="detalhe-linha"><span>ID</span><strong>${ucId ?? "-"}</strong></div>
+        <div class="detalhe-linha"><span>Gerência</span><strong>${p.gerencia ?? p.GERENCIA ?? "-"}</strong></div>
+        ${miniSerieSVG(ucId, ucNome)}
+      `;
+    }
+  });
+
+  ["focos-circle", "alertas-circle", "ucs-fill"].forEach((layer) => {
+    map.on("mouseenter", layer, () => { map.getCanvas().style.cursor = "pointer"; });
+    map.on("mouseleave", layer, () => { map.getCanvas().style.cursor = ""; });
+  });
+
+  atualizarMapaDados();
 });
 
-const tempo = document.getElementById("tempo");
-const janela = document.getElementById("janela");
-tempo.addEventListener("input", () => {
-  janela.textContent = `${tempo.value}h`;
-});
-
-const temaBtn = document.getElementById("tema");
-const aplicarTema = (t) => {
-  document.documentElement.dataset.theme = t;
-  temaBtn.textContent = t === "light" ? "" : "◐";
-  localStorage.setItem("ngeo-tema", t);
+// Toggles de camadas
+const layerMap = {
+  "lyr-heat": ["focos-heat"],
+  "lyr-focos": ["focos-circle"],
+  "lyr-alertas": ["alertas-circle", "alertas-fp-ring", "alertas-selecionado"],
+  "lyr-ucs": ["ucs-fill", "ucs-line"],
+  "lyr-zonas": ["zonas-fill", "zonas-line"],
 };
-aplicarTema(localStorage.getItem("ngeo-tema") || "dark");
+
+Object.entries(layerMap).forEach(([inputId, layers]) => {
+  const cb = document.getElementById(inputId);
+  cb.addEventListener("change", () => {
+    const vis = cb.checked ? "visible" : "none";
+    layers.forEach((lid) => {
+      if (map.getLayer(lid)) map.setLayoutProperty(lid, "visibility", vis);
+    });
+  });
+});
+
+// Paineis retrateis e responsivo
+const layoutEl = document.getElementById("layout");
+const abrirEsq = document.getElementById("abrir-esq");
+const abrirDir = document.getElementById("abrir-dir");
+const btnCamadas = document.getElementById("btn-camadas");
+const camadasBarra = document.getElementById("camadas-barra");
+
+function fecharEsq() {
+  layoutEl.classList.add("esq-fechada");
+  abrirEsq.hidden = false;
+  map.resize();
+}
+function abrirPainelEsq() {
+  if (window.innerWidth <= 980) fecharDir();
+  layoutEl.classList.remove("esq-fechada");
+  abrirEsq.hidden = true;
+  map.resize();
+}
+function fecharDir() {
+  layoutEl.classList.add("dir-fechada");
+  abrirDir.hidden = false;
+  map.resize();
+}
+function abrirPainelDir() {
+  if (window.innerWidth <= 980) fecharEsq();
+  layoutEl.classList.remove("dir-fechada");
+  abrirDir.hidden = true;
+  map.resize();
+}
+
+document.getElementById("toggle-esq").addEventListener("click", fecharEsq);
+abrirEsq.addEventListener("click", abrirPainelEsq);
+document.getElementById("toggle-dir").addEventListener("click", fecharDir);
+abrirDir.addEventListener("click", abrirPainelDir);
+
+if (window.innerWidth <= 980) {
+  fecharEsq();
+  fecharDir();
+}
+
+const camadasWrap = document.getElementById("camadas-wrap");
+btnCamadas.addEventListener("click", (e) => {
+  e.stopPropagation();
+  const aberta = camadasBarra.classList.toggle("aberta");
+  btnCamadas.setAttribute("aria-expanded", String(aberta));
+});
+document.addEventListener("click", (e) => {
+  if (camadasBarra.classList.contains("aberta") && !camadasWrap.contains(e.target)) {
+    camadasBarra.classList.remove("aberta");
+    btnCamadas.setAttribute("aria-expanded", "false");
+  }
+});
+
+// Tema claro / escuro sincronizado com basemap
+const temaBtn = document.getElementById("tema");
+const basemapSel = document.getElementById("basemap");
+const ICON_SOL = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
+const ICON_LUA = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+
+function atualizarBasemap() {
+  if (!mapaPronto) return;
+  const tema = document.documentElement.dataset.theme || "dark";
+  const modo = basemapSel.value;
+  const ativo = modo === "auto" ? (tema === "dark" ? "basemap-dark" : "basemap-light") : `basemap-${modo}`;
+  ["basemap-dark", "basemap-light", "basemap-satelite", "basemap-topo", "basemap-osm"].forEach((lid) => {
+    if (map.getLayer(lid)) map.setLayoutProperty(lid, "visibility", lid === ativo ? "visible" : "none");
+  });
+}
+
+function aplicarTema(t) {
+  document.documentElement.dataset.theme = t;
+  temaBtn.innerHTML = t === "light" ? ICON_LUA : ICON_SOL;
+  localStorage.setItem("ngeo-tema", t);
+  atualizarBasemap();
+}
+
+aplicarTema(initialTheme);
 temaBtn.addEventListener("click", () => {
   aplicarTema(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 });
+basemapSel.addEventListener("change", atualizarBasemap);
