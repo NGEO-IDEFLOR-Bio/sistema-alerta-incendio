@@ -70,8 +70,21 @@ def test_email_nao_configurado() -> None:
 
 
 def test_whatsapp_socket_pronto() -> None:
-    res = WhatsAppCanal().enviar("x", "a", "b")
+    res = WhatsAppCanal().enviar("5591999999999", "a", "b")
     assert res.status == "erro"
+    assert "nao configurado" in (res.erro or "")
+
+
+def test_whatsapp_meta_cloud_sucesso() -> None:
+    canal = WhatsAppCanal(token="tok", phone_number_id="123456")
+    fake_resp = MagicMock()
+    fake_resp.status = 200
+    fake_resp.__enter__.return_value = fake_resp
+    with patch("ngeo.services.delivery.urllib.request.urlopen", return_value=fake_resp) as m:
+        res = canal.enviar("5591999999999", "FOCO DETECTADO", "UC Teste")
+    assert res.status == "enviado"
+    assert res.resposta_http == 200
+    assert m.called
 
 
 def test_renderizar_alerta_fatos_e_utm() -> None:

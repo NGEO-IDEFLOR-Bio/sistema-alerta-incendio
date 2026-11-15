@@ -60,6 +60,11 @@ class Settings(BaseSettings):
     smtp_from: str = ""
     smtp_use_tls: bool = True
 
+    # ---- Mensageria (Telegram / WhatsApp Meta Cloud API) -----------------
+    telegram_bot_token: str = ""
+    whatsapp_token: str = ""
+    whatsapp_phone_number_id: str = ""
+
     # ---- Aplicação --------------------------------------------------------
     debug: bool = False
     api_prefix: str = "/api"
