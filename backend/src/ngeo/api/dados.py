@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from ngeo.core.config import get_settings
 from ngeo.db.base import build_engine, build_session_factory
-from ngeo.db.orm import Alerta, Entrega, Foco, Uc
+from ngeo.db.orm import Alerta, Entrega, Foco, Fonte, Uc
 
 router = APIRouter()
 
@@ -238,6 +238,35 @@ def frescor_fontes(session: Annotated[Session, Depends(get_session)]) -> list[di
             "fonte": r.fonte,
             "ultima_aquisicao": r.ultima_aquisicao.isoformat() if r.ultima_aquisicao else None,
             "total": int(r.total),
+        }
+        for r in rows
+    ]
+
+
+@router.get("/fontes")
+def listar_fontes(session: Annotated[Session, Depends(get_session)]) -> list[dict]:
+    rows = session.execute(
+        select(
+            Fonte.fonte,
+            Fonte.nome,
+            Fonte.resolucao_m,
+            Fonte.latencia_horas,
+            Fonte.atribuicao_requerida,
+            Fonte.licenca,
+            Fonte.url,
+        )
+        .where(Fonte.ativo.is_(True))
+        .order_by(Fonte.id)
+    ).all()
+    return [
+        {
+            "fonte": r.fonte,
+            "nome": r.nome,
+            "resolucao_m": r.resolucao_m,
+            "latencia_horas": r.latencia_horas,
+            "atribuicao_requerida": r.atribuicao_requerida,
+            "licenca": r.licenca,
+            "url": r.url,
         }
         for r in rows
     ]

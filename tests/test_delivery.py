@@ -101,10 +101,13 @@ def test_renderizar_alerta_fatos_e_utm() -> None:
 
 
 def test_renderizar_alerta_sem_termos_proibidos() -> None:
-    assunto, corpo = renderizar_alerta(_alerta())
+    assunto, corpo = renderizar_alerta(
+        _alerta(possivel_falso_positivo=True, link_mapa="https://ngeo.local/alerta/1")
+    )
     low = (assunto + "\n" + corpo).lower()
     for termo in TERMOS_PROIBIDOS:
         assert termo not in low
+    assert "ref_plano" not in low
 
 
 def test_webhook_canal_erro_url_invalida() -> None:

@@ -22,6 +22,19 @@ const FONTE_LABEL = {
   GOES_ABI: "NOAA GOES-16 ABI",
 };
 
+const FONTE_ATRIBUICAO = {
+  FIRMS_VIIRS: "NASA LANCE FIRMS (https://earthdata.nasa.gov/firms)",
+  FIRMS_MODIS: "NASA LANCE FIRMS (https://earthdata.nasa.gov/firms)",
+  INPE_QUEIMADAS: "INPE Programa Queimadas / BDQueimadas (http://www.inpe.br/queimadas/bdqueimadas)",
+  GOES_ABI: "NOAA GOES-R Series ABI L2 FDC",
+  NOAA_ABI_FDC: "NOAA GOES-R Series ABI L2 FDC",
+};
+
+function atribuicoesFontes(fontes) {
+  const itens = [...new Set((fontes || []).map((f) => FONTE_ATRIBUICAO[f]).filter(Boolean))];
+  return itens.length > 0 ? itens.join(" | ") : "-";
+}
+
 const CONF_LABEL = {
   low: "baixa",
   nominal: "média",
@@ -368,6 +381,7 @@ function mostrarDetalheAlerta(a) {
     <div class="detalhe-linha"><span>Posição</span><strong>${labelTipo(a.tipo)}</strong></div>
     <div class="detalhe-linha"><span>Confiança</span><strong>${labelConf(a.confianca)} ${fpTag}</strong></div>
     <div class="detalhe-linha"><span>Fontes</span><strong>${(a.fontes || []).map(labelFonte).join(", ") || "-"}</strong></div>
+    <div class="detalhe-linha"><span>Atribuição</span><strong>${atribuicoesFontes(a.fontes)}</strong></div>
     <div class="detalhe-linha"><span>Zona</span><strong>${zonaTexto}</strong></div>
     <div class="detalhe-linha"><span>Detectado em</span><strong>${fmtData(a.gerado_em)}</strong></div>
     <div class="detalhe-linha"><span>Decimal</span><strong>${a.lat != null ? `${a.lat.toFixed(5)}, ${a.lon.toFixed(5)}` : "-"}</strong></div>
@@ -422,6 +436,7 @@ function mostrarDetalheAlerta(a) {
       `CONFIANCA: ${a.confianca ?? "-"} (possivel_falso_positivo=${Boolean(a.possivel_falso_positivo)})`,
       `FOCOS: ${a.n_focos ?? 0}`,
       `FONTES: ${(a.fontes || []).map(labelFonte).join(", ") || "-"}`,
+      `ATRIBUICAO: ${atribuicoesFontes(a.fontes)}`,
       `DECIMAL: ${a.lat != null ? `${a.lat.toFixed(5)}, ${a.lon.toFixed(5)}` : "-"}`,
       `UTM SIRGAS 2000: ${toUTM(a.lat, a.lon)}`,
     ].join("\n");
@@ -563,8 +578,17 @@ function fmtIdade(iso) {
 Promise.all([
   fetch(`${API}/health`).then((r) => r.json()),
   fetch(`${API}/frescor`).then((r) => r.json()).catch(() => []),
+  fetch(`${API}/fontes`).then((r) => r.json()).catch(() => []),
 ])
-  .then(([d, frescor]) => {
+  .then(([d, frescor, fontesMeta]) => {
+    if (Array.isArray(fontesMeta)) {
+      fontesMeta.forEach((fm) => {
+        if (fm.fonte && fm.atribuicao_requerida) {
+          FONTE_ATRIBUICAO[fm.fonte] = fm.atribuicao_requerida;
+          if (fm.fonte === "NOAA_ABI_FDC") FONTE_ATRIBUICAO.GOES_ABI = fm.atribuicao_requerida;
+        }
+      });
+    }
     const curto = { FIRMS_VIIRS: "VIIRS", FIRMS_MODIS: "MODIS", INPE_QUEIMADAS: "INPE", GOES_ABI: "GOES" };
     const fStr = Array.isArray(frescor) && frescor.length > 0
       ? " | " + frescor.map((f) => `${curto[f.fonte] || f.fonte}:${fmtIdade(f.ultima_aquisicao)}`).join(" ")
