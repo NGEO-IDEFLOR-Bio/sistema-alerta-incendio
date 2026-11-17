@@ -54,6 +54,12 @@ class Settings(BaseSettings):
     firms_api_key: str = ""
     firms_bbox: str = "-58.896,-9.842,-46.063,2.591"
 
+    # ---- Sensoriamento pós-fogo (F8 dNBR / Sentinel / GEE) ---------------
+    gee_project_id: str = ""
+    gee_credentials_json: Path | None = None
+    sentinel_hub_client_id: str = ""
+    sentinel_hub_client_secret: str = ""
+
     # ---- E-mail (canal default) ------------------------------------------
     smtp_host: str = ""
     smtp_port: int = 587

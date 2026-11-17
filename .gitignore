@@ -43,6 +43,7 @@ frontend/.vite/
 frontend/.env*
 
 # ===== Sistema / IDE =====
+temp/
 *.log
 Thumbs.db
 .DS_Store

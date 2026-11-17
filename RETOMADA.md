@@ -1,7 +1,7 @@
 # RETOMADA  -  estado atual e próximos passos
 
 > Entrada para retomar. Leia: `AGENTS.md` → este arquivo → `ISSUES.md` → `TAREFAS.md` → `BUILD.md`.
-> Atualizado: 17/11/2026 (F7 — Frente B: nowcast de propagação 6–24 h Huygens/elíptico, `/api/propagacao/*`, camadas no mapa e no painel).
+> Atualizado: 17/11/2026 (F8 — Confirmação dNBR sob demanda Sentinel-2/GEE, endpoints /api/dnbr/*, camadas de cicatriz no MapLibre e laudo técnico .txt factual).
 
 ## Estado atual
 
@@ -181,9 +181,10 @@
 - [x] Documentação técnico-científica em `frontend/public/docs.html` com 5 figuras SVG
 - [x] `scripts/run_pipeline.py`: execução pontual validada com coleta real (`FIRMS VIIRS` + `FIRMS MODIS` + `INPE Queimadas` → 6.016 leituras → 2.319 grupos → 176 eventos / 176 alertas)
 
-### Frentes paralelas (a partir de F6)
+### Frentes analíticas e avançadas (F6 a F8)
 - [x] Frente A  -  `ml-fire-alert`: risco de ignição (ML + SHAP) integrado via `backend/artifacts/frente_a_model_card.json`, `services/frente_a.py`, `/api/risco/modelo` e `/api/risco/ucs/{uc_id}`
 - [x] Frente B  -  nowcast de propagação (F7): modelo elíptico Huygens/Alexander/Van Wagner dirigido por vento (`services/nowcast.py`), endpoints `/api/propagacao/simular` e `/api/alertas/{id}/propagacao`, camadas MapLibre de projeção 6–24 h e painel lateral HUD integrado
+- [x] Confirmação dNBR (F8): cálculo de NBR e dNBR sob demanda com Sentinel-2 (B8/B12, 20 m) via GEE + fallback analítico (`services/dnbr.py`), quebra de severidade USGS/Key & Benson 2006, endpoints `/api/dnbr/avaliar`, `/api/alertas/{id}/dnbr` e `/api/alertas/{id}/dnbr/relatorio`, camada de cicatriz no MapLibre (`dnbr-fill`, `dnbr-line`), box no painel lateral e botão de download "Laudo dNBR" (.txt)
 
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)

@@ -8,13 +8,16 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import PlainTextResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ngeo.core.config import get_settings
 from ngeo.db.base import build_engine, build_session_factory
 from ngeo.db.orm import Alerta, Entrega, Foco, Fonte, Uc
+from ngeo.models.dnbr import RequisicaoDnbr
 from ngeo.models.nowcast import SimulacaoPropagacaoRequest
+from ngeo.services.dnbr import confirmar_area_queimada
 from ngeo.services.frente_a import (
     carregar_model_card,
     obter_drivers_uc,
@@ -415,3 +418,69 @@ def alerta_propagacao(
         frp_mw=float(row.n_focos or 1) * 20.0,
     )
     return simular_propagacao(req)
+
+
+@router.post("/dnbr/avaliar")
+def avaliar_dnbr(req: RequisicaoDnbr) -> dict:
+    res = confirmar_area_queimada(
+        lat=req.lat,
+        lon=req.lon,
+        data_foco=req.data_foco,
+        raio_buffer_m=req.raio_buffer_m,
+        janela_pre_dias=req.janela_pre_dias,
+        janela_pos_dias=req.janela_pos_dias,
+    )
+    return res.to_dict()
+
+
+@router.get("/alertas/{alerta_id}/dnbr")
+def alerta_dnbr(
+    alerta_id: str,
+    session: Annotated[Session, Depends(get_session)],
+    raio_buffer_m: float = Query(3000.0, ge=500.0, le=20000.0),
+) -> dict:
+    stmt = select(
+        Alerta.id,
+        Alerta.uc_nome,
+        Alerta.zona_sigla,
+        Alerta.zona_texto,
+        Alerta.gerado_em,
+        Alerta.n_focos,
+        func.ST_Y(Alerta.geom).label("lat"),
+        func.ST_X(Alerta.geom).label("lon"),
+    ).where(Alerta.id == alerta_id)
+    row = session.execute(stmt).first()
+    if row is None or row.lat is None or row.lon is None:
+        raise HTTPException(status_code=404, detail="alerta ou coordenadas nao encontrados")
+
+    data_foco = (
+        row.gerado_em.strftime("%Y-%m-%d")
+        if hasattr(row.gerado_em, "strftime")
+        else datetime.now(UTC).strftime("%Y-%m-%d")
+    )
+    zona_str = (
+        f"{row.zona_sigla or ''} {row.zona_texto or ''}".strip()
+        if (row.zona_sigla or row.zona_texto)
+        else None
+    )
+
+    res = confirmar_area_queimada(
+        lat=float(row.lat),
+        lon=float(row.lon),
+        data_foco=data_foco,
+        raio_buffer_m=raio_buffer_m,
+        area_estimada_ha=float(row.n_focos or 1) * 15.0,
+        uc_nome=row.uc_nome,
+        zona_verbatim=zona_str,
+    )
+    return res.to_dict()
+
+
+@router.get("/alertas/{alerta_id}/dnbr/relatorio", response_class=PlainTextResponse)
+def alerta_dnbr_relatorio(
+    alerta_id: str,
+    session: Annotated[Session, Depends(get_session)],
+    raio_buffer_m: float = Query(3000.0, ge=500.0, le=20000.0),
+) -> str:
+    res_dict = alerta_dnbr(alerta_id=alerta_id, session=session, raio_buffer_m=raio_buffer_m)
+    return str(res_dict.get("relatorio_texto") or "")
