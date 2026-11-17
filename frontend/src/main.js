@@ -13,6 +13,8 @@ const SEV_META = {
 const TIPO_LABEL = {
   FOCO_EM_UC: "Dentro da UC / ZA",
   FOCO_PROXIMO_UC: "Entorno (≤ 5 km)",
+  RISCO_ALTO: "Risco alto (ML Frente A)",
+  PROPAGACAO: "Avanço previsto (Frente B)",
 };
 
 const FONTE_LABEL = {
@@ -391,6 +393,10 @@ function mostrarDetalheAlerta(a) {
       <div class="serie-titulo">Risco ignição (SHAP local)</div>
       <div class="vazio">carregando...</div>
     </div>
+    <div class="entregas-box" id="propagacao-box">
+      <div class="serie-titulo">Nowcast propagação (Frente B)</div>
+      <div class="vazio">carregando...</div>
+    </div>
     <div class="entregas-box" id="entregas-box">
       <div class="serie-titulo">Entregas registradas</div>
       <div class="vazio">carregando...</div>
@@ -427,6 +433,35 @@ function mostrarDetalheAlerta(a) {
       });
   } else {
     shapBox.innerHTML = `<div class="serie-titulo">Risco ignição (SHAP local)</div><div class="vazio">-</div>`;
+  }
+
+  const propBox = document.getElementById("propagacao-box");
+  if (a.lat != null && a.lon != null) {
+    fetch(`${API}/alertas/${a.id}/propagacao`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || !data.horizontes || data.horizontes.length === 0) {
+          propBox.innerHTML = `<div class="serie-titulo">Nowcast propagação (Frente B)</div><div class="vazio">indisponível</div>`;
+          return;
+        }
+        if (mapaPronto && map.getSource("propagacao")) {
+          map.getSource("propagacao").setData(data.geojson || emptyFC());
+        }
+        const v = data.vento || {};
+        propBox.innerHTML =
+          `<div class="serie-titulo">Projeção 6–24 h (${v.velocidade_ms ?? 3.5} m/s · az ${v.azimute_propagacao_deg ?? 270}°)</div>` +
+          data.horizontes
+            .map((h) => {
+              const tagUc = h.atinge_uc ? ` · <span style="color:#ef4444;font-weight:600">atinge ${h.uc_nome || "UC"}</span>` : "";
+              return `<div class="entrega-item"><span>${h.horas} h (+${h.dist_frontal_km} km)</span><span>${h.area_ha} ha${tagUc}</span></div>`;
+            })
+            .join("");
+      })
+      .catch(() => {
+        propBox.innerHTML = `<div class="serie-titulo">Nowcast propagação (Frente B)</div><div class="vazio">indisponível</div>`;
+      });
+  } else {
+    propBox.innerHTML = `<div class="serie-titulo">Nowcast propagação (Frente B)</div><div class="vazio">sem coordenadas</div>`;
   }
 
   fetch(`${API}/alertas/${a.id}/entregas`)
@@ -754,9 +789,55 @@ map.on("load", () => {
     })
     .catch(() => {});
 
-  // Fontes nativas de focos e alertas
+  // Fontes nativas de focos, alertas e propagação nowcast (Frente B)
   map.addSource("focos", { type: "geojson", data: emptyFC() });
   map.addSource("alertas", { type: "geojson", data: emptyFC() });
+  map.addSource("propagacao", { type: "geojson", data: emptyFC() });
+
+  // Polígonos de propagação projetada (6 h, 12 h, 24 h)
+  map.addLayer({
+    id: "propagacao-fill",
+    type: "fill",
+    source: "propagacao",
+    filter: ["==", "$type", "Polygon"],
+    paint: {
+      "fill-color": [
+        "match",
+        ["get", "horas"],
+        6, "#ef4444",
+        12, "#f97316",
+        24, "#eab308",
+        "#f97316",
+      ],
+      "fill-opacity": [
+        "match",
+        ["get", "horas"],
+        6, 0.35,
+        12, 0.22,
+        24, 0.12,
+        0.2,
+      ],
+    },
+  });
+
+  map.addLayer({
+    id: "propagacao-line",
+    type: "line",
+    source: "propagacao",
+    filter: ["==", "$type", "Polygon"],
+    paint: {
+      "line-color": [
+        "match",
+        ["get", "horas"],
+        6, "#b91c1c",
+        12, "#c2410c",
+        24, "#a16207",
+        "#c2410c",
+      ],
+      "line-width": 1.5,
+      "line-dasharray": [2, 2],
+    },
+  });
 
   // Rampa perceptual Inferno (sem verde-amarelo-vermelho)
   map.addLayer({
