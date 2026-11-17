@@ -334,8 +334,11 @@ FONTES_CONHECIDAS: tuple[dict[str, Any], ...] = (
         "intervalo_minutos": 10,
         "url": "https://data.inpe.br/queimadas/dados-abertos/",
         "termos_url": "https://data.inpe.br/queimadas/",
-        "atribuicao_requerida": "Programa Queimadas do INPE  -  Dados Abertos para Uso Publico",
-        "licenca": "NÃO VERIFICADA  -  texto legal do INPE pendente (issue #07)",
+        "atribuicao_requerida": (
+            "INSTITUTO NACIONAL DE PESQUISAS ESPACIAIS (INPE). Programa Queimadas: "
+            "BDQueimadas (http://www.inpe.br/queimadas/bdqueimadas)."
+        ),
+        "licenca": "Dados publicos abertos e gratuitos (citacao institucional obrigatoria)",
         "chave_requerida": False,
         "versao_produto_atual": None,
         "observacao": (
@@ -350,8 +353,11 @@ FONTES_CONHECIDAS: tuple[dict[str, Any], ...] = (
         "latencia_horas": None,
         "url": "https://brasil.mapbiomas.org/en/mapbiomas-fogo/",
         "termos_url": "https://brasil.mapbiomas.org/wp-content/uploads/sites/4/2026/05/ATBD-MapBiomas-Fogo-Colecao-5.pdf",
-        "atribuicao_requerida": "MapBiomas Fire Collection 5 (Landsat 30 m)",
-        "licenca": "NÃO VERIFICADA  -  licença especifica pendente (issue #07)",
+        "atribuicao_requerida": (
+            "Projeto MapBiomas — Colecao 5/5.1 MapBiomas Fogo "
+            "(https://brasil.mapbiomas.org/en/mapbiomas-fogo/)."
+        ),
+        "licenca": "CC BY 4.0 (Creative Commons Atribuicao 4.0)",
         "chave_requerida": False,
         "versao_produto_atual": "5.1",
         "observacao": "ROTULO da frente A (anual/mensal). NAO e deteccao NRT.",

@@ -1,7 +1,7 @@
 # RETOMADA  -  estado atual e próximos passos
 
 > Entrada para retomar. Leia: `AGENTS.md` → este arquivo → `ISSUES.md` → `TAREFAS.md` → `BUILD.md`.
-> Atualizado: 15/11/2026 (T5 primeiro corte validado + pipeline real executado).
+> Atualizado: 16/11/2026 (pendências #05, #07, #27 e levantamento #38 fechados; pronto para T6 em `ml-fire-alert`).
 
 ## Estado atual
 
@@ -186,9 +186,12 @@
 - [ ] Frente B  -  nowcast de propagação (F7)
 
 ### Bloqueadores / pendências não-operacionais
-- [ ] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas)
+- [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)
+- [x] #27  -  contrato do alerta sem texto instrutivo e sem `ref_plano` validado
+- [ ] #38  -  levantamento das 9 zonas divergentes pronto em `docs/DIVERGENCIA_ZONAS_DGMUC.md` (falta apenas envio à DGMUC)
 - [ ] #28  -  autenticação do dashboard (MVP aberto em rede institucional)
 - [ ] #13  -  credenciais reais de Telegram/WhatsApp (código e contrato prontos; ativação pós-MVP)
+- [ ] #20  -  Frente A (`NGEO-IDEFLOR-Bio/ml-fire-alert` criado privado; próximo passo = T6)
 
 
 ## Fora de escopo (agora)
