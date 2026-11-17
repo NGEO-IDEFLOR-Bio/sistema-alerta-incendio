@@ -293,6 +293,12 @@ def renderizar_alerta(alerta: Any) -> tuple[str, str]:
     if pfp:
         linhas.append("Possível falso positivo: sim")
     linhas.append(f"Focos ...... {n_focos}   Fontes: {', '.join(fontes) if fontes else '-'}")
+    drivers = _attr(alerta, "shap_drivers", None) or []
+    if drivers:
+        drv_txt = ", ".join(
+            f"{d.get('feature')} ({float(d.get('mean_shap', 0.0)):+.3f})" for d in drivers[:3]
+        )
+        linhas.append(f"Drivers .... {drv_txt}")
     link = _attr(alerta, "link_mapa", None)
     if link:
         linhas.append(f"[ abrir no mapa ] {link}")

@@ -387,6 +387,10 @@ function mostrarDetalheAlerta(a) {
     <div class="detalhe-linha"><span>Decimal</span><strong>${a.lat != null ? `${a.lat.toFixed(5)}, ${a.lon.toFixed(5)}` : "-"}</strong></div>
     <div class="detalhe-linha"><span>UTM</span><strong>${toUTM(a.lat, a.lon)}</strong></div>
     ${miniSerieSVG(a.uc_id, a.uc_nome)}
+    <div class="entregas-box" id="risco-shap-box">
+      <div class="serie-titulo">Risco ignição (SHAP local)</div>
+      <div class="vazio">carregando...</div>
+    </div>
     <div class="entregas-box" id="entregas-box">
       <div class="serie-titulo">Entregas registradas</div>
       <div class="vazio">carregando...</div>
@@ -398,6 +402,32 @@ function mostrarDetalheAlerta(a) {
       <button class="btn-foco" id="btn-export-kml" type="button">KML</button>
     </div>
   `;
+
+  const shapBox = document.getElementById("risco-shap-box");
+  if (a.uc_id != null) {
+    fetch(`${API}/risco/ucs/${a.uc_id}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const drivers = data?.top_drivers || [];
+        if (drivers.length === 0) {
+          shapBox.innerHTML = `<div class="serie-titulo">Risco ignição (SHAP local)</div><div class="vazio">indisponível</div>`;
+          return;
+        }
+        shapBox.innerHTML =
+          `<div class="serie-titulo">Risco ignição (SHAP · ${data.versao_modelo ?? "v1"} · ${data.ref_date ?? "-"})</div>` +
+          drivers
+            .map(
+              (d) =>
+                `<div class="entrega-item"><span>${d.feature}</span><span>${Number(d.mean_shap).toFixed(3)}</span></div>`
+            )
+            .join("");
+      })
+      .catch(() => {
+        shapBox.innerHTML = `<div class="serie-titulo">Risco ignição (SHAP local)</div><div class="vazio">indisponível</div>`;
+      });
+  } else {
+    shapBox.innerHTML = `<div class="serie-titulo">Risco ignição (SHAP local)</div><div class="vazio">-</div>`;
+  }
 
   fetch(`${API}/alertas/${a.id}/entregas`)
     .then((r) => r.json())
