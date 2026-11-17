@@ -360,6 +360,10 @@ function mostrarDetalheAlerta(a) {
   if (mapaPronto && map.getLayer("alertas-selecionado")) {
     map.setFilter("alertas-selecionado", ["==", ["get", "id"], String(a.id)]);
   }
+  if (mapaPronto) {
+    if (map.getSource("propagacao")) map.getSource("propagacao").setData(emptyFC());
+    if (map.getSource("dnbr")) map.getSource("dnbr").setData(emptyFC());
+  }
   renderLista();
   const m = sevMeta(a.severidade);
   const zonaTexto = a.zona_disponivel === false
@@ -397,6 +401,10 @@ function mostrarDetalheAlerta(a) {
       <div class="serie-titulo">Nowcast propagação (Frente B)</div>
       <div class="vazio">carregando...</div>
     </div>
+    <div class="entregas-box" id="dnbr-box">
+      <div class="serie-titulo">Área queimada dNBR (Fase F8)</div>
+      <div class="vazio">carregando...</div>
+    </div>
     <div class="entregas-box" id="entregas-box">
       <div class="serie-titulo">Entregas registradas</div>
       <div class="vazio">carregando...</div>
@@ -406,6 +414,7 @@ function mostrarDetalheAlerta(a) {
       <button class="btn-foco" id="btn-export-txt" type="button">Ficha (.txt)</button>
       <button class="btn-foco" id="btn-export-geojson" type="button">GeoJSON</button>
       <button class="btn-foco" id="btn-export-kml" type="button">KML</button>
+      <button class="btn-foco" id="btn-export-dnbr" type="button">Laudo dNBR</button>
     </div>
   `;
 
@@ -462,6 +471,34 @@ function mostrarDetalheAlerta(a) {
       });
   } else {
     propBox.innerHTML = `<div class="serie-titulo">Nowcast propagação (Frente B)</div><div class="vazio">sem coordenadas</div>`;
+  }
+
+  const dnbrBox = document.getElementById("dnbr-box");
+  let dnbrRelatorioTexto = "";
+  if (a.lat != null && a.lon != null) {
+    fetch(`${API}/alertas/${a.id}/dnbr`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || !data.severidade) {
+          dnbrBox.innerHTML = `<div class="serie-titulo">Área queimada dNBR (Fase F8)</div><div class="vazio">indisponível</div>`;
+          return;
+        }
+        dnbrRelatorioTexto = data.relatorio_texto || "";
+        if (mapaPronto && map.getSource("dnbr") && data.geojson_cicatriz) {
+          map.getSource("dnbr").setData(data.geojson_cicatriz);
+        }
+        const s = data.severidade;
+        dnbrBox.innerHTML =
+          `<div class="serie-titulo">Área queimada dNBR (${data.satelite ?? "Sentinel-2"})</div>` +
+          `<div class="entrega-item"><span>Total queimado</span><strong style="color:#ef4444">${s.total_queimado_ha} ha</strong></div>` +
+          `<div class="entrega-item"><span>Severidade pred.</span><span>${s.severidade_predominante} (máx ${s.dnbr_max})</span></div>` +
+          `<div class="entrega-item"><span>Alta / Mod-alta</span><span>${s.alta_ha} ha / ${s.moderada_alta_ha} ha</span></div>`;
+      })
+      .catch(() => {
+        dnbrBox.innerHTML = `<div class="serie-titulo">Área queimada dNBR (Fase F8)</div><div class="vazio">indisponível</div>`;
+      });
+  } else {
+    dnbrBox.innerHTML = `<div class="serie-titulo">Área queimada dNBR (Fase F8)</div><div class="vazio">sem coordenadas</div>`;
   }
 
   fetch(`${API}/alertas/${a.id}/entregas`)
@@ -545,6 +582,20 @@ function mostrarDetalheAlerta(a) {
 </kml>`;
     baixarArquivo(`alerta_${a.id}.kml`, kml, "application/vnd.google-earth.kml+xml");
   });
+
+  const btnExportDnbr = document.getElementById("btn-export-dnbr");
+  if (btnExportDnbr) {
+    btnExportDnbr.addEventListener("click", () => {
+      if (dnbrRelatorioTexto) {
+        baixarArquivo(`laudo_dnbr_${a.id}.txt`, dnbrRelatorioTexto, "text/plain;charset=utf-8");
+      } else {
+        fetch(`${API}/alertas/${a.id}/dnbr/relatorio`)
+          .then((r) => (r.ok ? r.text() : Promise.reject(new Error("status " + r.status))))
+          .then((txt) => baixarArquivo(`laudo_dnbr_${a.id}.txt`, txt, "text/plain;charset=utf-8"))
+          .catch(() => alert("Relatório dNBR não disponível"));
+      }
+    });
+  }
 
   if (a.lat != null && a.lon != null) {
     map.flyTo({ center: [a.lon, a.lat], zoom: 9 });
@@ -789,10 +840,11 @@ map.on("load", () => {
     })
     .catch(() => {});
 
-  // Fontes nativas de focos, alertas e propagação nowcast (Frente B)
+  // Fontes nativas de focos, alertas, propagação nowcast (Frente B) e dNBR (Fase F8)
   map.addSource("focos", { type: "geojson", data: emptyFC() });
   map.addSource("alertas", { type: "geojson", data: emptyFC() });
   map.addSource("propagacao", { type: "geojson", data: emptyFC() });
+  map.addSource("dnbr", { type: "geojson", data: emptyFC() });
 
   // Polígonos de propagação projetada (6 h, 12 h, 24 h)
   map.addLayer({
@@ -836,6 +888,37 @@ map.on("load", () => {
       ],
       "line-width": 1.5,
       "line-dasharray": [2, 2],
+    },
+  });
+
+  // Cicatriz de queima dNBR (Fase F8)
+  map.addLayer({
+    id: "dnbr-fill",
+    type: "fill",
+    source: "dnbr",
+    filter: ["==", "$type", "Polygon"],
+    paint: {
+      "fill-color": [
+        "match",
+        ["get", "severidade_predominante"],
+        "alta", "#991b1b",
+        "moderada_alta", "#dc2626",
+        "moderada_baixa", "#ea580c",
+        "baixa", "#d97706",
+        "#ea580c",
+      ],
+      "fill-opacity": 0.45,
+    },
+  });
+
+  map.addLayer({
+    id: "dnbr-line",
+    type: "line",
+    source: "dnbr",
+    filter: ["==", "$type", "Polygon"],
+    paint: {
+      "line-color": "#7f1d1d",
+      "line-width": 2,
     },
   });
 
