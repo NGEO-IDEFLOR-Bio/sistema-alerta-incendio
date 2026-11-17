@@ -1,8 +1,9 @@
 # BUILD  -  como rodar, verificar e armadilhas do ambiente
 
-> Estado: **F1 implementada** (21/10/2026)  -  PostGIS + Redis + schema Alembic + seeds
-> + `/api/health`. F2 (ingestão) ainda não implementada.
-> Conforme as fases avançam, ATUALIZE este arquivo no mesmo commit.
+> Estado: **Fases F1 a F8 implementadas** (17/11/2026)  -  PostGIS + Redis + schema Alembic + seeds
+> + pipeline multi-fonte (FIRMS, INPE, GOES) + regras espaciais + entregas multicanal (Email, Telegram, WhatsApp)
+> + frontend MapLibre GL JS + risco de ignição Frente A (ML/SHAP) + nowcast de propagação Frente B (Huygens)
+> + confirmação dNBR sob demanda (Sentinel-2 / GEE).
 
 ## Ambiente
 
@@ -52,44 +53,32 @@ referência (`data/`, `../visualizador/data/`) **não** são montados no contain
 ## Verificação (OBRIGATÓRIA antes de commit)
 
 ```powershell
-# raiz do repo  -  vale para TUDO (backend, scripts, tests): é o unico projeto Python
-python -m pytest -q
-ruff check .
-ruff format --check .
+# backend e raiz do repo (pytest + ruff)
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\ruff.exe check .
+.\.venv\Scripts\ruff.exe format --check .
 
-# frontend (a partir da T5)  -  ainda não existe
+# frontend
 cd frontend
-npm run lint
 npm run build
 ```
 
-**Sobre a suíte:** 48 testes. Os que dependem do Postgres local são **pulados** se o
-banco não estiver no ar (`docker compose ps` mostra `healthy`). Com o banco no ar, a
-suíte inteira leva **~65 s**  -  o seed roda duas vezes (idempotência) e custa ~28 s por
-vez. Para pular os testes de banco: `python -m pytest -q -m "not banco"`.
-
-**Ferramentas:** Python ≥ 3.12, `pytest` ≥ 8, `ruff` ≥ 0.6 (ambos em `pip install -e ".[dev]"`
-ou `pip install pytest ruff`). Config em `pyproject.toml` (linha 100, `target-version = py312`).
-
-## Probe do FIRMS (T0)
+## Rodar o sistema
 
 ```powershell
-$env:FIRMS_API_KEY = "<MAP_KEY>"          # chave gratuita: https://firms.modaps.eosdis.nasa.gov/api/map_key/
-python scripts/probe_firms.py --source VIIRS_NOAA20_NRT --date 2026-10-19
-```
+# 1. API FastAPI (porta 8000)
+.\.venv\Scripts\uvicorn.exe ngeo.main:app --reload --port 8000
 
-Grava o payload cru e o relatório de schema em `data/probes/` (**gitignored**).
-O teste (`tests/test_probe_firms.py`) roda **sem rede**, com a fixture gravada.
+# 2. Frontend MapLibre (Vite na porta 5173 com proxy /api -> 8000)
+cd frontend
+npm run dev
 
-## Rodar
+# 3. Executar pipeline pontualmente (coleta + dedup + regras + entrega)
+.\.venv\Scripts\python.exe scripts/run_pipeline.py
 
-```powershell
-# API
-uvicorn app.main:app --reload --port 8000     # docs em /docs
-
-# workers (ingestão, regras, entrega)
-celery -A app.workers.celery_app worker -l info
-celery -A app.workers.celery_app beat -l info
+# 4. Workers Celery contínuos (opcional em produção / Docker)
+celery -A ngeo.workers.celery_app worker -l info
+celery -A ngeo.workers.celery_app beat -l info
 ```
 
 ## Armadilhas conhecidas
