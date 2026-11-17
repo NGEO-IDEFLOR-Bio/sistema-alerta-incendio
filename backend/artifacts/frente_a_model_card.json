@@ -1,0 +1,657 @@
+{
+  "versao": "v1",
+  "alvo": "P(ignicao na UC nos proximos 30 dias)",
+  "ref_date": "2026-08-31",
+  "validade_ate": "2026-09-30",
+  "dataset": {
+    "sha256": "45d241e06810d746e91f73ae4d1ad5cf69d470a3d202255ba861662b18ebbf23",
+    "linhas": 1154428,
+    "positivos": 4349
+  },
+  "features": [
+    "dist_borda_uc_m",
+    "dist_contrato_transicao_m",
+    "dist_concessao_m",
+    "dist_ti_m",
+    "dist_quilombo_m",
+    "lst_dia_c",
+    "lst_noite_c",
+    "ndvi",
+    "evi",
+    "combustivel_classe",
+    "frac_floresta",
+    "frac_pastagem_arbustiva",
+    "hist_queima_12m",
+    "elevacao_m",
+    "declividade_deg",
+    "temp_2m_c",
+    "dewpoint_2m_c",
+    "vento_ms",
+    "vpd_kpa",
+    "chuva_7d_mm",
+    "chuva_30d_mm",
+    "nuvem_fracao_30d"
+  ],
+  "nuisance_features_removidas_do_shap": [
+    "nuvem_fracao_30d"
+  ],
+  "metricas": {
+    "block_cv_espacial_por_uc": {
+      "prevalencia": 0.003767,
+      "auc_pr": 0.0083,
+      "brier": 0.0037,
+      "precision_at_10pct": 0.0108,
+      "curva_calibracao": {
+        "prob_media_predita": [
+          0.001,
+          0.0016,
+          0.0025,
+          0.0054,
+          0.0094
+        ],
+        "fracao_positiva_observada": [
+          0.001,
+          0.0016,
+          0.0025,
+          0.0054,
+          0.0094
+        ]
+      },
+      "recall_at_k_por_uc": {
+        "mean_recall_at_k": 0.3039,
+        "ucs_avaliadas": 10
+      }
+    },
+    "random_cv_sem_bloqueio_espacial": {
+      "prevalencia": 0.003767,
+      "auc_pr": 0.4046,
+      "brier": 0.0027,
+      "precision_at_10pct": 0.0375,
+      "curva_calibracao": {
+        "prob_media_predita": [
+          0.0,
+          0.0,
+          0.0,
+          0.0227
+        ],
+        "fracao_positiva_observada": [
+          0.0,
+          0.0,
+          0.0,
+          0.0227
+        ]
+      },
+      "recall_at_k_por_uc": {
+        "mean_recall_at_k": 0.6776,
+        "ucs_avaliadas": 10
+      }
+    },
+    "baseline_so_clima_block_cv": {
+      "prevalencia": 0.003767,
+      "auc_pr": 0.0156,
+      "brier": 0.0037,
+      "precision_at_10pct": 0.014,
+      "curva_calibracao": {
+        "prob_media_predita": [
+          0.0004,
+          0.0005,
+          0.0023,
+          0.0055,
+          0.0105
+        ],
+        "fracao_positiva_observada": [
+          0.0004,
+          0.0005,
+          0.0023,
+          0.0055,
+          0.0105
+        ]
+      },
+      "recall_at_k_por_uc": {
+        "mean_recall_at_k": 0.1206,
+        "ucs_avaliadas": 10
+      }
+    },
+    "holdout_temporal": {
+      "datas_treino": [
+        "2024-08-31",
+        "2025-08-31",
+        "2026-07-31"
+      ],
+      "data_teste": "2026-08-31",
+      "modelo_completo": {
+        "prevalencia": 0.001618,
+        "auc_pr": 0.0095,
+        "brier": 0.0016,
+        "precision_at_10pct": 0.0117,
+        "curva_calibracao": {
+          "prob_media_predita": [
+            0.0,
+            0.015
+          ],
+          "fracao_positiva_observada": [
+            0.0013,
+            0.029
+          ]
+        },
+        "recall_at_k_por_uc": {
+          "mean_recall_at_k": 0.4233,
+          "ucs_avaliadas": 7
+        }
+      },
+      "baseline_so_clima": {
+        "prevalencia": 0.001618,
+        "auc_pr": 0.0038,
+        "brier": 0.0016,
+        "precision_at_10pct": 0.0044,
+        "curva_calibracao": {
+          "prob_media_predita": [
+            0.0,
+            0.0004,
+            0.0082
+          ],
+          "fracao_positiva_observada": [
+            0.0014,
+            0.0019,
+            0.0093
+          ]
+        },
+        "recall_at_k_por_uc": {
+          "mean_recall_at_k": 0.0667,
+          "ucs_avaliadas": 7
+        }
+      }
+    }
+  },
+  "shap": {
+    "global_top": [
+      {
+        "feature": "lst_dia_c",
+        "mean_abs_shap": 0.38225
+      },
+      {
+        "feature": "chuva_30d_mm",
+        "mean_abs_shap": 0.31609
+      },
+      {
+        "feature": "ndvi",
+        "mean_abs_shap": 0.31504
+      },
+      {
+        "feature": "dist_concessao_m",
+        "mean_abs_shap": 0.28849
+      },
+      {
+        "feature": "dist_quilombo_m",
+        "mean_abs_shap": 0.26805
+      }
+    ],
+    "local_por_uc": {
+      "1": {
+        "uc_nome": "Área de Proteção Ambiental da Ilha de Combu",
+        "top_drivers": [
+          {
+            "feature": "dist_ti_m",
+            "mean_shap": 0.30602
+          },
+          {
+            "feature": "dist_quilombo_m",
+            "mean_shap": 0.21715
+          },
+          {
+            "feature": "declividade_deg",
+            "mean_shap": 0.17737
+          }
+        ]
+      },
+      "2": {
+        "uc_nome": "Área de Proteção Ambiental da Região Metropolitana de Belém",
+        "top_drivers": [
+          {
+            "feature": "lst_dia_c",
+            "mean_shap": 0.73309
+          },
+          {
+            "feature": "dist_ti_m",
+            "mean_shap": 0.35748
+          },
+          {
+            "feature": "dist_quilombo_m",
+            "mean_shap": 0.18578
+          }
+        ]
+      },
+      "3": {
+        "uc_nome": "Área de Proteção Ambiental de Algodoal-Maiandeua",
+        "top_drivers": [
+          {
+            "feature": "dist_ti_m",
+            "mean_shap": 0.35729
+          },
+          {
+            "feature": "elevacao_m",
+            "mean_shap": 0.26198
+          },
+          {
+            "feature": "chuva_30d_mm",
+            "mean_shap": 0.26142
+          }
+        ]
+      },
+      "4": {
+        "uc_nome": "Área de Proteção Ambiental de São Geraldo do Araguaia – APA Araguaia",
+        "top_drivers": [
+          {
+            "feature": "lst_dia_c",
+            "mean_shap": 1.47003
+          },
+          {
+            "feature": "chuva_30d_mm",
+            "mean_shap": 0.53747
+          },
+          {
+            "feature": "vpd_kpa",
+            "mean_shap": 0.3729
+          }
+        ]
+      },
+      "5": {
+        "uc_nome": "Área de Proteção Ambiental do Lago de Tucuruí",
+        "top_drivers": [
+          {
+            "feature": "lst_dia_c",
+            "mean_shap": 0.36588
+          },
+          {
+            "feature": "ndvi",
+            "mean_shap": 0.31506
+          },
+          {
+            "feature": "chuva_30d_mm",
+            "mean_shap": 0.22514
+          }
+        ]
+      },
+      "6": {
+        "uc_nome": "Área de Proteção Ambiental do Marajó",
+        "top_drivers": [
+          {
+            "feature": "dist_concessao_m",
+            "mean_shap": 0.20341
+          },
+          {
+            "feature": "elevacao_m",
+            "mean_shap": 0.162
+          },
+          {
+            "feature": "declividade_deg",
+            "mean_shap": 0.09504
+          }
+        ]
+      },
+      "7": {
+        "uc_nome": "Área de Proteção Ambiental Paytuna",
+        "top_drivers": [
+          {
+            "feature": "lst_dia_c",
+            "mean_shap": 0.30753
+          },
+          {
+            "feature": "dist_ti_m",
+            "mean_shap": 0.28242
+          },
+          {
+            "feature": "ndvi",
+            "mean_shap": 0.21799
+          }
+        ]
+      },
+      "8": {
+        "uc_nome": "Área de Proteção Ambiental Triunfo do Xingu",
+        "top_drivers": [
+          {
+            "feature": "lst_dia_c",
+            "mean_shap": 0.93764
+          },
+          {
+            "feature": "dist_quilombo_m",
+            "mean_shap": 0.83052
+          },
+          {
+            "feature": "dist_concessao_m",
+            "mean_shap": 0.58731
+          }
+        ]
+      },
+      "9": {
+        "uc_nome": "Estação Ecológica do Grão-Pará (ESEC)",
+        "top_drivers": [
+          {
+            "feature": "dist_concessao_m",
+            "mean_shap": 0.1001
+          },
+          {
+            "feature": "dist_contrato_transicao_m",
+            "mean_shap": 0.0793
+          },
+          {
+            "feature": "lst_noite_c",
+            "mean_shap": 0.05042
+          }
+        ]
+      },
+      "10": {
+        "uc_nome": "Estação Ecológica Mamuru (ESEC)",
+        "top_drivers": [
+          {
+            "feature": "lst_dia_c",
+            "mean_shap": 0.06478
+          },
+          {
+            "feature": "evi",
+            "mean_shap": 0.02686
+          },
+          {
+            "feature": "temp_2m_c",
+            "mean_shap": 0.02262
+          }
+        ]
+      },
+      "11": {
+        "uc_nome": "Floresta Estadual do Iriri",
+        "top_drivers": [
+          {
+            "feature": "dist_quilombo_m",
+            "mean_shap": 0.90888
+          },
+          {
+            "feature": "dist_concessao_m",
+            "mean_shap": 0.36537
+          },
+          {
+            "feature": "chuva_30d_mm",
+            "mean_shap": 0.32936
+          }
+        ]
+      },
+      "12": {
+        "uc_nome": "Floresta Estadual do Paru",
+        "top_drivers": [
+          {
+            "feature": "dist_ti_m",
+            "mean_shap": 0.16352
+          },
+          {
+            "feature": "lst_noite_c",
+            "mean_shap": 0.04712
+          },
+          {
+            "feature": "evi",
+            "mean_shap": 0.04102
+          }
+        ]
+      },
+      "13": {
+        "uc_nome": "Floresta Estadual do Trombetas",
+        "top_drivers": [
+          {
+            "feature": "dist_contrato_transicao_m",
+            "mean_shap": 0.06495
+          },
+          {
+            "feature": "evi",
+            "mean_shap": 0.02502
+          },
+          {
+            "feature": "vpd_kpa",
+            "mean_shap": 0.02305
+          }
+        ]
+      },
+      "14": {
+        "uc_nome": "Flota Estadual de Faro",
+        "top_drivers": [
+          {
+            "feature": "dist_contrato_transicao_m",
+            "mean_shap": 0.08196
+          },
+          {
+            "feature": "temp_2m_c",
+            "mean_shap": 0.06904
+          },
+          {
+            "feature": "vpd_kpa",
+            "mean_shap": 0.04564
+          }
+        ]
+      },
+      "15": {
+        "uc_nome": "Monumento Natural Atalaia (MONA)",
+        "top_drivers": [
+          {
+            "feature": "dist_ti_m",
+            "mean_shap": 0.34488
+          },
+          {
+            "feature": "chuva_30d_mm",
+            "mean_shap": 0.2902
+          },
+          {
+            "feature": "elevacao_m",
+            "mean_shap": 0.26062
+          }
+        ]
+      },
+      "16": {
+        "uc_nome": "Parque Estadual Ambiental das Árvores Gigantes da Amazônia (PAGAM)",
+        "top_drivers": [
+          {
+            "feature": "dist_ti_m",
+            "mean_shap": 0.10454
+          },
+          {
+            "feature": "dist_contrato_transicao_m",
+            "mean_shap": 0.0878
+          },
+          {
+            "feature": "evi",
+            "mean_shap": 0.04451
+          }
+        ]
+      },
+      "17": {
+        "uc_nome": "Parque Estadual Charapucu",
+        "top_drivers": [
+          {
+            "feature": "vento_ms",
+            "mean_shap": 0.05725
+          },
+          {
+            "feature": "evi",
+            "mean_shap": 0.05064
+          },
+          {
+            "feature": "elevacao_m",
+            "mean_shap": 0.01371
+          }
+        ]
+      },
+      "18": {
+        "uc_nome": "Parque Estadual da Serra dos Martírios/Andorinhas",
+        "top_drivers": [
+          {
+            "feature": "lst_dia_c",
+            "mean_shap": 1.37291
+          },
+          {
+            "feature": "chuva_30d_mm",
+            "mean_shap": 0.40781
+          },
+          {
+            "feature": "vpd_kpa",
+            "mean_shap": 0.39085
+          }
+        ]
+      },
+      "20": {
+        "uc_nome": "Parque Estadual Monte Alegre – PEMA",
+        "top_drivers": [
+          {
+            "feature": "lst_dia_c",
+            "mean_shap": 1.20582
+          },
+          {
+            "feature": "chuva_30d_mm",
+            "mean_shap": 0.28505
+          },
+          {
+            "feature": "dist_quilombo_m",
+            "mean_shap": 0.2848
+          }
+        ]
+      },
+      "21": {
+        "uc_nome": "Refúgio de Vida Silvestre Metrópole da Amazônia (REVIS)",
+        "top_drivers": [
+          {
+            "feature": "lst_dia_c",
+            "mean_shap": 0.5688
+          },
+          {
+            "feature": "dist_ti_m",
+            "mean_shap": 0.25314
+          },
+          {
+            "feature": "dist_quilombo_m",
+            "mean_shap": 0.19515
+          }
+        ]
+      },
+      "23": {
+        "uc_nome": "Refúgio de Vida Silvestre Rios São Benedito e Azul  (REVIS)",
+        "top_drivers": [
+          {
+            "feature": "dist_quilombo_m",
+            "mean_shap": 1.18006
+          },
+          {
+            "feature": "chuva_30d_mm",
+            "mean_shap": 0.62265
+          },
+          {
+            "feature": "lst_dia_c",
+            "mean_shap": 0.28272
+          }
+        ]
+      },
+      "24": {
+        "uc_nome": "Refúgio de Vida Silvestre Tabuleiro do Embaubal (REVIS)",
+        "top_drivers": [
+          {
+            "feature": "elevacao_m",
+            "mean_shap": 0.53726
+          },
+          {
+            "feature": "chuva_7d_mm",
+            "mean_shap": 0.34774
+          },
+          {
+            "feature": "declividade_deg",
+            "mean_shap": 0.24193
+          }
+        ]
+      },
+      "25": {
+        "uc_nome": "Reserva Biológica do Maicuru (REBIO)",
+        "top_drivers": [
+          {
+            "feature": "lst_noite_c",
+            "mean_shap": 0.06523
+          },
+          {
+            "feature": "dist_contrato_transicao_m",
+            "mean_shap": 0.06006
+          },
+          {
+            "feature": "evi",
+            "mean_shap": 0.02885
+          }
+        ]
+      },
+      "26": {
+        "uc_nome": "Reserva de Desenvolvimento Sustentável Alcobaça",
+        "top_drivers": [
+          {
+            "feature": "dist_concessao_m",
+            "mean_shap": 0.84169
+          },
+          {
+            "feature": "ndvi",
+            "mean_shap": 0.36763
+          },
+          {
+            "feature": "chuva_30d_mm",
+            "mean_shap": 0.33874
+          }
+        ]
+      },
+      "27": {
+        "uc_nome": "Reserva de Desenvolvimento Sustentável Campo das Mangabas",
+        "top_drivers": [
+          {
+            "feature": "dist_ti_m",
+            "mean_shap": 0.34253
+          },
+          {
+            "feature": "chuva_30d_mm",
+            "mean_shap": 0.29086
+          },
+          {
+            "feature": "elevacao_m",
+            "mean_shap": 0.26315
+          }
+        ]
+      },
+      "28": {
+        "uc_nome": "Reserva de Desenvolvimento Sustentável Pucuruí-Ararão",
+        "top_drivers": [
+          {
+            "feature": "chuva_30d_mm",
+            "mean_shap": 0.2033
+          },
+          {
+            "feature": "dist_ti_m",
+            "mean_shap": 0.13353
+          },
+          {
+            "feature": "temp_2m_c",
+            "mean_shap": 0.12321
+          }
+        ]
+      },
+      "29": {
+        "uc_nome": "Reserva de Desenvolvimento Sustentável Vitória de Souzel",
+        "top_drivers": [
+          {
+            "feature": "ndvi",
+            "mean_shap": 0.29649
+          },
+          {
+            "feature": "chuva_30d_mm",
+            "mean_shap": 0.19715
+          },
+          {
+            "feature": "elevacao_m",
+            "mean_shap": 0.18495
+          }
+        ]
+      }
+    }
+  },
+  "limitacoes_declaradas": [
+    "SHAP explica a previsao do modelo, nao causalidade.",
+    "Rotulo MCD64A1 herda vies de deteccao por nuvem (mitigado por nuisance nuvem_fracao_30d).",
+    "Confundidor de fogo de manejo permanece sem curadoria (D-009).",
+    "SHAP local de modelo global representa transferencia de drivers, nao modelo exclusivo da UC."
+  ]
+}
