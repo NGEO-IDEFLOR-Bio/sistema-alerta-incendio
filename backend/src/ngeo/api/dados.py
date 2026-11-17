@@ -14,6 +14,11 @@ from sqlalchemy.orm import Session
 from ngeo.core.config import get_settings
 from ngeo.db.base import build_engine, build_session_factory
 from ngeo.db.orm import Alerta, Entrega, Foco, Fonte, Uc
+from ngeo.services.frente_a import (
+    carregar_model_card,
+    obter_drivers_uc,
+    obter_resumo_frente_a,
+)
 
 router = APIRouter()
 
@@ -317,3 +322,21 @@ def municipios_geojson() -> dict:
         return {"type": "FeatureCollection", "features": []}
     with path.open(encoding="utf-8") as fh:
         return json.load(fh)
+
+
+@router.get("/risco/modelo")
+def risco_modelo() -> dict:
+    settings = get_settings()
+    card = carregar_model_card(Path(settings.frente_a_model_card))
+    if card is None:
+        raise HTTPException(status_code=404, detail="model card Frente A nao encontrado")
+    return obter_resumo_frente_a(card)
+
+
+@router.get("/risco/ucs/{uc_id}")
+def risco_drivers_uc(uc_id: int) -> dict:
+    settings = get_settings()
+    card = carregar_model_card(Path(settings.frente_a_model_card))
+    if card is None:
+        raise HTTPException(status_code=404, detail="model card Frente A nao encontrado")
+    return obter_drivers_uc(card, uc_id)

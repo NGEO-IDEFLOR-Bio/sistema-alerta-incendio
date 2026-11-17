@@ -47,6 +47,8 @@ class Settings(BaseSettings):
     #: Limites administrativos (visualizador).
     referencia_estado: Path = REPO_ROOT.parent / "visualizador" / "data" / "estado.geojson"
     referencia_municipios: Path = REPO_ROOT.parent / "visualizador" / "data" / "municipios.geojson"
+    #: Artefato versionado da Frente A (D-006).
+    frente_a_model_card: Path = REPO_ROOT / "backend" / "artifacts" / "frente_a_model_card.json"
 
     # ---- Fontes de focos --------------------------------------------------
     firms_api_key: str = ""

@@ -73,7 +73,7 @@
 | **#17** | "Pacote da UC" offline (GeoJSON + raster + PDF) |  descartado | D-017 (15/11/2026): sistema é online; campo atendido por exportação (KML/GeoJSON/Ficha `.txt`) |
 | **#18** | Exportação operacional para campo (Ficha `.txt`, GeoJSON, KML) |  **feito** | Ficha `.txt`, GeoJSON e KML implementados no painel |
 | **#19** | Posicionamento público: "detecção NRT ≤1 h" + "risco diário" |  **parcial** | **Corrigido em 21/10/2026 (D-015):** o alvo de 1 h só é viável para o Pará via **GOES (recência ≤ 30 min)**; a **detecção de alta resolução (FIRMS VIIRS) é < 3 h** (URT/RT são só EUA/Canadá). Nunca "previsão em tempo real" (R3) |
-| **#20** | Repo `ml-fire-alert` (frente A, pesquisa) |  **parcial** | Repo remoto privado criado (`NGEO-IDEFLOR-Bio/ml-fire-alert`); pronto para iniciar T6 |
+| **#20** | Repo `ml-fire-alert` (frente A, pesquisa) |  **feito** | Repo `NGEO-IDEFLOR-Bio/ml-fire-alert` criado e artefato v1 (`backend/artifacts/frente_a_model_card.json`) integrado via `/api/risco/*` e painel (D-006) |
 
 ## Descartado
 

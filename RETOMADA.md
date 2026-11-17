@@ -1,7 +1,7 @@
 # RETOMADA  -  estado atual e próximos passos
 
 > Entrada para retomar. Leia: `AGENTS.md` → este arquivo → `ISSUES.md` → `TAREFAS.md` → `BUILD.md`.
-> Atualizado: 16/11/2026 (pendências #05, #07, #27 e levantamento #38 fechados; pronto para T6 em `ml-fire-alert`).
+> Atualizado: 17/11/2026 (Frente A integrada ao sistema: `frente_a_model_card.json`, `/api/risco/*`, drivers SHAP locais no painel).
 
 ## Estado atual
 
@@ -182,7 +182,7 @@
 - [x] `scripts/run_pipeline.py`: execução pontual validada com coleta real (`FIRMS VIIRS` + `FIRMS MODIS` + `INPE Queimadas` → 6.016 leituras → 2.319 grupos → 176 eventos / 176 alertas)
 
 ### Frentes paralelas (a partir de F6)
-- [ ] Frente A  -  `ml-fire-alert`: risco de ignição (ML + SHAP) (T6/T7)
+- [x] Frente A  -  `ml-fire-alert`: risco de ignição (ML + SHAP) integrado via `backend/artifacts/frente_a_model_card.json`, `services/frente_a.py`, `/api/risco/modelo` e `/api/risco/ucs/{uc_id}`
 - [ ] Frente B  -  nowcast de propagação (F7)
 
 ### Bloqueadores / pendências não-operacionais
@@ -191,7 +191,7 @@
 - [ ] #38  -  levantamento das 9 zonas divergentes pronto em `docs/DIVERGENCIA_ZONAS_DGMUC.md` (falta apenas envio à DGMUC)
 - [ ] #28  -  autenticação do dashboard (MVP aberto em rede institucional)
 - [ ] #13  -  credenciais reais de Telegram/WhatsApp (código e contrato prontos; ativação pós-MVP)
-- [ ] #20  -  Frente A (`NGEO-IDEFLOR-Bio/ml-fire-alert` criado privado; próximo passo = T6)
+- [x] #20  -  Frente A (`NGEO-IDEFLOR-Bio/ml-fire-alert` + integração D-006 no sistema)
 
 
 ## Fora de escopo (agora)
