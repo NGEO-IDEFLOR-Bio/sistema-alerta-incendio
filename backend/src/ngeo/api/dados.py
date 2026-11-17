@@ -14,10 +14,17 @@ from sqlalchemy.orm import Session
 from ngeo.core.config import get_settings
 from ngeo.db.base import build_engine, build_session_factory
 from ngeo.db.orm import Alerta, Entrega, Foco, Fonte, Uc
+from ngeo.models.nowcast import SimulacaoPropagacaoRequest
 from ngeo.services.frente_a import (
     carregar_model_card,
     obter_drivers_uc,
     obter_resumo_frente_a,
+)
+from ngeo.services.nowcast import (
+    ParametrosPropagacao,
+    carregar_ucs_referencia,
+    horizontes_para_geojson,
+    projetar_propagacao,
 )
 
 router = APIRouter()
@@ -340,3 +347,71 @@ def risco_drivers_uc(uc_id: int) -> dict:
     if card is None:
         raise HTTPException(status_code=404, detail="model card Frente A nao encontrado")
     return obter_drivers_uc(card, uc_id)
+
+
+@router.post("/propagacao/simular")
+def simular_propagacao(req: SimulacaoPropagacaoRequest) -> dict:
+    params = ParametrosPropagacao(
+        vento_ms=req.vento_ms,
+        vento_origem_deg=req.vento_origem_deg,
+        taxa_base_kmh=req.taxa_base_kmh,
+        frp_mw=req.frp_mw,
+    )
+    ucs = carregar_ucs_referencia()
+    horizontes = projetar_propagacao(
+        lat=req.lat,
+        lon=req.lon,
+        horizontes_horas=req.horizontes_horas,
+        params=params,
+        ucs_geoms=ucs,
+    )
+    fc = horizontes_para_geojson(horizontes, params, req.lat, req.lon)
+    return {
+        "origem": {"lat": req.lat, "lon": req.lon},
+        "vento": {
+            "velocidade_ms": params.vento_ms,
+            "direcao_origem_deg": params.vento_origem_deg,
+            "azimute_propagacao_deg": params.azimute_propagacao_deg,
+        },
+        "horizontes": [
+            {
+                "horas": h.horas,
+                "dist_frontal_km": h.dist_frontal_km,
+                "dist_traseira_km": h.dist_traseira_km,
+                "largura_max_km": h.largura_max_km,
+                "area_ha": h.area_ha,
+                "atinge_uc": h.atinge_uc,
+                "uc_id": h.uc_id,
+                "uc_nome": h.uc_nome,
+            }
+            for h in horizontes
+        ],
+        "geojson": fc,
+    }
+
+
+@router.get("/alertas/{alerta_id}/propagacao")
+def alerta_propagacao(
+    alerta_id: str,
+    session: Annotated[Session, Depends(get_session)],
+    vento_ms: float = Query(3.5, ge=0.0, le=50.0),
+    vento_origem_deg: float = Query(90.0, ge=0.0, le=360.0),
+) -> dict:
+    stmt = select(
+        Alerta.id,
+        Alerta.n_focos,
+        func.ST_Y(Alerta.geom).label("lat"),
+        func.ST_X(Alerta.geom).label("lon"),
+    ).where(Alerta.id == alerta_id)
+    row = session.execute(stmt).first()
+    if row is None or row.lat is None or row.lon is None:
+        raise HTTPException(status_code=404, detail="alerta ou coordenadas nao encontrados")
+
+    req = SimulacaoPropagacaoRequest(
+        lat=float(row.lat),
+        lon=float(row.lon),
+        vento_ms=vento_ms,
+        vento_origem_deg=vento_origem_deg,
+        frp_mw=float(row.n_focos or 1) * 20.0,
+    )
+    return simular_propagacao(req)

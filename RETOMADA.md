@@ -1,7 +1,7 @@
 # RETOMADA  -  estado atual e próximos passos
 
 > Entrada para retomar. Leia: `AGENTS.md` → este arquivo → `ISSUES.md` → `TAREFAS.md` → `BUILD.md`.
-> Atualizado: 17/11/2026 (Frente A integrada ao sistema: `frente_a_model_card.json`, `/api/risco/*`, drivers SHAP locais no painel).
+> Atualizado: 17/11/2026 (F7 — Frente B: nowcast de propagação 6–24 h Huygens/elíptico, `/api/propagacao/*`, camadas no mapa e no painel).
 
 ## Estado atual
 
@@ -183,7 +183,7 @@
 
 ### Frentes paralelas (a partir de F6)
 - [x] Frente A  -  `ml-fire-alert`: risco de ignição (ML + SHAP) integrado via `backend/artifacts/frente_a_model_card.json`, `services/frente_a.py`, `/api/risco/modelo` e `/api/risco/ucs/{uc_id}`
-- [ ] Frente B  -  nowcast de propagação (F7)
+- [x] Frente B  -  nowcast de propagação (F7): modelo elíptico Huygens/Alexander/Van Wagner dirigido por vento (`services/nowcast.py`), endpoints `/api/propagacao/simular` e `/api/alertas/{id}/propagacao`, camadas MapLibre de projeção 6–24 h e painel lateral HUD integrado
 
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)

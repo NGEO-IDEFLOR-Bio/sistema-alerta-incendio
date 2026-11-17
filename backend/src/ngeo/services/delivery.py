@@ -270,16 +270,18 @@ def renderizar_alerta(alerta: Any) -> tuple[str, str]:
     zona_texto = _attr(alerta, "zona_texto", None)
     zona_disponivel = bool(_attr(alerta, "zona_disponivel", False))
     pfp = bool(_attr(alerta, "possivel_falso_positivo", False))
+    tipo = _attr(alerta, "tipo", None)
     gerado_em = _attr(alerta, "gerado_em", None)
     if isinstance(gerado_em, datetime):
         data_txt = gerado_em.strftime("%d/%m/%Y %H:%M")
     else:
         data_txt = str(gerado_em) if gerado_em else ""
 
-    assunto = f"FOCO DETECTADO  -  {uc_nome}  -  {severidade}"
+    rotulo_cabecalho = "PROPAGAÇÃO ESTIMADA" if tipo == "PROPAGACAO" else "FOCO DETECTADO"
+    assunto = f"{rotulo_cabecalho}  -  {uc_nome}  -  {severidade}"
 
     linhas: list[str] = []
-    linhas.append(f"FOCO DETECTADO  -  {data_txt} BRT".strip())
+    linhas.append(f"{rotulo_cabecalho}  -  {data_txt} BRT".strip())
     linhas.append(f"UC ........ {uc_nome}")
     if zona_disponivel and (zona_sigla or zona_texto):
         linhas.append(f"Zona ....... {zona_sigla or ''} {zona_texto or ''}".rstrip())
@@ -290,6 +292,9 @@ def renderizar_alerta(alerta: Any) -> tuple[str, str]:
     else:
         linhas.append("Posição .... (indisponivel)")
     linhas.append(f"Severidade . {severidade}   Confiança: {confianca}")
+    tempo_impacto = _attr(alerta, "tempo_impacto_horas", None)
+    if tempo_impacto:
+        linhas.append(f"Alcance .... impacto estimado em ~{tempo_impacto} h")
     if pfp:
         linhas.append("Possível falso positivo: sim")
     linhas.append(f"Focos ...... {n_focos}   Fontes: {', '.join(fontes) if fontes else '-'}")
