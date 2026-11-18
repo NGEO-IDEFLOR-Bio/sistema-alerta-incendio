@@ -63,6 +63,17 @@ function sevMeta(s) {
   return SEV_META[String(s || "").toUpperCase()] || { cor: "#8da2c4", ico: "○", label: String(s || "-") };
 }
 
+const FAIXA_RISCO_META = {
+  baixo: { ico: "◇", label: "baixo", cor: "var(--sev-baixa)" },
+  medio: { ico: "◈", label: "medio", cor: "var(--sev-media)" },
+  alto: { ico: "▲", label: "alto", cor: "var(--sev-alta)" },
+  critico: { ico: "◆", label: "critico", cor: "var(--sev-critica)" },
+};
+
+function faixaRiscoMeta(faixa) {
+  return FAIXA_RISCO_META[String(faixa || "").toLowerCase()] || null;
+}
+
 function fmtData(iso) {
   if (!iso) return "-";
   const d = new Date(iso);
@@ -134,6 +145,7 @@ const initialTheme = localStorage.getItem("ngeo-tema") || "dark";
 
 const mapStyle = {
   version: 8,
+  glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
   sources: {
     "basemap-dark": {
       type: "raster",
@@ -228,6 +240,7 @@ const timelineInfoEl = document.getElementById("timeline-info");
 let todosAlertas = [];
 let todosFocos = [];
 let alertaAtivoId = null;
+let ucSelecionadaId = null;
 let mapaPronto = false;
 let playTimer = null;
 let ucsBusca = [];
@@ -693,7 +706,7 @@ function focosDaGerencia(gerencia, base) {
 
 function renderizarLinhaTemporal() {
   if (!timelineSvg || !timelineInfoEl) return;
-  const horasAtuais = Math.min(
+  const janelaH = Math.min(
     TIMELINE_HORAS,
     Math.max(6, Number(tempoInput.value) || TIMELINE_HORAS)
   );
@@ -704,6 +717,7 @@ function renderizarLinhaTemporal() {
   const contagens = new Array(TIMELINE_BUCKETS).fill(0);
   const agora = Date.now();
   let total = 0;
+  const focosJanela = [];
   base.forEach((f) => {
     if (!f.acquisition_time) return;
     const ts = new Date(f.acquisition_time).getTime();
@@ -716,6 +730,7 @@ function renderizarLinhaTemporal() {
     );
     contagens[TIMELINE_BUCKETS - 1 - indiceRecente] += 1;
     total += 1;
+    if (horas <= janelaH) focosJanela.push(f);
   });
 
   const maximo = Math.max(1, ...contagens);
@@ -733,8 +748,9 @@ function renderizarLinhaTemporal() {
   const area = `0,${altura} ${linha} ${largura},${altura}`;
   const corteX = Math.min(
     largura - 0.5,
-    Math.max(0.5, ((TIMELINE_HORAS - horasAtuais) / TIMELINE_HORAS) * largura)
+    Math.max(0.5, ((TIMELINE_HORAS - janelaH) / TIMELINE_HORAS) * largura)
   );
+  const xJanela = Math.max(0, Math.min(largura, largura - (janelaH / TIMELINE_HORAS) * largura));
 
   timelineSvg.innerHTML = `
     <defs>
@@ -742,17 +758,26 @@ function renderizarLinhaTemporal() {
         <stop offset="0%" class="timeline-grad-topo"/>
         <stop offset="100%" class="timeline-grad-base"/>
       </linearGradient>
+      <clipPath id="timeline-clip-janela">
+        <rect x="${xJanela}" y="0" width="${largura - xJanela}" height="${altura}"/>
+      </clipPath>
     </defs>
+    <rect x="0" y="0" width="${xJanela}" height="${altura}" class="timeline-fora"/>
+    <rect x="${xJanela}" y="0" width="${largura - xJanela}" height="${altura}" class="timeline-janela"/>
     <line x1="0" y1="${baseY}" x2="${largura}" y2="${baseY}" class="timeline-base"/>
-    <polygon points="${area}" class="timeline-area"/>
-    <polyline points="${linha}" class="timeline-linha"/>
+    <polygon points="${area}" class="timeline-area timeline-area-contexto"/>
+    <polyline points="${linha}" class="timeline-linha timeline-linha-contexto"/>
+    <g clip-path="url(#timeline-clip-janela)">
+      <polygon points="${area}" class="timeline-area"/>
+      <polyline points="${linha}" class="timeline-linha"/>
+    </g>
     <line x1="${corteX}" y1="2" x2="${corteX}" y2="${altura}" class="timeline-corte"/>
   `;
   timelineSvg.setAttribute(
     "aria-label",
-    `Distribuição de focos nas últimas ${TIMELINE_HORAS} horas; janela selecionada ${horasAtuais} horas`
+    `Distribuição de focos nas últimas ${TIMELINE_HORAS} horas; janela ativa de ${janelaH} horas com ${focosJanela.length} focos de ${total}`
   );
-  timelineInfoEl.textContent = `últimas ${horasAtuais}h · ${total} focos`;
+  timelineInfoEl.textContent = `${janelaH}h ativas · ${focosJanela.length} focos`;
 }
 
 if (timelineSvg) {
@@ -854,6 +879,10 @@ function mostrarDetalheAlerta(a, opcoes = {}) {
   if (mapaPronto && map.getLayer("alertas-selecionado")) {
     map.setFilter("alertas-selecionado", ["==", ["get", "id"], String(a.id)]);
   }
+  if (mapaPronto && map.getLayer("ucs-selecionada")) {
+    map.setFilter("ucs-selecionada", ["==", ["get", "id"], -1]);
+  }
+  ucSelecionadaId = null;
   if (mapaPronto) {
     if (map.getSource("propagacao")) map.getSource("propagacao").setData(emptyFC());
     if (map.getSource("dnbr")) map.getSource("dnbr").setData(emptyFC());
@@ -1131,6 +1160,7 @@ function mostrarDetalheFoco(f) {
 
 function mostrarDetalheUc({ id, nome, gerencia }) {
   if (window.innerWidth <= 980) abrirPainelDir();
+  const janelaH = Number(tempoInput.value) || 168;
   const alertasUc = todosAlertas.filter((a) =>
     id != null ? String(a.uc_id) === String(id) : a.uc_nome === nome
   );
@@ -1138,8 +1168,24 @@ function mostrarDetalheUc({ id, nome, gerencia }) {
     .filter((a) => a.gerado_em && Date.now() - new Date(a.gerado_em).getTime() <= 86400_000)
     .reduce((acc, a) => acc + (a.n_focos || 0), 0);
 
+  alertaAtivoId = null;
+  ucSelecionadaId = id != null ? Number(id) : null;
+  if (mapaPronto && map.getLayer("ucs-selecionada")) {
+    map.setFilter("ucs-selecionada", ["==", ["get", "id"], id != null ? Number(id) : -1]);
+  }
+  if (mapaPronto && map.getLayer("alertas-selecionado")) {
+    map.setFilter("alertas-selecionado", ["==", ["get", "id"], ""]);
+  }
+  renderLista();
+
+  const statusPreservada =
+    alertasUc.length === 0
+      ? `<div class="uc-status-preservada">Sem focos ativos nas últimas ${janelaH}h</div>`
+      : "";
+
   detalheEl.innerHTML = `
     <div class="detalhe-titulo">${nome ?? "UC"}</div>
+    ${statusPreservada}
     <div class="detalhe-grid">
       <div class="kpi"><div class="kpi-lbl">Alertas (7d)</div><div class="kpi-val">${alertasUc.length}</div></div>
       <div class="kpi"><div class="kpi-lbl">Focos (24h)</div><div class="kpi-val">${focos24h}</div></div>
@@ -1147,7 +1193,49 @@ function mostrarDetalheUc({ id, nome, gerencia }) {
     <div class="detalhe-linha"><span>ID</span><strong>${id ?? "-"}</strong></div>
     <div class="detalhe-linha"><span>Gerência</span><strong>${gerencia ?? "-"}</strong></div>
     ${miniSerieSVG(id, nome)}
+    <div class="entregas-box" id="uc-risco-shap-box">
+      <div class="serie-titulo">Risco ignição preventivo (SHAP local)</div>
+      <div class="vazio">carregando...</div>
+    </div>
   `;
+
+  const riscoBox = document.getElementById("uc-risco-shap-box");
+  if (id == null) {
+    riscoBox.innerHTML =
+      `<div class="serie-titulo">Risco ignição preventivo (SHAP local)</div>` +
+      `<div class="vazio">perfil preventivo não modelado para esta unidade</div>`;
+    return;
+  }
+
+  const renderizarRisco = (data) => {
+    const box = document.getElementById("uc-risco-shap-box");
+    if (!box) return;
+    const drivers = data?.top_drivers || [];
+    const faixa = faixaRiscoMeta(data?.faixa_atual);
+    const faixaHtml = faixa
+      ? `<div class="risco-faixa" style="color:${faixa.cor}"><i class="risco-ico">${faixa.ico}</i> ${faixa.label}</div>`
+      : "";
+    const titulo = `<div class="serie-titulo">Risco ignição preventivo (SHAP local)</div>`;
+    if (drivers.length === 0) {
+      box.innerHTML =
+        titulo + faixaHtml +
+        `<div class="vazio">perfil preventivo não modelado para esta unidade</div>`;
+      return;
+    }
+    box.innerHTML =
+      titulo + faixaHtml +
+      drivers
+        .map(
+          (d) =>
+            `<div class="entrega-item"><span>${d.feature}</span><span>${Number(d.mean_shap).toFixed(3)}</span></div>`
+        )
+        .join("");
+  };
+
+  fetch(`${API}/risco/ucs/${id}`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then(renderizarRisco)
+    .catch(() => renderizarRisco(null));
 }
 
 function renderLista() {
@@ -1351,6 +1439,20 @@ map.on("load", () => {
         source: "ucs",
         paint: { "line-color": "#3b82f6", "line-width": 1.4 },
       });
+      map.addLayer({
+        id: "ucs-selecionada",
+        type: "line",
+        source: "ucs",
+        filter: ["==", ["get", "id"], -1],
+        paint: {
+          "line-color": "#38bdf8",
+          "line-width": 3,
+          "line-opacity": 0.9,
+        },
+      });
+      if (ucSelecionadaId != null) {
+        map.setFilter("ucs-selecionada", ["==", ["get", "id"], ucSelecionadaId]);
+      }
     })
     .catch(() => {});
 
@@ -1549,8 +1651,40 @@ map.on("load", () => {
     },
   });
 
+  map.addLayer({
+    id: "alertas-simbolo",
+    type: "symbol",
+    source: "alertas",
+    layout: {
+      "text-field": [
+        "match",
+        ["get", "severidade"],
+        "CRITICA", "◆",
+        "ALTA", "▲",
+        "MEDIA", "◈",
+        "◇",
+      ],
+      "text-font": ["Noto Sans Regular"],
+      "text-size": [
+        "interpolate",
+        ["linear"],
+        ["zoom"],
+        5, 11,
+        9, 13,
+        13, 16
+      ],
+      "text-allow-overlap": true,
+      "text-ignore-placement": true,
+    },
+    paint: {
+      "text-color": "#ffffff",
+      "text-halo-color": "#050b14",
+      "text-halo-width": 1.5,
+    },
+  });
+
   map.on("click", (e) => {
-    const layers = ["focos-circle", "alertas-circle", "ucs-fill"].filter((id) => map.getLayer(id));
+    const layers = ["focos-circle", "alertas-circle", "alertas-simbolo", "ucs-fill"].filter((id) => map.getLayer(id));
     if (layers.length === 0) return;
 
     const bbox = [
@@ -1560,9 +1694,9 @@ map.on("load", () => {
     const focosExact = map.getLayer("focos-circle")
       ? map.queryRenderedFeatures(e.point, { layers: ["focos-circle"] })
       : [];
-    const alertasHit = map.getLayer("alertas-circle")
-      ? map.queryRenderedFeatures(bbox, { layers: ["alertas-circle"] })
-      : [];
+    const alertasHit = map.queryRenderedFeatures(bbox, {
+      layers: ["alertas-circle", "alertas-simbolo"].filter((id) => map.getLayer(id)),
+    });
     const focosHit = focosExact.length
       ? focosExact
       : map.getLayer("focos-circle")
@@ -1618,7 +1752,7 @@ map.on("load", () => {
     }
   });
 
-  ["focos-circle", "alertas-circle", "ucs-fill"].forEach((layer) => {
+  ["focos-circle", "alertas-circle", "alertas-simbolo", "ucs-fill"].forEach((layer) => {
     map.on("mouseenter", layer, () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", layer, () => { map.getCanvas().style.cursor = ""; });
   });
@@ -1630,8 +1764,8 @@ map.on("load", () => {
 const layerMap = {
   "lyr-heat": ["focos-heat"],
   "lyr-focos": ["focos-circle"],
-  "lyr-alertas": ["alertas-circle", "alertas-fp-ring", "alertas-selecionado"],
-  "lyr-ucs": ["ucs-fill", "ucs-line"],
+  "lyr-alertas": ["alertas-circle", "alertas-simbolo", "alertas-fp-ring", "alertas-selecionado"],
+  "lyr-ucs": ["ucs-fill", "ucs-line", "ucs-selecionada"],
   "lyr-zonas": ["zonas-fill", "zonas-line"],
 };
 
