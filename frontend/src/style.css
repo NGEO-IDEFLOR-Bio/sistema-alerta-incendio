@@ -111,6 +111,23 @@ body {
   background: var(--painel-hover);
 }
 
+.btn-cadastro {
+  background: transparent;
+  color: var(--acento);
+  border: 1px solid var(--acento);
+  border-radius: 5px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-family: var(--font-sans);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn-cadastro:hover {
+  background: var(--painel-hover);
+}
+
 #tema {
   display: inline-flex;
   align-items: center;
@@ -723,5 +740,248 @@ body {
   .scrubber {
     max-width: none;
     width: 100%;
+  }
+}
+
+/* Auto-cadastro de destinatários de alerta */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(2, 6, 16, 0.72);
+}
+
+.modal-oculto {
+  display: none;
+}
+
+.modal-caixa {
+  width: min(560px, 100%);
+  max-height: min(90vh, 780px);
+  overflow-y: auto;
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 18px 20px 20px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+}
+
+.modal-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.modal-topo h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.modal-fechar {
+  background: transparent;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  color: var(--texto);
+  width: 28px;
+  height: 28px;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-fechar:hover {
+  border-color: var(--acento);
+}
+
+.cadastro-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--mudo);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.campo input,
+.campo select {
+  background: var(--bg);
+  color: var(--texto);
+  border: 1px solid var(--borda);
+  border-radius: 5px;
+  padding: 7px 9px;
+  font-size: 12.5px;
+  font-family: var(--font-sans);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.campo input:focus,
+.campo select:focus {
+  outline: none;
+  border-color: var(--acento);
+}
+
+.campo-linha {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 10px;
+}
+
+.campo-ucs {
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  padding: 9px 10px 10px;
+  margin: 0;
+  min-width: 0;
+}
+
+.campo-ucs legend {
+  padding: 0 5px;
+}
+
+.uc-lista {
+  max-height: 240px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.uc-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.uc-grupo-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--borda);
+}
+
+.uc-grupo-topo strong {
+  color: var(--texto);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.btn-marcar-regional {
+  background: transparent;
+  border: none;
+  color: var(--acento);
+  font-size: 10.5px;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  padding: 2px 0;
+  white-space: nowrap;
+}
+
+.btn-marcar-regional:hover {
+  text-decoration: underline;
+}
+
+.uc-opcao {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--texto);
+  cursor: pointer;
+  padding: 1px 0;
+}
+
+.uc-opcao input {
+  accent-color: var(--acento);
+  margin: 0;
+}
+
+.cad-erro {
+  color: var(--sev-critica);
+  font-size: 11.5px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.btn-salvar {
+  background: var(--acento);
+  color: var(--acento-contraste);
+  border: 1px solid var(--acento);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+
+.btn-salvar:hover {
+  filter: brightness(1.08);
+}
+
+.btn-salvar:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.cadastro-sucesso {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--borda);
+  border-left: 3px solid var(--acento);
+  border-radius: 6px;
+  background: var(--bg-elevated);
+}
+
+.cadastro-sucesso p {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: var(--texto);
+}
+
+.btn-testar {
+  display: inline-block;
+  background: var(--acento);
+  color: var(--acento-contraste);
+  text-decoration: none;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.btn-testar:hover {
+  filter: brightness(1.08);
+}
+
+@media (max-width: 720px) {
+  .btn-cadastro {
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+  .campo-linha {
+    grid-template-columns: 1fr;
+  }
+  .modal-caixa {
+    padding: 14px;
   }
 }

@@ -58,7 +58,7 @@ def sessao():
 @precisa_banco
 def test_migracao_esta_aplicada(sessao) -> None:
     versao = sessao.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-    assert versao == "20261021_0001"
+    assert versao == "20261117_0002"
 
 
 @precisa_banco
@@ -67,7 +67,7 @@ def test_migracao_e_reaplicavel(sessao) -> None:
     config = Config(ALEMBIC_INI)
     command.upgrade(config, "head")
     versao = sessao.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-    assert versao == "20261021_0001"
+    assert versao == "20261117_0002"
 
 
 @precisa_banco

@@ -19,6 +19,7 @@ from typing import Any, Protocol
 from pyproj import Transformer
 
 from ngeo.core.config import get_settings
+from ngeo.services.inscricoes import SEVERIDADE_ORDEM, inscritos_elegiveis, numero_whatsapp
 
 # Termos proibidos no corpo do alerta (D-011). Contrato testado em test_delivery.
 TERMOS_PROIBIDOS: tuple[str, ...] = (
@@ -32,13 +33,6 @@ TERMOS_PROIBIDOS: tuple[str, ...] = (
     "tutorial",
     "instrução",
 )
-
-SEVERIDADE_ORDEM: dict[str, int] = {
-    "baixa": 0,
-    "media": 1,
-    "alta": 2,
-    "critica": 3,
-}
 
 
 @dataclass
@@ -331,13 +325,64 @@ def registrar_canais_padrao(registro: RegistroCanais) -> RegistroCanais:
     return registro
 
 
-def entregar_alerta(session: Any, alerta: Any, registro: RegistroCanais) -> list[Any]:
-    """Orquestra a entrega de um alerta aos canais configurados em `config_alerta`.
+def _despachar(
+    session: Any,
+    alerta_id: Any,
+    canal_nome: str,
+    destinatario: str,
+    assunto: str,
+    corpo: str,
+    registro: RegistroCanais,
+) -> Any | None:
+    """Envia e registra uma entrega. `None` quando já houve envio com sucesso."""
+    from ngeo.db.orm import Entrega
 
-    Registra toda tentativa em `entregas` (append-only). Idempotente: não reenvia
-    o mesmo alerta no mesmo canal/destinatário se já houver envio 'enviado'.
+    existente = (
+        session.query(Entrega)
+        .filter(Entrega.alerta_id == alerta_id)
+        .filter(Entrega.canal == canal_nome)
+        .filter(Entrega.destinatario == destinatario)
+        .filter(Entrega.status == "enviado")
+        .first()
+    )
+    if existente is not None:
+        return None
+
+    canal = registro.obter(canal_nome)
+    if canal is None:
+        entrega = Entrega(
+            alerta_id=alerta_id,
+            canal=canal_nome,
+            destinatario=destinatario,
+            status="erro",
+            erro="canal nao registrado",
+        )
+    else:
+        res = canal.enviar(destinatario, assunto, corpo)
+        entrega = Entrega(
+            alerta_id=alerta_id,
+            canal=canal_nome,
+            destinatario=destinatario,
+            status=res.status,
+            resposta_http=res.resposta_http,
+            erro=res.erro,
+        )
+    session.add(entrega)
+    session.commit()
+    return entrega
+
+
+def entregar_alerta(session: Any, alerta: Any, registro: RegistroCanais) -> list[Any]:
+    """Orquestra a entrega de um alerta.
+
+    Duas origens de destinatário:
+    - protocolos por gerência em `config_alerta` (D-007);
+    - auto-cadastro em `inscricoes_alertas` (UC/gerência + severidade mínima).
+
+    Registra toda tentativa em `entregas` (append-only). Idempotente para o par
+    (alerta_id, canal, destinatário): não reenvia se já houver `enviado`.
     """
-    from ngeo.db.orm import ConfigAlerta, Entrega
+    from ngeo.db.orm import ConfigAlerta
 
     configs = (
         session.query(ConfigAlerta)
@@ -349,6 +394,7 @@ def entregar_alerta(session: Any, alerta: Any, registro: RegistroCanais) -> list
 
     resultados: list[Any] = []
     assunto, corpo = renderizar_alerta(alerta)
+    alerta_id = _attr(alerta, "id")
 
     for cfg in configs:
         sev_min = str(getattr(cfg, "severidade_min", "") or "").lower()
@@ -358,45 +404,22 @@ def entregar_alerta(session: Any, alerta: Any, registro: RegistroCanais) -> list
             continue
 
         canal_nome = str(getattr(cfg, "canal", "email"))
-        canal = registro.obter(canal_nome)
         for dest in list(getattr(cfg, "destinatarios", []) or []):
             if not dest:
                 continue
-            existente = (
-                session.query(Entrega)
-                .filter(Entrega.alerta_id == _attr(alerta, "id"))
-                .filter(Entrega.canal == canal_nome)
-                .filter(Entrega.destinatario == dest)
-                .filter(Entrega.status == "enviado")
-                .first()
-            )
-            if existente is not None:
-                continue
-
-            if canal is None:
-                entrega = Entrega(
-                    alerta_id=_attr(alerta, "id"),
-                    canal=canal_nome,
-                    destinatario=dest,
-                    status="erro",
-                    erro="canal nao registrado",
-                )
-                session.add(entrega)
-                session.commit()
+            entrega = _despachar(session, alerta_id, canal_nome, dest, assunto, corpo, registro)
+            if entrega is not None:
                 resultados.append(entrega)
-                continue
 
-            res = canal.enviar(dest, assunto, corpo)
-            entrega = Entrega(
-                alerta_id=_attr(alerta, "id"),
-                canal=canal_nome,
-                destinatario=dest,
-                status=res.status,
-                resposta_http=res.resposta_http,
-                erro=res.erro,
-            )
-            session.add(entrega)
-            session.commit()
+    for insc in inscritos_elegiveis(session, alerta):
+        canal_nome = str(insc.canal)
+        contato = str(insc.contato)
+        # WhatsApp/Meta exige o número em formato internacional.
+        destinatario = f"55{numero_whatsapp(contato)}" if canal_nome == "whatsapp" else contato
+        if not destinatario:
+            continue
+        entrega = _despachar(session, alerta_id, canal_nome, destinatario, assunto, corpo, registro)
+        if entrega is not None:
             resultados.append(entrega)
 
     return resultados

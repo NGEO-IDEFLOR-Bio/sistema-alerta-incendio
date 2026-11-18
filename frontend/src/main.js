@@ -1202,3 +1202,197 @@ temaBtn.addEventListener("click", () => {
   aplicarTema(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 });
 basemapSel.addEventListener("change", atualizarBasemap);
+
+// ---------------------------------------------------------------------------
+// Auto-cadastro de destinatários de alerta (por UC + simulação WhatsApp)
+// ---------------------------------------------------------------------------
+const modalCadastro = document.getElementById("modal-cadastro");
+const btnCadastro = document.getElementById("btn-cadastro-alerta");
+const fecharCadastro = document.getElementById("fechar-cadastro");
+const formCadastro = document.getElementById("form-cadastro");
+const listaUcsEl = document.getElementById("uc-lista");
+const cadContato = document.getElementById("cad-contato");
+const cadContatoLabel = document.getElementById("cad-contato-label");
+const cadCanal = document.getElementById("cad-canal");
+const cadErro = document.getElementById("cad-erro");
+const cadSucesso = document.getElementById("cadastro-sucesso");
+const sucessoTexto = document.getElementById("sucesso-texto");
+const btnTestarWhats = document.getElementById("btn-testar-whatsapp");
+const btnSalvar = formCadastro?.querySelector("button[type=submit]");
+
+let ucsCadastro = null;
+
+const CANAL_CAMPO = {
+  whatsapp: { label: "Número com DDD", tipo: "tel", placeholder: "(91) 99999-9999", auto: "tel" },
+  email: { label: "E-mail", tipo: "email", placeholder: "nome@instituicao.gov.br", auto: "email" },
+  telegram: { label: "Chat ID ou @usuário", tipo: "text", placeholder: "@usuario", auto: "off" },
+};
+
+function atualizarCampoContato() {
+  const meta = CANAL_CAMPO[cadCanal.value] || CANAL_CAMPO.whatsapp;
+  cadContatoLabel.textContent = meta.label;
+  cadContato.type = meta.tipo;
+  cadContato.placeholder = meta.placeholder;
+  cadContato.autocomplete = meta.auto;
+}
+
+function abrirModalCadastro() {
+  modalCadastro.classList.remove("modal-oculto");
+  cadErro.hidden = true;
+  carregarUcsCadastro();
+  setTimeout(() => document.getElementById("cad-nome")?.focus(), 30);
+}
+
+function fecharModalCadastro() {
+  modalCadastro.classList.add("modal-oculto");
+}
+
+async function carregarUcsCadastro() {
+  if (Array.isArray(ucsCadastro)) return;
+  listaUcsEl.textContent = "carregando…";
+  try {
+    const resposta = await fetch(`${API}/ucs`);
+    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+    const dados = await resposta.json();
+    if (!Array.isArray(dados)) throw new Error("resposta invalida");
+    ucsCadastro = dados;
+    renderizarUcsCadastro();
+  } catch {
+    ucsCadastro = null;
+    listaUcsEl.textContent = "falha ao carregar UCs";
+  }
+}
+
+function renderizarUcsCadastro() {
+  const grupos = new Map();
+  ucsCadastro.forEach((uc) => {
+    const g = uc.gerencia_id || "sem gerência";
+    if (!grupos.has(g)) grupos.set(g, []);
+    grupos.get(g).push(uc);
+  });
+
+  listaUcsEl.innerHTML = "";
+  [...grupos.keys()].sort().forEach((gerencia) => {
+    const grupo = document.createElement("div");
+    grupo.className = "uc-grupo";
+
+    const topo = document.createElement("div");
+    topo.className = "uc-grupo-topo";
+    const titulo = document.createElement("strong");
+    titulo.textContent = gerencia;
+    const btnRegional = document.createElement("button");
+    btnRegional.type = "button";
+    btnRegional.className = "btn-marcar-regional";
+    btnRegional.textContent = "Marcar todas da Regional";
+    btnRegional.addEventListener("click", () => {
+      const caixas = [...grupo.querySelectorAll("input[type=checkbox]")];
+      const marcar = caixas.some((c) => !c.checked);
+      caixas.forEach((c) => { c.checked = marcar; });
+    });
+    topo.append(titulo, btnRegional);
+    grupo.appendChild(topo);
+
+    grupos.get(gerencia)
+      .slice()
+      .sort((a, b) => String(a.nome).localeCompare(String(b.nome), "pt-BR"))
+      .forEach((uc) => {
+        const opcao = document.createElement("label");
+        opcao.className = "uc-opcao";
+        const caixa = document.createElement("input");
+        caixa.type = "checkbox";
+        caixa.name = "uc";
+        caixa.value = String(uc.id);
+        const nome = document.createElement("span");
+        nome.textContent = uc.nome;
+        opcao.append(caixa, nome);
+        grupo.appendChild(opcao);
+      });
+
+    listaUcsEl.appendChild(grupo);
+  });
+}
+
+function mensagemErro(resposta) {
+  if (!resposta) return "não foi possível registrar a inscrição";
+  const detalhe = resposta.detail;
+  if (typeof detalhe === "string") return detalhe;
+  if (Array.isArray(detalhe) && detalhe.length > 0) {
+    return detalhe.map((d) => d.msg || JSON.stringify(d)).join("; ");
+  }
+  if (detalhe && typeof detalhe === "object") return JSON.stringify(detalhe);
+  return "não foi possível registrar a inscrição";
+}
+
+btnCadastro?.addEventListener("click", abrirModalCadastro);
+fecharCadastro?.addEventListener("click", fecharModalCadastro);
+modalCadastro?.addEventListener("click", (e) => {
+  if (e.target === modalCadastro) fecharModalCadastro();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !modalCadastro.classList.contains("modal-oculto")) {
+    fecharModalCadastro();
+  }
+});
+cadCanal?.addEventListener("change", atualizarCampoContato);
+atualizarCampoContato();
+
+formCadastro?.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  cadErro.hidden = true;
+  cadSucesso.hidden = true;
+
+  const ucsIds = [...listaUcsEl.querySelectorAll("input[type=checkbox]:checked")]
+    .map((c) => Number(c.value))
+    .filter((n) => Number.isInteger(n));
+
+  if (ucsIds.length === 0) {
+    cadErro.textContent = "selecione ao menos uma unidade de conservação";
+    cadErro.hidden = false;
+    return;
+  }
+
+  const payload = {
+    nome: document.getElementById("cad-nome").value,
+    contato: cadContato.value,
+    canal: cadCanal.value,
+    severidade_min: document.getElementById("cad-severidade").value,
+    ucs_ids: ucsIds,
+  };
+
+  btnSalvar.disabled = true;
+  try {
+    const resposta = await fetch(`${API}/inscricoes`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const dados = await resposta.json().catch(() => null);
+    if (!resposta.ok) {
+      cadErro.textContent = mensagemErro(dados);
+      cadErro.hidden = false;
+      return;
+    }
+
+    sucessoTexto.textContent = `Inscrição confirmada para ${dados.ucs_ids.length} unidades de conservação.`;
+    cadSucesso.hidden = false;
+    btnTestarWhats.hidden = true;
+
+    if (dados.canal === "whatsapp") {
+      const sim = await fetch(`${API}/inscricoes/simular-whatsapp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contato: dados.contato }),
+      });
+      if (sim.ok) {
+        const link = await sim.json();
+        btnTestarWhats.href = link.wa_link;
+        btnTestarWhats.hidden = false;
+      }
+    }
+  } catch {
+    cadErro.textContent = "falha de comunicação com a API";
+    cadErro.hidden = false;
+  } finally {
+    btnSalvar.disabled = false;
+  }
+});
