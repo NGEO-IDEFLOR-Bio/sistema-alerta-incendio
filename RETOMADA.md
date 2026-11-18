@@ -1,7 +1,7 @@
 # RETOMADA  -  estado atual e próximos passos
 
 > Entrada para retomar. Leia: `AGENTS.md` → este arquivo → `ISSUES.md` → `TAREFAS.md` → `BUILD.md`.
-> Atualizado: 18/11/2026 (T8 — destaque e risco preventivo de UC, símbolos geométricos no mapa e timeline adaptativa).
+> Atualizado: 18/11/2026 (T9 — zoom territorial por gerência regional, sincronização com busca de UC e correção de bbox GeoJSON).
 
 ## Estado atual
 
@@ -220,6 +220,13 @@
       recorte ativo em acento via `clipPath`; rótulo `{nh}h ativas · {n} focos`; respeita fonte e gerência
 - [x] Verificação: `node --check frontend/src/main.js` e `npm run build` OK; zero emojis
 - [ ] `faixa_atual` não vem no payload de `/api/risco/ucs/{id}` — painel só exibe a faixa quando presente (#42)
+
+### T9  -  Zoom territorial por gerência e sincronização de busca (18/11/2026)  -  concluído
+- [x] Sincronização bidirecional entre `#f-gerencia` e `#busca-uc`: selecionar gerência restringe sugestões de UC e atualiza o placeholder; selecionar UC via busca sincroniza o select da gerência correspondente e aplica filtros
+- [x] Zoom territorial (`zoomParaGerencia`): ao selecionar qualquer gerência regional (GRA, GRB, GRCN-I/II/III, GRM, GRNE, GRTUC, GRX), o mapa enquadra todas as UCs daquela regional via `map.fitBounds`; ao voltar para "todas gerências", enquadra todo o Estado do Pará
+- [x] Correção de `bboxGeometria`: algoritmo recursivo universal para `Polygon` e `MultiPolygon`, garantindo cálculo de bounding box preciso para 29/29 UCs (resolvendo o bug de anéis unitários)
+- [x] Sincronização de promessas: `zoomParaGerencia` aguarda `Promise.all([ucsGeoPromise, ucsListaPromise])`
+- [x] Verificação: `node --check frontend/src/main.js` OK, `npm run lint` OK, `npm run build` OK, `ruff check/format` OK, zero emojis
 
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)
