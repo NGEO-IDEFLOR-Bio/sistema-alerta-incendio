@@ -421,6 +421,8 @@ const ucsListaPromise = fetch(`${API}/ucs`)
       .slice()
       .sort((a, b) => String(a.nome).localeCompare(String(b.nome), "pt-BR"));
     cacheFocosGerencia.clear();
+    popularSelectGerencias();
+    atualizarPlaceholderBusca();
     renderizarLinhaTemporal();
     return ucsBusca;
   })
@@ -432,24 +434,100 @@ const ucsListaPromise = fetch(`${API}/ucs`)
     }
   });
 
+function popularSelectGerencias() {
+  const sel = document.getElementById("f-gerencia");
+  if (!sel) return;
+  const valorAtual = sel.value;
+  const gerenciasUcs = ucsBusca.map((u) => u.gerencia_id).filter(Boolean);
+  const gerenciasAlertas = todosAlertas.map((a) => a.gerencia_id).filter(Boolean);
+  const gerencias = [...new Set([...gerenciasUcs, ...gerenciasAlertas])].sort();
+  sel.innerHTML = '<option value="">todas gerências</option>';
+  gerencias.forEach((g) => {
+    const opt = document.createElement("option");
+    opt.value = g;
+    opt.textContent = g;
+    sel.appendChild(opt);
+  });
+  if (valorAtual && gerencias.includes(valorAtual)) {
+    sel.value = valorAtual;
+  }
+}
+
+function atualizarPlaceholderBusca() {
+  if (!buscaInput) return;
+  const g = document.getElementById("f-gerencia")?.value;
+  buscaInput.placeholder = g
+    ? `buscar UC em ${g}...`
+    : "buscar UC (ex: Utinga, Combu)...";
+}
+
+function bboxDaGerencia(gerencia) {
+  let minLon = Infinity;
+  let minLat = Infinity;
+  let maxLon = -Infinity;
+  let maxLat = -Infinity;
+  const lista = gerencia
+    ? ucsBusca.filter((u) => u.gerencia_id === gerencia)
+    : ucsBusca;
+
+  lista.forEach((u) => {
+    const item = ucsGeometrias.get(String(u.id));
+    if (item?.bbox) {
+      minLon = Math.min(minLon, item.bbox[0][0]);
+      minLat = Math.min(minLat, item.bbox[0][1]);
+      maxLon = Math.max(maxLon, item.bbox[1][0]);
+      maxLat = Math.max(maxLat, item.bbox[1][1]);
+    }
+  });
+
+  if (!Number.isFinite(minLon) || !Number.isFinite(minLat)) return null;
+  return [
+    [minLon, minLat],
+    [maxLon, maxLat],
+  ];
+}
+
+async function zoomParaGerencia(gerencia) {
+  await ucsGeoPromise;
+  const mover = () => {
+    const bbox = bboxDaGerencia(gerencia);
+    if (!bbox) return;
+    map.fitBounds(bbox, {
+      padding: gerencia ? 50 : 35,
+      maxZoom: gerencia ? 11 : 7.5,
+      duration: 1200,
+    });
+  };
+  if (!mapaPronto) map.once("load", mover);
+  else mover();
+}
+
 function renderizarSugestoes(termo) {
   if (!sugestoesEl || !buscaInput) return;
+  const gerenciaAtiva = document.getElementById("f-gerencia")?.value || "";
+  const listaBase = gerenciaAtiva
+    ? ucsBusca.filter((uc) => uc.gerencia_id === gerenciaAtiva)
+    : ucsBusca;
+
   const chave = normalizarBusca(termo);
   sugestoesUc = chave
-    ? ucsBusca.filter(
+    ? listaBase.filter(
         (uc) =>
           normalizarBusca(uc.nome).includes(chave) ||
           normalizarBusca(uc.gerencia_id).includes(chave) ||
           normalizarBusca(uc.categoria).includes(chave)
       )
-    : ucsBusca.slice();
+    : listaBase.slice();
 
   sugestoesEl.innerHTML = "";
   if (sugestoesUc.length === 0) {
     sugestaoAtiva = -1;
     const vazio = document.createElement("div");
     vazio.className = "busca-uc-vazio";
-    vazio.textContent = ucsBuscaCarregada ? "nenhuma UC" : "carregando UCs...";
+    const msgVazio = gerenciaAtiva
+      ? `nenhuma UC na gerência ${gerenciaAtiva}`
+      : (ucsBuscaCarregada ? "nenhuma UC" : "carregando UCs...");
+    vazio.textContent = msgVazio;
     sugestoesEl.appendChild(vazio);
     sugestoesEl.hidden = false;
     buscaInput.setAttribute("aria-expanded", "true");
@@ -539,6 +617,14 @@ function escolherSugestao(ucId) {
   if (buscaInput) buscaInput.value = "";
   fecharSugestoes();
   buscaInput?.blur();
+
+  const selGerencia = document.getElementById("f-gerencia");
+  if (selGerencia && uc.gerencia_id && selGerencia.value !== uc.gerencia_id) {
+    selGerencia.value = uc.gerencia_id;
+    atualizarPlaceholderBusca();
+    aplicarFiltros();
+  }
+
   selecionarUc(uc);
 }
 
@@ -1339,14 +1425,7 @@ fetch(`${API}/alertas?horas=168`)
   .then((r) => r.json())
   .then((alertas) => {
     todosAlertas = Array.isArray(alertas) ? alertas : [];
-    const sel = document.getElementById("f-gerencia");
-    const gerencias = [...new Set(todosAlertas.map((a) => a.gerencia_id).filter(Boolean))].sort();
-    gerencias.forEach((g) => {
-      const opt = document.createElement("option");
-      opt.value = g;
-      opt.textContent = g;
-      sel.appendChild(opt);
-    });
+    popularSelectGerencias();
     aplicarFiltros();
   })
   .catch(() => {
@@ -1363,8 +1442,28 @@ fetch(`${API}/focos?limite=10000&horas=168`)
   })
   .catch(() => {});
 
-["f-gerencia", "f-severidade", "f-tipo", "f-fonte", "f-ordem"].forEach((id) => {
-  document.getElementById(id).addEventListener("change", aplicarFiltros);
+const selGerenciaFiltro = document.getElementById("f-gerencia");
+selGerenciaFiltro?.addEventListener("change", (e) => {
+  const g = e.target.value;
+  atualizarPlaceholderBusca();
+  zoomParaGerencia(g);
+
+  if (ucSelecionadaId != null) {
+    const ucAtual = ucsBusca.find((u) => String(u.id) === String(ucSelecionadaId));
+    if (g && ucAtual && ucAtual.gerencia_id !== g) {
+      ucSelecionadaId = null;
+      if (map.getLayer("ucs-selecionada")) {
+        map.setFilter("ucs-selecionada", ["==", ["get", "id"], -1]);
+      }
+      detalheEl.innerHTML = '<div class="vazio">selecione um alerta, foco ou UC</div>';
+    }
+  }
+  fecharSugestoes();
+  aplicarFiltros();
+});
+
+["f-severidade", "f-tipo", "f-fonte", "f-ordem"].forEach((id) => {
+  document.getElementById(id)?.addEventListener("change", aplicarFiltros);
 });
 
 tempoInput.addEventListener("input", () => {
