@@ -365,23 +365,26 @@ function normalizarBusca(valor) {
 }
 
 function bboxGeometria(geometry) {
-  if (!geometry || !Array.isArray(geometry.coordinates)) return null;
+  if (!geometry || !geometry.coordinates) return null;
   let minLon = Infinity;
   let minLat = Infinity;
   let maxLon = -Infinity;
   let maxLat = -Infinity;
-  const visitar = (coords) => {
-    if (!Array.isArray(coords) || coords.length < 2) return;
-    if (typeof coords[0] === "number" && typeof coords[1] === "number") {
-      if (Number.isFinite(coords[0]) && Number.isFinite(coords[1])) {
-        minLon = Math.min(minLon, coords[0]);
-        minLat = Math.min(minLat, coords[1]);
-        maxLon = Math.max(maxLon, coords[0]);
-        maxLat = Math.max(maxLat, coords[1]);
+  const visitar = (arr) => {
+    if (!Array.isArray(arr)) return;
+    if (typeof arr[0] === "number" && typeof arr[1] === "number") {
+      const [lon, lat] = arr;
+      if (Number.isFinite(lon) && Number.isFinite(lat)) {
+        minLon = Math.min(minLon, lon);
+        minLat = Math.min(minLat, lat);
+        maxLon = Math.max(maxLon, lon);
+        maxLat = Math.max(maxLat, lat);
       }
       return;
     }
-    coords.forEach(visitar);
+    for (let i = 0; i < arr.length; i++) {
+      visitar(arr[i]);
+    }
   };
   visitar(geometry.coordinates);
   if (!Number.isFinite(minLon) || !Number.isFinite(minLat)) return null;
@@ -488,7 +491,7 @@ function bboxDaGerencia(gerencia) {
 }
 
 async function zoomParaGerencia(gerencia) {
-  await ucsGeoPromise;
+  await Promise.all([ucsGeoPromise, ucsListaPromise]);
   const mover = () => {
     const bbox = bboxDaGerencia(gerencia);
     if (!bbox) return;
