@@ -1,7 +1,7 @@
 # RETOMADA  -  estado atual e próximos passos
 
 > Entrada para retomar. Leia: `AGENTS.md` → este arquivo → `ISSUES.md` → `TAREFAS.md` → `BUILD.md`.
-> Atualizado: 17/11/2026 (T7 — busca de UC, navegação por teclado, coordenadas em tempo real, recência e timeline de focos no HUD).
+> Atualizado: 18/11/2026 (T8 — destaque e risco preventivo de UC, símbolos geométricos no mapa e timeline adaptativa).
 
 ## Estado atual
 
@@ -205,6 +205,21 @@
 - [x] Timeline de focos: 168 h em 28 buckets de 6 h (área + linha em SVG), marcador do scrubber e clique para ajustar a janela; respeita fonte e gerência (interseção espacial com as UCs da regional)
 - [x] Rodapé reorganizado em flex (sem alturas fixas) e responsivo sem sobreposição; zero emojis
 - [x] Verificação: `node --check frontend/src/main.js` e `npm run build` OK; `ruff check`/`ruff format --check` OK; frontend validado em Chrome headless com API simulada (busca, Enter, setas, timeline e cópia)
+
+### T8  -  Destaque e risco preventivo de UC, simbologia no mapa e timeline adaptativa (18/11/2026)  -  concluído
+- [x] Camada `ucs-selecionada` (linha de acento, filtro por `id`) criada no `map.on("load")`; `mostrarDetalheUc`
+      destaca a UC e limpa a seleção de alerta (e o inverso em `mostrarDetalheAlerta`)
+- [x] Painel de UC sem focos: banner `.uc-status-preservada` com a janela ativa e box
+      `#uc-risco-shap-box` alimentado por `GET /api/risco/ucs/{id}` (faixa + `top_drivers` SHAP local;
+      fallback "perfil preventivo não modelado para esta unidade")
+- [x] `alertas-simbolo` (camada `symbol`): `◆` crítica, `▲` alta, `◈` média, `◇` baixa, com halo escuro;
+      `alertas-circle` fica como halo de incerteza. Legenda do rodapé explicita o anel
+- [x] `mapStyle.glyphs` → OpenFreeMap `Noto Sans Regular` (sem chave, CORS `*`); range U+2500–U+25FF
+      verificado com os quatro símbolos (ver #43)
+- [x] Timeline: janela ativa (`rect` de fundo fora/acento dentro), curva cheia atenuada como contexto e
+      recorte ativo em acento via `clipPath`; rótulo `{nh}h ativas · {n} focos`; respeita fonte e gerência
+- [x] Verificação: `node --check frontend/src/main.js` e `npm run build` OK; zero emojis
+- [ ] `faixa_atual` não vem no payload de `/api/risco/ucs/{id}` — painel só exibe a faixa quando presente (#42)
 
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)
