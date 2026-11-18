@@ -195,7 +195,8 @@
         <a href="#sec-4">4. Metodologia de Consolidacao</a>
         <a href="#sec-5">5. Cobertura Territorial e Limitacoes</a>
         <a href="#sec-6">6. Leitura do Painel e Coordenadas</a>
-        <a href="#sec-7">7. Atribuicao e Referencias</a>
+        <a href="#sec-7">7. Interpretabilidade e Risco de Ignicao (TreeSHAP)</a>
+        <a href="#sec-8">8. Atribuicao e Referencias</a>
       </nav>
 
       <h2 id="sec-1">1. Contextualizacao e Diferencial Operacional</h2>
@@ -475,11 +476,78 @@
         <tr><th>Elemento no painel</th><th>Significado operacional</th></tr>
         <tr><td><strong>Mapa de calor (Heatmap)</strong></td><td>Densidade espacial ponderada pela potencia radiativa do fogo (FRP, em megawatts), usando escala perceptual uniforme (roxo → laranja → amarelo).</td></tr>
         <tr><td><strong>Circulo do foco individual</strong></td><td>Centroide do pixel detectado; seu raio visual cresce com o zoom proporcionalmente a incerteza espacial do sensor (±375 m ou ±1.000 m). Ao clicar, exibe fonte, data/hora (BRT), FRP e coordenadas.</td></tr>
-        <tr><td><strong>Anel ambar em volta do alerta</strong></td><td>Indica evento de baixa confirmacao (sinal isolado diurno de sensor unico), mantido visivel para decisao do gestor.</td></tr>
-        <tr><td><strong>Coordenadas Decimal e UTM</strong></td><td>Posicao em graus decimais (WGS 84) e em metros na projecao UTM (SIRGAS 2000, fusos 21S/22S/23S), pronta para uso em GPS de campo ou exportacao em ficha (.txt) e GeoJSON.</td></tr>
+        <tr><td><strong>Marcador do alerta no mapa</strong></td><td>Formas geometricas na cor da severidade (◆ critica, ▲ alta, ◈ media, ◇ baixa). Substitui circulos solidos para casar perfeitamente com a legenda e com os cards da fila.</td></tr>
+        <tr><td><strong>Anel tracejado em volta do alerta</strong></td><td>Indica evento de baixa confirmacao (sinal isolado diurno de sensor unico), mantido visivel para decisao do gestor.</td></tr>
+        <tr><td><strong>Coordenadas Decimal e UTM</strong></td><td>Posicao em graus decimais (WGS 84) e em metros na projecao UTM (SIRGAS 2000, fusos 21S/22S/23S), com botao de copia imediata em 1 clique.</td></tr>
       </table>
 
-      <h2 id="sec-7">7. Atribuicao de Fontes e Referencias</h2>
+      <h2 id="sec-7">7. Interpretabilidade e Risco de Ignicao (TreeSHAP / XAI)</h2>
+      <p>
+        O sistema do IDEFLOR-Bio adota <strong>inteligencia artificial explicavel (XAI)</strong> como requisito mandatorio (D-006). Em vez de emitir um score opaco de probabilidade ("caixa-preta"), a Frente A entrega a <strong>decomposicao aditiva factual</strong> dos fatores ambientais, climaticos e territoriais que elevaram o risco de fogo naquela Unidade de Conservacao, em estrita observancia a regra <strong>D-011 (Instrumento, nao instrucao)</strong>.
+      </p>
+
+      <div class="card" style="margin: 16px 0;">
+        <h4>Metodologia: TreeSHAP (Lundberg et al., 2020)</h4>
+        <p style="margin:0;">
+          A probabilidade predita pelo modelo (Gradient Boosted Decision Trees / LightGBM) e decomposta em uma soma linear da expectativa base mais a contribuicao de cada variavel territorial no espaco de log-odds:
+        </p>
+        <div class="formula">
+          f(x) = &phi;<sub>0</sub> + &sum; &phi;<sub>i</sub>(x)
+        </div>
+        <p style="margin:0; font-size:12.5px; color:var(--mudo);">
+          Onde &phi;<sub>0</sub> e o valor base esperado sobre o dataset historico e &phi;<sub>i</sub>(x) e a contribuicao Shapley da feature i na celula ou recorte da UC. Contribuicoes positivas (+) aumentam o risco de fogo; negativas (-) atenuam o risco.
+        </p>
+      </div>
+
+      <h3>Dicionario das Principais Variaveis Territoriais (Frente A)</h3>
+      <table>
+        <tr><th>Variavel</th><th>Fonte</th><th>Dinamica e Significado no Territorio Paraense</th></tr>
+        <tr>
+          <td><code>dist_concessao_m</code></td>
+          <td>IDEFLOR-Bio / SEMAS</td>
+          <td>Distancia a concessoes florestais e contratos de transicao. Menor distancia correlaciona-se com maior risco devido a pastos em pousio, acumulo de combustivel fino e circulacao antropica.</td>
+        </tr>
+        <tr>
+          <td><code>dist_borda_uc_m</code></td>
+          <td>IDEFLOR-Bio / DGMUC</td>
+          <td>Proximidade ao limite da UC. Faixas de borda sofrem pressao de fogo oriundo da Zona de Amortecimento e maior facilidade de acesso.</td>
+        </tr>
+        <tr>
+          <td><code>chuva_30d_mm</code></td>
+          <td>CHIRPS Daily (5 km)</td>
+          <td>Deficit severo de precipitacao nos 30 dias anteriores; causa ressecamento critico da liteira superficial na floresta.</td>
+        </tr>
+        <tr>
+          <td><code>vpd_kpa</code></td>
+          <td>ERA5-Land (9 km)</td>
+          <td>Deficit de Pressao de Vapor. Ar seco retira umidade rapidamente da biomassa e do solo, elevando a inflamabilidade.</td>
+        </tr>
+        <tr>
+          <td><code>lst_dia_c</code></td>
+          <td>MOD11A1 (1 km)</td>
+          <td>Temperatura diurna da superficie terrestre. Picos termicos refletem estresse hidrico da vegetacao.</td>
+        </tr>
+        <tr>
+          <td><code>declividade_deg</code> / <code>elevacao_m</code></td>
+          <td>Copernicus GLO-30 (30 m)</td>
+          <td>Relevo e declividade. Terrenos inclinados aceleram a propagacao das chamas por pre-aquecimento convectivo da biomassa a frente.</td>
+        </tr>
+        <tr>
+          <td><code>frac_pastagem_arbustiva</code></td>
+          <td>WorldCover / MapBiomas</td>
+          <td>Proporcao de capim e vegetacao secundaria: combustivel fino com altissima velocidade de ignicao e alastramento.</td>
+        </tr>
+      </table>
+
+      <div class="note">
+        <strong>Salvaguarda metodologica (Expurgo de Ruido):</strong> Para treinar o modelo na Amazonia, a fracao de nuvens (<code>nuvem_fracao_30d</code>) e utilizada para neutralizar o viess de observacao dos satelites opticos. Porem, por ser uma <em>nuisance feature</em> (ruido observacional sem significado ecologico no solo), ela e <strong>expurgada da camada explicativa entregue ao gestor</strong>. O painel exibe apenas variaveis com significado fisico real no territorio.
+      </div>
+
+      <div class="note">
+        <strong>Prevencao de Vazamento Espacial (Spatial Block CV):</strong> A validacao do modelo retem UCs inteiras no conjunto de teste (Spatial Block CV por UC), impedindo o vazamento estatistico otimista que ocorre quando pixels vizinhos de 1 km sao sorteados aleatoriamente.
+      </div>
+
+      <h2 id="sec-8">8. Atribuicao de Fontes e Referencias</h2>
       <table>
         <tr><th>Fonte de dados</th><th>Atribuicao institucional</th><th>Licenciamento</th></tr>
         <tr><td>NASA FIRMS (VIIRS e MODIS)</td><td>Fire Information for Resource Management System (FIRMS), NASA</td><td>Uso livre com atribuicao (LANCE Terms of Use)</td></tr>

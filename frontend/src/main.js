@@ -1424,21 +1424,40 @@ map.on("load", () => {
     })
     .catch(() => {});
 
+  function primeiraCamadaSuperior() {
+    const ordem = [
+      "propagacao-fill",
+      "propagacao-line",
+      "dnbr-fill",
+      "dnbr-line",
+      "focos-heat",
+      "focos-circle",
+      "alertas-fp-ring",
+      "alertas-selecionado",
+      "alertas-simbolo",
+    ];
+    for (const id of ordem) {
+      if (map.getLayer(id)) return id;
+    }
+    return undefined;
+  }
+
   ucsGeoPromise
     .then((data) => {
       map.addSource("ucs", { type: "geojson", data });
+      const antesDe = primeiraCamadaSuperior();
       map.addLayer({
         id: "ucs-fill",
         type: "fill",
         source: "ucs",
         paint: { "fill-color": "#3b82f6", "fill-opacity": 0.12 },
-      });
+      }, antesDe);
       map.addLayer({
         id: "ucs-line",
         type: "line",
         source: "ucs",
         paint: { "line-color": "#3b82f6", "line-width": 1.4 },
-      });
+      }, antesDe);
       map.addLayer({
         id: "ucs-selecionada",
         type: "line",
@@ -1449,7 +1468,7 @@ map.on("load", () => {
           "line-width": 3,
           "line-opacity": 0.9,
         },
-      });
+      }, antesDe);
       if (ucSelecionadaId != null) {
         map.setFilter("ucs-selecionada", ["==", ["get", "id"], ucSelecionadaId]);
       }
@@ -1460,18 +1479,19 @@ map.on("load", () => {
     .then((r) => r.json())
     .then((data) => {
       map.addSource("zonas", { type: "geojson", data });
+      const antesDe = primeiraCamadaSuperior();
       map.addLayer({
         id: "zonas-fill",
         type: "fill",
         source: "zonas",
         paint: { "fill-color": "#14b8a6", "fill-opacity": 0.14 },
-      });
+      }, antesDe);
       map.addLayer({
         id: "zonas-line",
         type: "line",
         source: "zonas",
         paint: { "line-color": "#14b8a6", "line-width": 1, "line-dasharray": [2, 2] },
-      });
+      }, antesDe);
     })
     .catch(() => {});
 
@@ -1632,26 +1652,6 @@ map.on("load", () => {
   });
 
   map.addLayer({
-    id: "alertas-circle",
-    type: "circle",
-    source: "alertas",
-    paint: {
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 6, 10, 10, 13, 14],
-      "circle-color": [
-        "match",
-        ["get", "severidade"],
-        "BAIXA", SEV_META.BAIXA.cor,
-        "MEDIA", SEV_META.MEDIA.cor,
-        "ALTA", SEV_META.ALTA.cor,
-        "CRITICA", SEV_META.CRITICA.cor,
-        "#8da2c4",
-      ],
-      "circle-stroke-color": "#ffffff",
-      "circle-stroke-width": 1.8,
-    },
-  });
-
-  map.addLayer({
     id: "alertas-simbolo",
     type: "symbol",
     source: "alertas",
@@ -1669,17 +1669,25 @@ map.on("load", () => {
         "interpolate",
         ["linear"],
         ["zoom"],
-        5, 11,
-        9, 13,
-        13, 16
+        5, 14,
+        9, 18,
+        13, 24
       ],
       "text-allow-overlap": true,
       "text-ignore-placement": true,
     },
     paint: {
-      "text-color": "#ffffff",
+      "text-color": [
+        "match",
+        ["get", "severidade"],
+        "BAIXA", SEV_META.BAIXA.cor,
+        "MEDIA", SEV_META.MEDIA.cor,
+        "ALTA", SEV_META.ALTA.cor,
+        "CRITICA", SEV_META.CRITICA.cor,
+        "#8da2c4",
+      ],
       "text-halo-color": "#050b14",
-      "text-halo-width": 1.5,
+      "text-halo-width": 2.2,
     },
   });
 
@@ -1752,7 +1760,7 @@ map.on("load", () => {
     }
   });
 
-  ["focos-circle", "alertas-circle", "alertas-simbolo", "ucs-fill"].forEach((layer) => {
+  ["focos-circle", "alertas-simbolo", "ucs-fill"].forEach((layer) => {
     map.on("mouseenter", layer, () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", layer, () => { map.getCanvas().style.cursor = ""; });
   });
@@ -1764,7 +1772,7 @@ map.on("load", () => {
 const layerMap = {
   "lyr-heat": ["focos-heat"],
   "lyr-focos": ["focos-circle"],
-  "lyr-alertas": ["alertas-circle", "alertas-simbolo", "alertas-fp-ring", "alertas-selecionado"],
+  "lyr-alertas": ["alertas-simbolo", "alertas-fp-ring", "alertas-selecionado"],
   "lyr-ucs": ["ucs-fill", "ucs-line", "ucs-selecionada"],
   "lyr-zonas": ["zonas-fill", "zonas-line"],
 };
