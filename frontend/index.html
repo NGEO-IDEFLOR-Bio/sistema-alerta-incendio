@@ -42,6 +42,19 @@
           <div class="painel-titulo">Fila de alertas <span class="contagem" id="contagem-alertas">0</span></div>
           <button class="btn-retrair" id="toggle-esq" type="button" title="Retrair fila">‹</button>
         </div>
+        <div class="busca-uc-wrap" id="busca-uc-wrap" role="search">
+          <input
+            id="busca-uc"
+            type="search"
+            placeholder="buscar UC (ex: Utinga, Combu)..."
+            autocomplete="off"
+            aria-label="Buscar unidade de conservação"
+            aria-autocomplete="list"
+            aria-controls="busca-uc-sugestoes"
+            aria-expanded="false"
+          />
+          <div class="busca-uc-sugestoes" id="busca-uc-sugestoes" role="listbox" hidden></div>
+        </div>
         <div class="filtros">
           <select id="f-gerencia"><option value="">todas gerências</option></select>
           <div class="filtros-row">
@@ -103,11 +116,28 @@
         <span class="leg-camada"><i class="swatch-uc"></i> UC</span>
         <span class="leg-camada"><i class="swatch-zona"></i> Zona</span>
       </div>
-      <div class="scrubber">
-        <button id="play" type="button" aria-label="Reproduzir janela">▶</button>
-        <input type="range" id="tempo" min="6" max="168" step="6" value="168" />
-        <span id="janela">168h</span>
+      <div class="rodape-temporal">
+        <div class="timeline-wrap" id="timeline-wrap">
+          <div class="timeline-cabecalho">
+            <span class="timeline-titulo">distribuição de focos</span>
+            <span class="timeline-info" id="timeline-info">últimas 168h</span>
+          </div>
+          <svg
+            id="timeline-svg"
+            viewBox="0 0 400 40"
+            preserveAspectRatio="none"
+            class="timeline-svg"
+            role="img"
+            aria-label="Distribuição de focos nas últimas 168 horas"
+          ></svg>
+        </div>
+        <div class="scrubber">
+          <button id="play" type="button" aria-label="Reproduzir janela">▶</button>
+          <input type="range" id="tempo" min="6" max="168" step="6" value="168" />
+          <span id="janela">168h</span>
+        </div>
       </div>
+      <div class="coords-cursor" id="coords-cursor" title="lat/lon decimal | UTM SIRGAS 2000">lat/lon: - | UTM: -</div>
     </footer>
 
     <div class="modal-overlay modal-oculto" id="modal-cadastro" role="dialog" aria-modal="true" aria-labelledby="modal-cadastro-titulo">
@@ -159,7 +189,7 @@
 
         <div class="cadastro-sucesso" id="cadastro-sucesso" hidden>
           <p id="sucesso-texto"></p>
-          <a class="btn-testar" id="btn-testar-whatsapp" href="#" target="_blank" rel="noopener" hidden>💬 Testar Alerta no WhatsApp</a>
+          <a class="btn-testar" id="btn-testar-whatsapp" href="#" target="_blank" rel="noopener" hidden>Testar Alerta no WhatsApp</a>
         </div>
       </div>
     </div>
