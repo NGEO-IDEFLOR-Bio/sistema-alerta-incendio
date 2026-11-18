@@ -60,6 +60,7 @@ referência (`data/`, `../visualizador/data/`) **não** são montados no contain
 
 # frontend
 cd frontend
+npm run lint
 npm run build
 ```
 

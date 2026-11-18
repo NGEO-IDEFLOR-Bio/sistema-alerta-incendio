@@ -30,7 +30,7 @@
 | **#29** | Sigla `GRCN-l/ll/lll` **no cadastro oficial**  -  corrigir na fonte |  descartado | Fora do escopo/responsabilidade deste sistema (portal externo do IDEFLOR). Tratado localmente na carga (#21). |
 | **#30** | Sigla **GRM** (Marajó) não consta na página "Shapes de cada unidade" |  descartado | Fora do escopo/responsabilidade deste sistema (portal externo do IDEFLOR). |
 
-| **#28** | Autenticação do dashboard | ⏳ pendente | MVP aberto em rede institucional. Autenticação só quando houver dado que exija (PII, por-ACESSO) |
+| **#28** | Autenticação do dashboard | ⏳ pendente | MVP aberto em rede institucional. Autenticação só quando houver dado que exija (PII, por-ACESSO). O auto-cadastro (#39) armazena nome/contato e expõe `GET /api/inscricoes` para auditoria  -  reforça a pendência antes de uso fora da rede |
 
 | **#24** | Zoneamento cobre parte das 29 UCs |  **pós-MVP** | **20 das 29 UCs** têm zoneamento. As 9 restantes ficam para análise dos planos de gestão em fase pós-MVP; alerta segue emitido declarando ausência de zona |
 | **#25** | Zonas de Amortecimento só para poucas UCs |  **pós-MVP** | ZA cartografada em Trombetas, REVIS (setores I/II/III), Paru, Faro; ampliação fica para pós-MVP |
@@ -52,7 +52,7 @@
 | # | Issue | Status | Nota |
 | :--- | :--- | :--- | :--- |
 | **#07** | Registrar termos de uso, atribuição e redistribuição por fonte (FIRMS, INPE, GOES/AWS, Sentinel Hub) |  **feito** | Termos de INPE (dados abertos + citação institucional) e MapBiomas (CC BY 4.0) verificados em 16/11/2026; atualizados em `docs/ATRIBUICAO.md` e `services/seed.py`. Exposição via `GET /api/fontes`, painel de detalhe e Ficha `.txt` |
-| **#13** | Conceder/registrar chaves: FIRMS API, INPE, Sentinel Hub, Telegram/WhatsApp |  **parcial** | **FIRMS: OK**  -  MAP_KEY institucional ativa (#31). **INPE: não precisa de chave** (dados abertos). **Telegram/WhatsApp**: código, `.env` e testes de contrato prontos (`WhatsAppCanal` Meta Cloud API + `TelegramCanal`); credenciais/número real adiados para pós-MVP. **Sentinel Hub**: pendente (Frente A) |
+| **#13** | Conceder/registrar chaves: FIRMS API, INPE, Sentinel Hub, Telegram/WhatsApp |  **parcial** | **FIRMS: OK**  -  MAP_KEY institucional ativa (#31). **INPE: não precisa de chave** (dados abertos). **Telegram/WhatsApp**: código, `.env` e testes de contrato prontos (`WhatsAppCanal` Meta Cloud API + `TelegramCanal`); credenciais/número real adiados para pós-MVP. Enquanto isso, a simulação `wa.me` (#39) gera o link sem enviar. **Sentinel Hub**: pendente (Frente A) |
 | **#31** | MAP_KEY do FIRMS emitida para **e-mail descartável** |  resolvido | Reemitida sob e-mail institucional, salva em `.env` e `secrets/firms_api_key.txt` |
 | **#32** | **Calibrar a janela temporal do dedup** (6 h, D-013) |  **feito** | Calibrado em 15/11/2026 via `scripts/calibrate_dedup.py` sobre 6.016 focos reais no PostGIS (30.463 pares cross-sensor): salto de multi-fonte entre 2 h (13,5%) e 3 h (22,7%), consolidado em **6 h** (2.319 grupos, 22,6% multi-fonte). Registrado em `DECISIONS.md` (D-013) |
 | **#33** | Schema real de **MODIS, GOES e INPE** e validação GOES ABI |  **feito** | MODIS e INPE coletados em produção; GOES-16 ABI validado offline via NetCDF sintético + projeção `geos` (`tests/test_goes_abi.py`) |
@@ -74,6 +74,7 @@
 | **#18** | Exportação operacional para campo (Ficha `.txt`, GeoJSON, KML) |  **feito** | Ficha `.txt`, GeoJSON e KML implementados no painel |
 | **#19** | Posicionamento público: "detecção NRT ≤1 h" + "risco diário" |  **parcial** | **Corrigido em 21/10/2026 (D-015):** o alvo de 1 h só é viável para o Pará via **GOES (recência ≤ 30 min)**; a **detecção de alta resolução (FIRMS VIIRS) é < 3 h** (URT/RT são só EUA/Canadá). Nunca "previsão em tempo real" (R3) |
 | **#20** | Repo `ml-fire-alert` (frente A, pesquisa) |  **feito** | Repo `NGEO-IDEFLOR-Bio/ml-fire-alert` criado e artefato v1 (`backend/artifacts/frente_a_model_card.json`) integrado via `/api/risco/*` e painel (D-006) |
+| **#39** | Auto-cadastro de destinatários por UC + simulação WhatsApp |  **feito** (17/11/2026) | Tabela `inscricoes_alertas` (migração `20261117_0002`, GIN em `ucs_ids`), rotas `POST/GET /api/inscricoes` e `POST /api/inscricoes/simular-whatsapp`, modal no dashboard e busca de inscritos em `entregar_alerta` (idempotência por alerta/canal/destinatário). Simulação `wa.me` usa o mesmo corpo factual de `renderizar_alerta` (D-011, D-018). Testes em `tests/test_inscricoes.py` |
 
 ## Descartado
 

@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 
 from ngeo.api.dados import router as dados_router
 from ngeo.api.health import router as health_router
+from ngeo.api.inscricoes import router as inscricoes_router
 from ngeo.core.config import get_settings
 
 
@@ -38,6 +39,7 @@ def create_app() -> FastAPI:
     )
     app.include_router(health_router, prefix=settings.api_prefix, tags=["operacao"])
     app.include_router(dados_router, prefix=settings.api_prefix, tags=["dados"])
+    app.include_router(inscricoes_router, prefix=settings.api_prefix, tags=["inscricoes"])
 
     @app.get("/", include_in_schema=False)
     def raiz() -> JSONResponse:

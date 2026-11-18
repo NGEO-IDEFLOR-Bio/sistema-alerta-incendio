@@ -298,6 +298,40 @@ class ConfigAlerta(Base):
 
 
 # --------------------------------------------------------------------------- #
+# Inscrição de destinatários
+# --------------------------------------------------------------------------- #
+
+
+class InscricaoAlerta(Base):
+    """Auto-cadastro de destinatários de alerta (por UC e/ou gerência).
+
+    O próprio destinatário escolhe as UCs que acompanha e a severidade mínima.
+    Não altera a regra de emissão (D-010): só define quem recebe o que já foi
+    emitido. O contato é dado pessoal: a listagem de auditoria reforça a
+    pendência de autenticação (#28).
+    """
+
+    __tablename__ = "inscricoes_alertas"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    nome: Mapped[str] = mapped_column(Text, nullable=False)
+    #: Telefone com DDD (só dígitos) ou e-mail.
+    contato: Mapped[str] = mapped_column(Text, nullable=False)
+    canal: Mapped[str] = mapped_column(String(24), nullable=False, default="whatsapp")
+    #: IDs das UCs monitoradas  -  índice GIN para interseção (`@>`).
+    ucs_ids: Mapped[list[int]] = mapped_column(ARRAY(Integer), nullable=False)
+    #: Gerências inteiras (opcional), além das UCs individuais.
+    gerencias_ids: Mapped[list[str]] = mapped_column(
+        ARRAY(String(32)), nullable=False, default=list
+    )
+    severidade_min: Mapped[str] = mapped_column(String(16), nullable=False, default="baixa")
+    ativo: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    criado_em: Mapped[dt.datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+# --------------------------------------------------------------------------- #
 # Proveniência
 # --------------------------------------------------------------------------- #
 
@@ -343,3 +377,9 @@ Index(
     "ix_focos_produto_satelite_leitura", Foco.produto, Foco.satelite_codigo, Foco.acquisition_time
 )
 Index("ix_eventos_fogo_janela", EventoFogo.primeira_hora, EventoFogo.ultima_hora)
+#: Interseção rápida UC -> inscritos (`ucs_ids @> ARRAY[...]`).
+Index(
+    "ix_inscricoes_alertas_ucs_ids",
+    InscricaoAlerta.ucs_ids,
+    postgresql_using="gin",
+)

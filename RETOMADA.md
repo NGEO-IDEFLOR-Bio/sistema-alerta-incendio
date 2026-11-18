@@ -1,7 +1,7 @@
 # RETOMADA  -  estado atual e próximos passos
 
 > Entrada para retomar. Leia: `AGENTS.md` → este arquivo → `ISSUES.md` → `TAREFAS.md` → `BUILD.md`.
-> Atualizado: 17/11/2026 (F8 — Confirmação dNBR sob demanda Sentinel-2/GEE, endpoints /api/dnbr/*, camadas de cicatriz no MapLibre e laudo técnico .txt factual).
+> Atualizado: 17/11/2026 (T6 — auto-cadastro de destinatários de alerta por UC no dashboard + simulação WhatsApp via `wa.me`).
 
 ## Estado atual
 
@@ -185,6 +185,16 @@
 - [x] Frente A  -  `ml-fire-alert`: risco de ignição (ML + SHAP) integrado via `backend/artifacts/frente_a_model_card.json`, `services/frente_a.py`, `/api/risco/modelo` e `/api/risco/ucs/{uc_id}`
 - [x] Frente B  -  nowcast de propagação (F7): modelo elíptico Huygens/Alexander/Van Wagner dirigido por vento (`services/nowcast.py`), endpoints `/api/propagacao/simular` e `/api/alertas/{id}/propagacao`, camadas MapLibre de projeção 6–24 h e painel lateral HUD integrado
 - [x] Confirmação dNBR (F8): cálculo de NBR e dNBR sob demanda com Sentinel-2 (B8/B12, 20 m) via GEE + fallback analítico (`services/dnbr.py`), quebra de severidade USGS/Key & Benson 2006, endpoints `/api/dnbr/avaliar`, `/api/alertas/{id}/dnbr` e `/api/alertas/{id}/dnbr/relatorio`, camada de cicatriz no MapLibre (`dnbr-fill`, `dnbr-line`), box no painel lateral e botão de download "Laudo dNBR" (.txt)
+
+### T6  -  Auto-cadastro de destinatários (17/11/2026)  -  concluído
+- [x] ORM `InscricaoAlerta` (`inscricoes_alertas`) + índice GIN em `ucs_ids`; migração `20261117_0002` (`down_revision = 20261021_0001`)
+- [x] `services/inscricoes.py`: normalização de contato, elegibilidade (UC, gerência, severidade) e seleção do alerta para simulação
+- [x] `POST/GET /api/inscricoes` e `POST /api/inscricoes/simular-whatsapp` (link `wa.me` com o corpo de `renderizar_alerta`)
+- [x] `entregar_alerta` consulta inscritos elegíveis e loga em `entregas` (idempotente por alerta/canal/destinatário)
+- [x] Modal "Receber Alertas de Fogo" no dashboard (29 UCs por gerência, "marcar todas da Regional", severidade mínima, card de sucesso + teste WhatsApp)
+- [x] `tests/test_inscricoes.py` (criação, validação, UC inexistente, simulação sem termos proibidos, entrega ao inscrito)  -  sem depender de Postgres
+- [x] `npm run lint` (sintaxe de `src/main.js`) documentado em `BUILD.md`
+- [ ] Credenciais reais da Meta para entrega automatizada de WhatsApp (continua #13, pós-MVP)
 
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)

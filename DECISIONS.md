@@ -571,3 +571,17 @@ MapBiomas Fire Collection.
 **Por quê:** evita complexidade de sincronização/cache offline no frontend enquanto entrega exatamente o ativo que a equipe de campo utiliza.
 
 **Implica:** issue `#17` (Pacote da UC offline) descartada; adicionar exportação KML ao painel.
+
+---
+
+## D-018  -  Auto-cadastro de destinatários não altera a emissão do alerta
+
+**Data:** 17/11/2026 · **Status:** vigente
+
+**O quê:** o destinatário (gestor da UC, técnico da regional, brigadista, diretor) cadastra no dashboard o seu nome, contato e canal, as UCs que acompanha e a severidade mínima. A inscrição define **quem recebe** um alerta que já foi emitido; não cria, filtra ou suprime alerta. A regra de emissão continua em `services/rules.py` (D-010) e o alerta continua terminando na notificação (D-003).
+
+**Por quê:** o roteamento por Gerência Regional (D-007) cobre o protocolo institucional; o auto-cadastro cobre o interesse individual sem reescrever o protocolo nem criar workflow de atendimento.
+
+**Simulação de WhatsApp:** enquanto não houver número/chip oficial da Meta, a interface gera um link `wa.me` com o **mesmo corpo factual** de `renderizar_alerta` (D-011) para apresentação institucional. Isso **não** é disparo automatizado: o envio em produção continua dependendo de `WHATSAPP_TOKEN` + `WHATSAPP_PHONE_NUMBER_ID` (issue #13), e a entrega sem credencial fica registrada como `erro` em `entregas`.
+
+**Implica:** tabela `inscricoes_alertas` (índice GIN em `ucs_ids`), rotas `/api/inscricoes` e `/api/inscricoes/simular-whatsapp`, busca de inscritos em `entregar_alerta` com idempotência por `(alerta_id, canal, destinatário)`. O contato é dado pessoal: a lista `GET /api/inscricoes` é para conferência/auditoria e reforça a pendência de autenticação (#28).

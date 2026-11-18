@@ -30,6 +30,7 @@
           <option value="osm">base: OSM</option>
         </select>
         <a class="link-docs" href="/docs.html">documentação</a>
+        <button id="btn-cadastro-alerta" class="btn-cadastro" type="button">+ receber alertas</button>
         <button id="tema" type="button" aria-label="Alternar tema" title="Alternar tema"></button>
         <div class="status" id="status">backend: -</div>
       </div>
@@ -108,6 +109,60 @@
         <span id="janela">168h</span>
       </div>
     </footer>
+
+    <div class="modal-overlay modal-oculto" id="modal-cadastro" role="dialog" aria-modal="true" aria-labelledby="modal-cadastro-titulo">
+      <div class="modal-caixa">
+        <div class="modal-topo">
+          <h2 id="modal-cadastro-titulo">Receber Alertas de Fogo</h2>
+          <button class="modal-fechar" id="fechar-cadastro" type="button" aria-label="Fechar">×</button>
+        </div>
+
+        <form class="cadastro-form" id="form-cadastro">
+          <label class="campo">
+            <span>Nome completo</span>
+            <input id="cad-nome" name="nome" type="text" minlength="2" maxlength="200" required autocomplete="name" />
+          </label>
+
+          <div class="campo-linha">
+            <label class="campo">
+              <span>Canal</span>
+              <select id="cad-canal" name="canal">
+                <option value="whatsapp" selected>WhatsApp</option>
+                <option value="email">E-mail</option>
+                <option value="telegram">Telegram</option>
+              </select>
+            </label>
+            <label class="campo">
+              <span id="cad-contato-label">Número com DDD</span>
+              <input id="cad-contato" name="contato" type="tel" maxlength="200" required autocomplete="tel" />
+            </label>
+          </div>
+
+          <label class="campo">
+            <span>Severidade mínima</span>
+            <select id="cad-severidade" name="severidade_min">
+              <option value="baixa" selected>Baixa (todos)</option>
+              <option value="media">Média ou superior</option>
+              <option value="alta">Alta / Crítica</option>
+              <option value="critica">Somente crítica</option>
+            </select>
+          </label>
+
+          <fieldset class="campo campo-ucs">
+            <legend>Unidades de conservação</legend>
+            <div class="uc-lista" id="uc-lista">carregando…</div>
+          </fieldset>
+
+          <div class="cad-erro" id="cad-erro" hidden></div>
+          <button class="btn-salvar" type="submit">Salvar Inscrição</button>
+        </form>
+
+        <div class="cadastro-sucesso" id="cadastro-sucesso" hidden>
+          <p id="sucesso-texto"></p>
+          <a class="btn-testar" id="btn-testar-whatsapp" href="#" target="_blank" rel="noopener" hidden>💬 Testar Alerta no WhatsApp</a>
+        </div>
+      </div>
+    </div>
 
     <script type="module" src="/src/main.js"></script>
   </body>
