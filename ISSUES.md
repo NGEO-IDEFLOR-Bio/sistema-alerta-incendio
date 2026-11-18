@@ -17,6 +17,7 @@
 | **#03** | `docker-compose.yml` (PostGIS + Redis) + `scripts/` de seed |  **feito** (F1, 21/10/2026) | `docker-compose.yml` (PostGIS 16-3.6 + Redis 7, porta **5433** porque 5432 já tinha um Postgres local) + `scripts/seed_{gerencias,ucs,zonas,fontes,all}.py`. `docker compose config` válido |
 | **#04** | Schema das tabelas canônicas |  **feito** (F1, 21/10/2026) | Migração Alembic `20261021_0001`  -  13 tabelas do §5 (incl. `focos_grupos`, `fontes`, `parametros_dedup` do D-013/D-014). `upgrade head` e `downgrade base` verificados |
 | **#05** | Registro de chaves/licença por fonte de focos |  **feito** | Tabela `fontes` populada via `scripts/seed_fontes.py`, endpoint `GET /api/fontes` ativo e atribuição exibida no painel/Ficha `.txt` (ver #07) |
+| **#41** | `netCDF4` ausente no ambiente local de testes | ⏳ pendente | `python -m pytest -q` para na coleta de `tests/test_goes_abi.py` e `tests/test_worker_tasks.py` (`ModuleNotFoundError: netCDF4`). Os demais testes passam com `--ignore` nesses dois módulos. Adicionar a dependência ao extra de desenvolvimento/teste |
 
 ## Qualidade de dados de referência (NOVO)
 
@@ -75,6 +76,7 @@
 | **#19** | Posicionamento público: "detecção NRT ≤1 h" + "risco diário" |  **parcial** | **Corrigido em 21/10/2026 (D-015):** o alvo de 1 h só é viável para o Pará via **GOES (recência ≤ 30 min)**; a **detecção de alta resolução (FIRMS VIIRS) é < 3 h** (URT/RT são só EUA/Canadá). Nunca "previsão em tempo real" (R3) |
 | **#20** | Repo `ml-fire-alert` (frente A, pesquisa) |  **feito** | Repo `NGEO-IDEFLOR-Bio/ml-fire-alert` criado e artefato v1 (`backend/artifacts/frente_a_model_card.json`) integrado via `/api/risco/*` e painel (D-006) |
 | **#39** | Auto-cadastro de destinatários por UC + simulação WhatsApp |  **feito** (17/11/2026) | Tabela `inscricoes_alertas` (migração `20261117_0002`, GIN em `ucs_ids`), rotas `POST/GET /api/inscricoes` e `POST /api/inscricoes/simular-whatsapp`, modal no dashboard e busca de inscritos em `entregar_alerta` (idempotência por alerta/canal/destinatário). Simulação `wa.me` usa o mesmo corpo factual de `renderizar_alerta` (D-011, D-018). Testes em `tests/test_inscricoes.py` |
+| **#40** | Busca de UC, navegação por teclado, coordenadas do cursor, recência e timeline no HUD |  **feito** (17/11/2026) | `frontend/index.html`, `src/main.js` e `src/style.css`: busca com sugestões e atalho `/` + `fitBounds`; `ArrowDown`/`ArrowUp` na fila; decimal/UTM em tempo real no rodapé; botões `copiar` no alerta e no foco; badge `recente` (≤ 3 h); timeline SVG de 168 h em 28 buckets com clique no scrubber. Zero emojis; `npm run build` OK |
 
 ## Descartado
 

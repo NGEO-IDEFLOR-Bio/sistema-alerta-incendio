@@ -1,7 +1,7 @@
 # RETOMADA  -  estado atual e próximos passos
 
 > Entrada para retomar. Leia: `AGENTS.md` → este arquivo → `ISSUES.md` → `TAREFAS.md` → `BUILD.md`.
-> Atualizado: 17/11/2026 (T6 — auto-cadastro de destinatários de alerta por UC no dashboard + simulação WhatsApp via `wa.me`).
+> Atualizado: 17/11/2026 (T7 — busca de UC, navegação por teclado, coordenadas em tempo real, recência e timeline de focos no HUD).
 
 ## Estado atual
 
@@ -195,6 +195,16 @@
 - [x] `tests/test_inscricoes.py` (criação, validação, UC inexistente, simulação sem termos proibidos, entrega ao inscrito)  -  sem depender de Postgres
 - [x] `npm run lint` (sintaxe de `src/main.js`) documentado em `BUILD.md`
 - [ ] Credenciais reais da Meta para entrega automatizada de WhatsApp (continua #13, pós-MVP)
+
+### T7  -  Usabilidade e navegação do HUD (17/11/2026)  -  concluído
+- [x] Busca rápida de UC (`/api/ucs`) com sugestões, atalho `/` e `fitBounds` a partir da geometria de `/api/ucs/geojson`; painel direito reutiliza `mostrarDetalheUc`
+- [x] Navegação da fila com `ArrowDown`/`ArrowUp`: seleciona alerta, centraliza no mapa (`zoom >= 11`) e rola o item para a área visível; ignora campos de texto e modal aberto
+- [x] Coordenadas do cursor no rodapé (decimal 5 casas + UTM SIRGAS 2000), com reset em `mouseout`
+- [x] Botões `copiar` (alerta e foco individual) com `navigator.clipboard` e fallback, feedback `copiado!` por 1,5 s
+- [x] Recência: alertas com até 3 h recebem `.alerta-recente` e badge textual `recente`
+- [x] Timeline de focos: 168 h em 28 buckets de 6 h (área + linha em SVG), marcador do scrubber e clique para ajustar a janela; respeita fonte e gerência (interseção espacial com as UCs da regional)
+- [x] Rodapé reorganizado em flex (sem alturas fixas) e responsivo sem sobreposição; zero emojis
+- [x] Verificação: `node --check frontend/src/main.js` e `npm run build` OK; `ruff check`/`ruff format --check` OK; frontend validado em Chrome headless com API simulada (busca, Enter, setas, timeline e cópia)
 
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)

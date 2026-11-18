@@ -123,6 +123,13 @@ function toUTM(lat, lon) {
   return `${zone}${hemi} ${Math.round(easting)}E ${Math.round(northing)}N`;
 }
 
+function fmtDecimal(lat, lon) {
+  const la = Number(lat);
+  const lo = Number(lon);
+  if (!Number.isFinite(la) || !Number.isFinite(lo)) return null;
+  return `${la.toFixed(5)}, ${lo.toFixed(5)}`;
+}
+
 const initialTheme = localStorage.getItem("ngeo-tema") || "dark";
 
 const mapStyle = {
@@ -212,16 +219,75 @@ const detalheEl = document.getElementById("detalhe-uc");
 const tempoInput = document.getElementById("tempo");
 const janelaEl = document.getElementById("janela");
 const playBtn = document.getElementById("play");
+const buscaInput = document.getElementById("busca-uc");
+const sugestoesEl = document.getElementById("busca-uc-sugestoes");
+const coordsCursorEl = document.getElementById("coords-cursor");
+const timelineSvg = document.getElementById("timeline-svg");
+const timelineInfoEl = document.getElementById("timeline-info");
 
 let todosAlertas = [];
 let todosFocos = [];
 let alertaAtivoId = null;
 let mapaPronto = false;
 let playTimer = null;
+let ucsBusca = [];
+let ucsBuscaCarregada = false;
+let sugestoesUc = [];
+let sugestaoAtiva = -1;
+const ucsGeometrias = new Map();
+const cacheFocosGerencia = new Map();
 
 function emptyFC() {
   return { type: "FeatureCollection", features: [] };
 }
+
+map.on("mousemove", (e) => {
+  if (!coordsCursorEl) return;
+  const { lng, lat } = e.lngLat;
+  coordsCursorEl.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)} | ${toUTM(lat, lng)}`;
+});
+
+map.on("mouseout", () => {
+  if (!coordsCursorEl) return;
+  coordsCursorEl.textContent = "lat/lon: - | UTM: -";
+});
+
+async function copiarTexto(texto) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(texto);
+      return true;
+    }
+  } catch {
+    // usa a alternativa abaixo
+  }
+  try {
+    const campo = document.createElement("textarea");
+    campo.value = texto;
+    campo.setAttribute("readonly", "");
+    campo.style.position = "fixed";
+    campo.style.opacity = "0";
+    document.body.appendChild(campo);
+    campo.select();
+    const ok = document.execCommand("copy");
+    campo.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+detalheEl.addEventListener("click", async (e) => {
+  const botao = e.target.closest(".btn-copiar");
+  if (!botao) return;
+  const texto = botao.dataset.copiar || "";
+  if (!texto) return;
+  const ok = await copiarTexto(texto);
+  botao.textContent = ok ? "copiado!" : "falha";
+  window.setTimeout(() => {
+    if (botao.isConnected) botao.textContent = "copiar";
+  }, 1500);
+});
 
 function filtrosAtuais() {
   return {
@@ -271,6 +337,434 @@ function filtrarFocos() {
       if (!Number.isNaN(ts) && ts < corte) return false;
     }
     return true;
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Busca de UC, geometria de referencia e navegacao por teclado
+// ---------------------------------------------------------------------------
+function normalizarBusca(valor) {
+  return String(valor ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function bboxGeometria(geometry) {
+  if (!geometry || !Array.isArray(geometry.coordinates)) return null;
+  let minLon = Infinity;
+  let minLat = Infinity;
+  let maxLon = -Infinity;
+  let maxLat = -Infinity;
+  const visitar = (coords) => {
+    if (!Array.isArray(coords) || coords.length < 2) return;
+    if (typeof coords[0] === "number" && typeof coords[1] === "number") {
+      if (Number.isFinite(coords[0]) && Number.isFinite(coords[1])) {
+        minLon = Math.min(minLon, coords[0]);
+        minLat = Math.min(minLat, coords[1]);
+        maxLon = Math.max(maxLon, coords[0]);
+        maxLat = Math.max(maxLat, coords[1]);
+      }
+      return;
+    }
+    coords.forEach(visitar);
+  };
+  visitar(geometry.coordinates);
+  if (!Number.isFinite(minLon) || !Number.isFinite(minLat)) return null;
+  return [
+    [minLon, minLat],
+    [maxLon, maxLat],
+  ];
+}
+
+function indexarUcsGeo(data) {
+  ucsGeometrias.clear();
+  cacheFocosGerencia.clear();
+  const features = Array.isArray(data?.features) ? data.features : [];
+  features.forEach((feature) => {
+    const id = feature?.properties?.id;
+    if (id == null) return;
+    ucsGeometrias.set(String(id), {
+      feature,
+      bbox: bboxGeometria(feature.geometry),
+    });
+  });
+}
+
+const ucsGeoPromise = fetch(`${API}/ucs/geojson`)
+  .then((r) => (r.ok ? r.json() : emptyFC()))
+  .then((data) => {
+    indexarUcsGeo(data);
+    renderizarLinhaTemporal();
+    return data;
+  })
+  .catch(() => emptyFC());
+
+const ucsListaPromise = fetch(`${API}/ucs`)
+  .then((r) => (r.ok ? r.json() : []))
+  .then((data) => {
+    ucsBusca = (Array.isArray(data) ? data : [])
+      .slice()
+      .sort((a, b) => String(a.nome).localeCompare(String(b.nome), "pt-BR"));
+    cacheFocosGerencia.clear();
+    renderizarLinhaTemporal();
+    return ucsBusca;
+  })
+  .catch(() => [])
+  .finally(() => {
+    ucsBuscaCarregada = true;
+    if (buscaInput && document.activeElement === buscaInput) {
+      renderizarSugestoes(buscaInput.value);
+    }
+  });
+
+function renderizarSugestoes(termo) {
+  if (!sugestoesEl || !buscaInput) return;
+  const chave = normalizarBusca(termo);
+  sugestoesUc = chave
+    ? ucsBusca.filter(
+        (uc) =>
+          normalizarBusca(uc.nome).includes(chave) ||
+          normalizarBusca(uc.gerencia_id).includes(chave) ||
+          normalizarBusca(uc.categoria).includes(chave)
+      )
+    : ucsBusca.slice();
+
+  sugestoesEl.innerHTML = "";
+  if (sugestoesUc.length === 0) {
+    sugestaoAtiva = -1;
+    const vazio = document.createElement("div");
+    vazio.className = "busca-uc-vazio";
+    vazio.textContent = ucsBuscaCarregada ? "nenhuma UC" : "carregando UCs...";
+    sugestoesEl.appendChild(vazio);
+    sugestoesEl.hidden = false;
+    buscaInput.setAttribute("aria-expanded", "true");
+    return;
+  }
+
+  sugestaoAtiva = 0;
+  sugestoesUc.forEach((uc, i) => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = `busca-uc-item${i === sugestaoAtiva ? " ativo" : ""}`;
+    item.dataset.ucId = String(uc.id);
+    item.setAttribute("role", "option");
+
+    const nome = document.createElement("span");
+    nome.className = "busca-uc-nome";
+    nome.textContent = uc.nome;
+
+    const meta = document.createElement("span");
+    meta.className = "busca-uc-meta";
+    meta.textContent = [uc.gerencia_id, uc.categoria].filter(Boolean).join(" · ");
+
+    item.append(nome, meta);
+    sugestoesEl.appendChild(item);
+  });
+
+  sugestoesEl.hidden = false;
+  buscaInput.setAttribute("aria-expanded", "true");
+}
+
+function fecharSugestoes(limpar = false) {
+  if (!sugestoesEl) return;
+  sugestoesEl.hidden = true;
+  sugestoesEl.innerHTML = "";
+  sugestoesUc = [];
+  sugestaoAtiva = -1;
+  buscaInput?.setAttribute("aria-expanded", "false");
+  if (limpar && buscaInput) buscaInput.value = "";
+}
+
+function marcarSugestaoAtiva(indice) {
+  const itens = [...sugestoesEl.querySelectorAll(".busca-uc-item")];
+  if (itens.length === 0) {
+    sugestaoAtiva = -1;
+    return;
+  }
+  sugestaoAtiva = ((indice % itens.length) + itens.length) % itens.length;
+  itens.forEach((item, i) => item.classList.toggle("ativo", i === sugestaoAtiva));
+  itens[sugestaoAtiva].scrollIntoView({ block: "nearest" });
+}
+
+function centroUc(ucId) {
+  const pontos = todosAlertas.filter(
+    (a) =>
+      String(a.uc_id) === String(ucId) &&
+      Number.isFinite(Number(a.lat)) &&
+      Number.isFinite(Number(a.lon))
+  );
+  if (pontos.length === 0) return null;
+  const soma = pontos.reduce(
+    (acc, a) => ({ lon: acc.lon + Number(a.lon), lat: acc.lat + Number(a.lat) }),
+    { lon: 0, lat: 0 }
+  );
+  return [soma.lon / pontos.length, soma.lat / pontos.length];
+}
+
+async function selecionarUc(uc) {
+  if (!uc) return;
+  mostrarDetalheUc({ id: uc.id, nome: uc.nome, gerencia: uc.gerencia_id });
+  await ucsGeoPromise;
+  const mover = () => {
+    const item = ucsGeometrias.get(String(uc.id));
+    if (item?.bbox) {
+      map.fitBounds(item.bbox, { padding: 40, maxZoom: 13, duration: 1200 });
+      return;
+    }
+    const centro = centroUc(uc.id);
+    if (centro) map.flyTo({ center: centro, zoom: 11, duration: 1200 });
+  };
+  if (!mapaPronto) map.once("load", mover);
+  else mover();
+}
+
+function escolherSugestao(ucId) {
+  const uc = ucsBusca.find((u) => String(u.id) === String(ucId));
+  if (!uc) return;
+  if (buscaInput) buscaInput.value = "";
+  fecharSugestoes();
+  buscaInput?.blur();
+  selecionarUc(uc);
+}
+
+function focarBuscaUc() {
+  if (!buscaInput) return;
+  const layout = document.getElementById("layout");
+  const reabriu = Boolean(layout?.classList.contains("esq-fechada"));
+  if (reabriu) abrirPainelEsq();
+  const focar = () => {
+    buscaInput.focus({ preventScroll: true });
+    buscaInput.select();
+    renderizarSugestoes(buscaInput.value);
+  };
+  if (reabriu) window.requestAnimationFrame(focar);
+  else focar();
+}
+
+function emCampoDigitavel(alvo) {
+  if (!(alvo instanceof Element)) return false;
+  const tag = alvo.tagName;
+  return tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || alvo.isContentEditable;
+}
+
+function navegarFila(direcao) {
+  const filtrados = filtrarAlertas();
+  if (filtrados.length === 0) return;
+  const indice = filtrados.findIndex((a) => String(a.id) === String(alertaAtivoId));
+  let alvo;
+  if (indice === -1) alvo = direcao > 0 ? 0 : filtrados.length - 1;
+  else alvo = Math.min(filtrados.length - 1, Math.max(0, indice + direcao));
+  if (alvo === indice) return;
+
+  const proximo = filtrados[alvo];
+  mostrarDetalheAlerta(proximo, {
+    zoom: Math.max(map.getZoom(), 11),
+    duration: 800,
+  });
+  const item = [...listaEl.querySelectorAll(".alerta-item")].find(
+    (el) => el.dataset.alertaId === String(proximo.id)
+  );
+  item?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+if (buscaInput) {
+  buscaInput.addEventListener("focus", () => renderizarSugestoes(buscaInput.value));
+  buscaInput.addEventListener("input", () => renderizarSugestoes(buscaInput.value));
+  buscaInput.addEventListener("blur", () => {
+    window.setTimeout(() => {
+      if (!sugestoesEl.contains(document.activeElement)) fecharSugestoes();
+    }, 120);
+  });
+  buscaInput.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const abriu = sugestoesEl.hidden;
+      if (abriu) {
+        renderizarSugestoes(buscaInput.value);
+        if (sugestoesUc.length > 0) {
+          marcarSugestaoAtiva(e.key === "ArrowDown" ? 0 : sugestoesUc.length - 1);
+        }
+      } else {
+        marcarSugestaoAtiva(sugestaoAtiva + (e.key === "ArrowDown" ? 1 : -1));
+      }
+      return;
+    }
+    if (e.key === "Enter") {
+      const uc = sugestoesUc[sugestaoAtiva] ?? sugestoesUc[0];
+      if (uc) {
+        e.preventDefault();
+        escolherSugestao(uc.id);
+      }
+      return;
+    }
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      fecharSugestoes(true);
+      buscaInput.blur();
+    }
+  });
+}
+
+if (sugestoesEl) {
+  sugestoesEl.addEventListener("pointerdown", (e) => {
+    const item = e.target.closest(".busca-uc-item");
+    if (!item) return;
+    e.preventDefault();
+    escolherSugestao(item.dataset.ucId);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Linha temporal de focos (168h / 28 buckets de 6h)
+// ---------------------------------------------------------------------------
+const TIMELINE_HORAS = 168;
+const TIMELINE_BUCKETS = 28;
+const TIMELINE_BUCKET_H = TIMELINE_HORAS / TIMELINE_BUCKETS;
+
+function dentroBBox(lon, lat, bbox) {
+  return lon >= bbox[0][0] && lon <= bbox[1][0] && lat >= bbox[0][1] && lat <= bbox[1][1];
+}
+
+function pontoEmAnel(lon, lat, anel) {
+  let dentro = false;
+  for (let i = 0, j = anel.length - 1; i < anel.length; j = i++) {
+    const xi = Number(anel[i]?.[0]);
+    const yi = Number(anel[i]?.[1]);
+    const xj = Number(anel[j]?.[0]);
+    const yj = Number(anel[j]?.[1]);
+    if (![xi, yi, xj, yj].every(Number.isFinite)) continue;
+    const cruza = yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi;
+    if (cruza) dentro = !dentro;
+  }
+  return dentro;
+}
+
+function pontoEmPoligono(lon, lat, aneis) {
+  if (!Array.isArray(aneis) || aneis.length === 0) return false;
+  if (!pontoEmAnel(lon, lat, aneis[0])) return false;
+  for (let i = 1; i < aneis.length; i += 1) {
+    if (pontoEmAnel(lon, lat, aneis[i])) return false;
+  }
+  return true;
+}
+
+function featureContemPonto(feature, lon, lat) {
+  const geometry = feature?.geometry;
+  if (!geometry) return false;
+  if (geometry.type === "Polygon") return pontoEmPoligono(lon, lat, geometry.coordinates);
+  if (geometry.type === "MultiPolygon") {
+    return geometry.coordinates.some((poligono) => pontoEmPoligono(lon, lat, poligono));
+  }
+  return false;
+}
+
+function focosDaGerencia(gerencia, base) {
+  const idsUcs = new Set(
+    ucsBusca.filter((u) => u.gerencia_id === gerencia).map((u) => String(u.id))
+  );
+  if (idsUcs.size === 0) return base;
+  const areas = [...idsUcs]
+    .map((id) => ucsGeometrias.get(id))
+    .filter((item) => item?.bbox);
+  if (areas.length === 0) return base;
+
+  let membros = cacheFocosGerencia.get(gerencia);
+  if (!membros) {
+    membros = new Set();
+    todosFocos.forEach((f) => {
+      const lon = Number(f.lon);
+      const lat = Number(f.lat);
+      if (!Number.isFinite(lon) || !Number.isFinite(lat)) return;
+      if (
+        areas.some(
+          ({ feature, bbox }) => dentroBBox(lon, lat, bbox) && featureContemPonto(feature, lon, lat)
+        )
+      ) {
+        membros.add(f);
+      }
+    });
+    cacheFocosGerencia.set(gerencia, membros);
+  }
+  return base.filter((f) => membros.has(f));
+}
+
+function renderizarLinhaTemporal() {
+  if (!timelineSvg || !timelineInfoEl) return;
+  const horasAtuais = Math.min(
+    TIMELINE_HORAS,
+    Math.max(6, Number(tempoInput.value) || TIMELINE_HORAS)
+  );
+  const { fonte, gerencia } = filtrosAtuais();
+  let base = todosFocos.filter((f) => !fonte || f.fonte === fonte);
+  if (gerencia) base = focosDaGerencia(gerencia, base);
+
+  const contagens = new Array(TIMELINE_BUCKETS).fill(0);
+  const agora = Date.now();
+  let total = 0;
+  base.forEach((f) => {
+    if (!f.acquisition_time) return;
+    const ts = new Date(f.acquisition_time).getTime();
+    if (Number.isNaN(ts)) return;
+    const horas = (agora - ts) / 3600_000;
+    if (horas < 0 || horas > TIMELINE_HORAS) return;
+    const indiceRecente = Math.min(
+      TIMELINE_BUCKETS - 1,
+      Math.floor(horas / TIMELINE_BUCKET_H)
+    );
+    contagens[TIMELINE_BUCKETS - 1 - indiceRecente] += 1;
+    total += 1;
+  });
+
+  const maximo = Math.max(1, ...contagens);
+  const largura = 400;
+  const altura = 40;
+  const baseY = 37;
+  const topoY = 5;
+  const passo = largura / TIMELINE_BUCKETS;
+  const pontos = contagens.map((valor, i) => {
+    const x = (i + 0.5) * passo;
+    const y = baseY - (valor / maximo) * (baseY - topoY);
+    return [x, y];
+  });
+  const linha = pontos.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ");
+  const area = `0,${altura} ${linha} ${largura},${altura}`;
+  const corteX = Math.min(
+    largura - 0.5,
+    Math.max(0.5, ((TIMELINE_HORAS - horasAtuais) / TIMELINE_HORAS) * largura)
+  );
+
+  timelineSvg.innerHTML = `
+    <defs>
+      <linearGradient id="timeline-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" class="timeline-grad-topo"/>
+        <stop offset="100%" class="timeline-grad-base"/>
+      </linearGradient>
+    </defs>
+    <line x1="0" y1="${baseY}" x2="${largura}" y2="${baseY}" class="timeline-base"/>
+    <polygon points="${area}" class="timeline-area"/>
+    <polyline points="${linha}" class="timeline-linha"/>
+    <line x1="${corteX}" y1="2" x2="${corteX}" y2="${altura}" class="timeline-corte"/>
+  `;
+  timelineSvg.setAttribute(
+    "aria-label",
+    `Distribuição de focos nas últimas ${TIMELINE_HORAS} horas; janela selecionada ${horasAtuais} horas`
+  );
+  timelineInfoEl.textContent = `últimas ${horasAtuais}h · ${total} focos`;
+}
+
+if (timelineSvg) {
+  timelineSvg.addEventListener("click", (e) => {
+    const rect = timelineSvg.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const fracao = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const horas = Math.round(((1 - fracao) * TIMELINE_HORAS) / 6) * 6;
+    const janela = Math.min(TIMELINE_HORAS, Math.max(6, horas));
+    tempoInput.value = String(janela);
+    janelaEl.textContent = `${janela}h`;
+    aplicarFiltros();
   });
 }
 
@@ -354,7 +848,7 @@ function baixarArquivo(nome, conteudo, mime) {
   URL.revokeObjectURL(url);
 }
 
-function mostrarDetalheAlerta(a) {
+function mostrarDetalheAlerta(a, opcoes = {}) {
   alertaAtivoId = a.id;
   if (window.innerWidth <= 980) abrirPainelDir();
   if (mapaPronto && map.getLayer("alertas-selecionado")) {
@@ -370,6 +864,8 @@ function mostrarDetalheAlerta(a) {
     ? "sem zoneamento cartografado"
     : `${a.zona_sigla ?? "-"} ${a.zona_texto ?? ""}`.trim();
   const fpTag = a.possivel_falso_positivo ? `<span class="badge-fp">baixa confirmação</span>` : "";
+  const decimal = fmtDecimal(a.lat, a.lon);
+  const utm = decimal ? toUTM(Number(a.lat), Number(a.lon)) : null;
 
   detalheEl.innerHTML = `
     <div class="detalhe-titulo">${a.uc_nome ?? "UC"}</div>
@@ -390,8 +886,8 @@ function mostrarDetalheAlerta(a) {
     <div class="detalhe-linha"><span>Atribuição</span><strong>${atribuicoesFontes(a.fontes)}</strong></div>
     <div class="detalhe-linha"><span>Zona</span><strong>${zonaTexto}</strong></div>
     <div class="detalhe-linha"><span>Detectado em</span><strong>${fmtData(a.gerado_em)}</strong></div>
-    <div class="detalhe-linha"><span>Decimal</span><strong>${a.lat != null ? `${a.lat.toFixed(5)}, ${a.lon.toFixed(5)}` : "-"}</strong></div>
-    <div class="detalhe-linha"><span>UTM</span><strong>${toUTM(a.lat, a.lon)}</strong></div>
+    <div class="detalhe-linha"><span>Decimal</span><strong>${decimal ?? "-"}${decimal ? ` <button class="btn-copiar" type="button" data-copiar="${decimal}">copiar</button>` : ""}</strong></div>
+    <div class="detalhe-linha"><span>UTM</span><strong>${utm ?? "-"}${utm ? ` <button class="btn-copiar" type="button" data-copiar="${utm}">copiar</button>` : ""}</strong></div>
     ${miniSerieSVG(a.uc_id, a.uc_nome)}
     <div class="entregas-box" id="risco-shap-box">
       <div class="serie-titulo">Risco ignição (SHAP local)</div>
@@ -539,8 +1035,8 @@ function mostrarDetalheAlerta(a) {
       `FOCOS: ${a.n_focos ?? 0}`,
       `FONTES: ${(a.fontes || []).map(labelFonte).join(", ") || "-"}`,
       `ATRIBUICAO: ${atribuicoesFontes(a.fontes)}`,
-      `DECIMAL: ${a.lat != null ? `${a.lat.toFixed(5)}, ${a.lon.toFixed(5)}` : "-"}`,
-      `UTM SIRGAS 2000: ${toUTM(a.lat, a.lon)}`,
+      `DECIMAL: ${fmtDecimal(a.lat, a.lon) ?? "-"}`,
+      `UTM SIRGAS 2000: ${decimal ? toUTM(Number(a.lat), Number(a.lon)) : "-"}`,
     ].join("\n");
     baixarArquivo(`alerta_${a.id}.txt`, ficha, "text/plain;charset=utf-8");
   });
@@ -598,7 +1094,11 @@ function mostrarDetalheAlerta(a) {
   }
 
   if (a.lat != null && a.lon != null) {
-    map.flyTo({ center: [a.lon, a.lat], zoom: 9 });
+    map.flyTo({
+      center: [a.lon, a.lat],
+      zoom: opcoes.zoom ?? 9,
+      duration: opcoes.duration ?? 1000,
+    });
   }
 }
 
@@ -607,6 +1107,8 @@ function mostrarDetalheFoco(f) {
   const lat = f.lat != null ? Number(f.lat) : null;
   const lon = f.lon != null ? Number(f.lon) : null;
   const frp = f.frp_mw != null && Number(f.frp_mw) > 0 ? `${Number(f.frp_mw).toFixed(1)} MW` : "-";
+  const decimal = fmtDecimal(lat, lon);
+  const utm = decimal ? toUTM(lat, lon) : null;
   detalheEl.innerHTML = `
     <div class="detalhe-titulo">Foco de calor</div>
     <div class="detalhe-grid">
@@ -622,8 +1124,29 @@ function mostrarDetalheFoco(f) {
     <div class="detalhe-linha"><span>Fonte</span><strong>${labelFonte(f.fonte)}</strong></div>
     <div class="detalhe-linha"><span>Confiança</span><strong>${labelConf(f.confianca)}</strong></div>
     <div class="detalhe-linha"><span>Data / Hora</span><strong>${fmtData(f.acquisition_time)}</strong></div>
-    <div class="detalhe-linha"><span>Decimal</span><strong>${lat != null ? `${lat.toFixed(5)}, ${lon.toFixed(5)}` : "-"}</strong></div>
-    <div class="detalhe-linha"><span>UTM</span><strong>${toUTM(lat, lon)}</strong></div>
+    <div class="detalhe-linha"><span>Decimal</span><strong>${decimal ?? "-"}${decimal ? ` <button class="btn-copiar" type="button" data-copiar="${decimal}">copiar</button>` : ""}</strong></div>
+    <div class="detalhe-linha"><span>UTM</span><strong>${utm ?? "-"}${utm ? ` <button class="btn-copiar" type="button" data-copiar="${utm}">copiar</button>` : ""}</strong></div>
+  `;
+}
+
+function mostrarDetalheUc({ id, nome, gerencia }) {
+  if (window.innerWidth <= 980) abrirPainelDir();
+  const alertasUc = todosAlertas.filter((a) =>
+    id != null ? String(a.uc_id) === String(id) : a.uc_nome === nome
+  );
+  const focos24h = alertasUc
+    .filter((a) => a.gerado_em && Date.now() - new Date(a.gerado_em).getTime() <= 86400_000)
+    .reduce((acc, a) => acc + (a.n_focos || 0), 0);
+
+  detalheEl.innerHTML = `
+    <div class="detalhe-titulo">${nome ?? "UC"}</div>
+    <div class="detalhe-grid">
+      <div class="kpi"><div class="kpi-lbl">Alertas (7d)</div><div class="kpi-val">${alertasUc.length}</div></div>
+      <div class="kpi"><div class="kpi-lbl">Focos (24h)</div><div class="kpi-val">${focos24h}</div></div>
+    </div>
+    <div class="detalhe-linha"><span>ID</span><strong>${id ?? "-"}</strong></div>
+    <div class="detalhe-linha"><span>Gerência</span><strong>${gerencia ?? "-"}</strong></div>
+    ${miniSerieSVG(id, nome)}
   `;
 }
 
@@ -649,13 +1172,21 @@ function renderLista() {
   }
   filtrados.forEach((a) => {
     const m = sevMeta(a.severidade);
+    const horasAtras = a.gerado_em
+      ? (Date.now() - new Date(a.gerado_em).getTime()) / 3600_000
+      : Infinity;
+    const recente = Number.isFinite(horasAtras) && horasAtras >= 0 && horasAtras <= 3;
     const el = document.createElement("div");
-    el.className = `alerta-item${a.id === alertaAtivoId ? " ativo" : ""}`;
+    el.className = `alerta-item${a.id === alertaAtivoId ? " ativo" : ""}${recente ? " alerta-recente" : ""}`;
+    el.dataset.alertaId = String(a.id);
     el.style.borderLeftColor = m.cor;
     el.innerHTML = `
       <div class="alerta-cab">
         <span class="badge-sev" style="color:${m.cor}">${m.ico} ${m.label}</span>
-        ${a.possivel_falso_positivo ? `<span class="badge-fp">sinal isolado</span>` : ""}
+        <span class="alerta-tags">
+          ${recente ? `<span class="badge-recente">recente</span>` : ""}
+          ${a.possivel_falso_positivo ? `<span class="badge-fp">sinal isolado</span>` : ""}
+        </span>
       </div>
       <div class="alerta-uc">${a.uc_nome ?? "UC"}</div>
       <div class="alerta-meta">
@@ -681,6 +1212,7 @@ function atualizarMapaDados() {
 function aplicarFiltros() {
   renderLista();
   atualizarMapaDados();
+  renderizarLinhaTemporal();
 }
 
 function fmtIdade(iso) {
@@ -737,7 +1269,9 @@ fetch(`${API}/focos?limite=10000&horas=168`)
   .then((r) => r.json())
   .then((focos) => {
     todosFocos = Array.isArray(focos) ? focos : [];
+    cacheFocosGerencia.clear();
     atualizarMapaDados();
+    renderizarLinhaTemporal();
   })
   .catch(() => {});
 
@@ -757,7 +1291,7 @@ playBtn.addEventListener("click", () => {
     playBtn.textContent = "▶";
     return;
   }
-  playBtn.textContent = "⏸";
+  playBtn.textContent = "II";
   if (Number(tempoInput.value) >= 168) tempoInput.value = "6";
   playTimer = setInterval(() => {
     const prox = Number(tempoInput.value) + 6;
@@ -802,8 +1336,7 @@ map.on("load", () => {
     })
     .catch(() => {});
 
-  fetch(`${API}/ucs/geojson`)
-    .then((r) => r.json())
+  ucsGeoPromise
     .then((data) => {
       map.addSource("ucs", { type: "geojson", data });
       map.addLayer({
@@ -1076,21 +1609,12 @@ map.on("load", () => {
       const p = ucHit[0].properties || {};
       const ucId = p.id ?? null;
       const ucNome = p.nome ?? p.nome_ ?? "-";
-      const alertasUc = todosAlertas.filter((a) => (ucId != null ? a.uc_id === ucId : a.uc_nome === ucNome));
-      const focos24h = alertasUc
-        .filter((a) => a.gerado_em && Date.now() - new Date(a.gerado_em).getTime() <= 86400_000)
-        .reduce((acc, a) => acc + (a.n_focos || 0), 0);
-
-      detalheEl.innerHTML = `
-        <div class="detalhe-titulo">${ucNome}</div>
-        <div class="detalhe-grid">
-          <div class="kpi"><div class="kpi-lbl">Alertas (7d)</div><div class="kpi-val">${alertasUc.length}</div></div>
-          <div class="kpi"><div class="kpi-lbl">Focos (24h)</div><div class="kpi-val">${focos24h}</div></div>
-        </div>
-        <div class="detalhe-linha"><span>ID</span><strong>${ucId ?? "-"}</strong></div>
-        <div class="detalhe-linha"><span>Gerência</span><strong>${p.gerencia ?? p.GERENCIA ?? "-"}</strong></div>
-        ${miniSerieSVG(ucId, ucNome)}
-      `;
+      const uc = ucsBusca.find((u) => String(u.id) === String(ucId));
+      mostrarDetalheUc({
+        id: ucId,
+        nome: ucNome,
+        gerencia: uc?.gerencia_id ?? p.gerencia ?? p.GERENCIA ?? "-",
+      });
     }
   });
 
@@ -1160,6 +1684,23 @@ if (window.innerWidth <= 980) {
   fecharEsq();
   fecharDir();
 }
+
+document.addEventListener("keydown", (e) => {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+  const modalCadastroEl = document.getElementById("modal-cadastro");
+  if (modalCadastroEl && !modalCadastroEl.classList.contains("modal-oculto")) return;
+
+  if (e.key === "/" && !emCampoDigitavel(e.target)) {
+    e.preventDefault();
+    focarBuscaUc();
+    return;
+  }
+
+  if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !emCampoDigitavel(e.target)) {
+    e.preventDefault();
+    navegarFila(e.key === "ArrowDown" ? 1 : -1);
+  }
+});
 
 const camadasWrap = document.getElementById("camadas-wrap");
 btnCamadas.addEventListener("click", (e) => {
