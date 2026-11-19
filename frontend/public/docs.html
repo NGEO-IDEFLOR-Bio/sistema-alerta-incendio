@@ -460,7 +460,7 @@
         <section class="resumo-card">
           <div class="resumo-tag">Resumo Executivo</div>
           <p style="margin: 0;">
-            O Sistema de Alerta de Incêndio Florestal do Núcleo de Geotecnologias (NGEO/IDEFLOR-Bio) integra detecções de anomalias térmicas dos satélites polares de alta resolução espacial (VIIRS e MODIS) e geoestacionários de alta frequência temporal (GOES-16 ABI), complementados pela base aberta do INPE Queimadas. O motor espacial consolida ocorrências sobrepostas entre sensores em um raio de até 6 horas sem descarte de evidências, realiza cruzamento com os limites das 29 UCs estaduais, zonas de amortecimento e zoneamento literal dos planos de manejo, e roteia alertas objetivos diretamente à Gerência Regional responsável. O sistema opera sob o princípio de <strong>instrumento, não instrução (D-011)</strong>: preserva a incerteza física do pixel orbital, não descarta detecções isoladas em silêncio e entrega coordenadas de campo em WGS 84 e UTM SIRGAS 2000.
+            O Sistema de Alerta de Incêndio Florestal do Núcleo de Geotecnologias (NGEO/IDEFLOR-Bio) integra detecções de anomalias térmicas dos satélites polares de alta resolução espacial (VIIRS e MODIS) e geoestacionários de alta frequência temporal (GOES-16 ABI), complementados pela base aberta do INPE Queimadas. O motor espacial consolida ocorrências sobrepostas entre sensores em um raio de até 6 horas sem descarte de evidências, realiza cruzamento com os limites das 29 UCs estaduais, zonas de amortecimento e zoneamento literal dos planos de manejo, e roteia alertas objetivos diretamente à Gerência Regional responsável. O sistema opera sob o princípio de <strong>instrumento objetivo, não instrução normativa</strong>: preserva a incerteza física do pixel orbital, não descarta detecções isoladas em silêncio e entrega coordenadas de campo em WGS 84 e UTM SIRGAS 2000.
           </p>
         </section>
 
@@ -621,7 +621,7 @@
         <h2 id="sec-4">4. Metodologia de Fusão Espaço-Temporal</h2>
         <h3>4.1 Fusão Multi-Sensor e Deduplicação</h3>
         <p>
-          Quando dois satélites (como NOAA-20 e Aqua) registram o mesmo fogo em horários próximos, são gerados múltiplos registros no banco. Para agrupar o evento sem descartar os dados originais, o pipeline aplica o critério de sobreposição espacial e temporal calibrado empiricamente (D-013):
+          Quando dois satélites (como NOAA-20 e Aqua) registram o mesmo fogo em horários próximos, são gerados múltiplos registros no banco. Para agrupar o evento sem descartar os dados originais, o pipeline aplica o critério de sobreposição espacial e temporal calibrado empiricamente:
         </p>
         <div class="formula">
           |t<sub>1</sub> - t<sub>2</sub>| ≤ 6 horas &nbsp;&nbsp;e&nbsp;&nbsp; dist(p<sub>1</sub>, p<sub>2</sub>) ≤ max(raio_pixel<sub>1</sub>, raio_pixel<sub>2</sub>)
@@ -696,7 +696,7 @@
 
             <!-- Notas de Rodapé da Figura -->
             <text x="220" y="132" font-size="11" fill="var(--mudo)">• <strong>243 zonas:</strong> polígonos que interceptam e qualificam perfeitamente as 20 UCs com zoneamento ativo.</text>
-            <text x="220" y="152" font-size="11" fill="var(--mudo)">• <strong>9 zonas em vermelho (3,6%):</strong> inconsistência cartográfica externa (polígonos fora do limite da UC ou sem geometria), listadas em DIVERGENCIA_ZONAS_DGMUC.md.</text>
+            <text x="220" y="152" font-size="11" fill="var(--mudo)">• <strong>9 zonas em vermelho (3,6%):</strong> inconsistência cartográfica na malha vetorial de origem (polígonos fora do limite da UC ou sem geometria), registradas para saneamento técnico pela DGMUC.</text>
             <text x="220" y="172" font-size="11" fill="var(--mudo)">• <strong>9 UCs sem zona:</strong> alertas continuam sendo emitidos normalmente, declarando a ausência de zoneamento.</text>
           </svg>
           <div class="caption">
@@ -740,7 +740,7 @@
         <!-- SEÇÃO 7 (NOVO VISUAL SHAP WATERFALL) -->
         <h2 id="sec-7">7. Interpretabilidade e Risco de Ignição (TreeSHAP / XAI)</h2>
         <p>
-          Em observância à decisão <strong>D-006</strong> e à regra de ouro <strong>D-011 (Instrumento, não instrução)</strong>, o sistema rejeita modelos opacos ("caixa-preta"). Cada avaliação preventiva da Frente A é acompanhada da <strong>decomposição aditiva factual</strong> dos fatores biofísicos e territoriais que geraram a elevação de risco naquela unidade específica.
+          Em observância à diretriz de transparência e foco operacional estrito, o sistema rejeita modelos opacos ("caixa-preta"). Cada avaliação preventiva da Frente A é acompanhada da <strong>decomposição aditiva factual</strong> dos fatores biofísicos e territoriais que geraram a elevação de risco naquela unidade específica.
         </p>
 
         <div class="card" style="margin: 16px 0;">
