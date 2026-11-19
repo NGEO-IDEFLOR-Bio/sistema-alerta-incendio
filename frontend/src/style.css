@@ -365,6 +365,35 @@ body {
   border-bottom: 1px solid var(--borda);
 }
 
+.filtros-topo {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.filtros-topo select {
+  flex: 1;
+}
+
+.btn-zerar-filtros {
+  background: var(--bg-elevated);
+  border: 1px solid var(--borda);
+  color: var(--mudo);
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-size: 11px;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.btn-zerar-filtros:hover {
+  border-color: var(--acento);
+  color: var(--texto);
+  background: var(--borda);
+}
+
 .filtros-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -682,6 +711,54 @@ body {
 
 .entrega-item:last-child {
   border-bottom: none;
+}
+
+.shap-driver-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--borda);
+}
+
+.shap-driver-row:last-child {
+  border-bottom: none;
+}
+
+.shap-driver-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-family: var(--font-mono);
+}
+
+.shap-feat-nome {
+  color: var(--texto);
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shap-feat-val {
+  color: var(--acento);
+  font-weight: 700;
+}
+
+.shap-bar-bg {
+  width: 100%;
+  height: 4px;
+  background: var(--bg-elevated);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.shap-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--acento), var(--sev-critica));
+  transition: width 0.3s ease;
 }
 
 /* Mapa */

@@ -962,6 +962,26 @@ function baixarArquivo(nome, conteudo, mime) {
   URL.revokeObjectURL(url);
 }
 
+function formatarShapRows(drivers) {
+  if (!drivers || drivers.length === 0) return "";
+  const maxShap = Math.max(...drivers.map((d) => Math.abs(Number(d.mean_shap) || 0)), 0.5);
+  return drivers
+    .map((d) => {
+      const val = Number(d.mean_shap) || 0;
+      const pct = Math.min(100, Math.max(8, Math.round((Math.abs(val) / maxShap) * 100)));
+      const sinal = val >= 0 ? "+" : "";
+      return `
+        <div class="shap-driver-row">
+          <div class="shap-driver-header">
+            <span class="shap-feat-nome" title="${d.feature}">${d.feature}</span>
+            <span class="shap-feat-val">${sinal}${val.toFixed(3)}</span>
+          </div>
+          <div class="shap-bar-bg"><div class="shap-bar-fill" style="width: ${pct}%"></div></div>
+        </div>`;
+    })
+    .join("");
+}
+
 function mostrarDetalheAlerta(a, opcoes = {}) {
   alertaAtivoId = a.id;
   if (window.innerWidth <= 980) abrirPainelDir();
@@ -1044,12 +1064,7 @@ function mostrarDetalheAlerta(a, opcoes = {}) {
         }
         shapBox.innerHTML =
           `<div class="serie-titulo">Risco ignição (SHAP · ${data.versao_modelo ?? "v1"} · ${data.ref_date ?? "-"})</div>` +
-          drivers
-            .map(
-              (d) =>
-                `<div class="entrega-item"><span>${d.feature}</span><span>${Number(d.mean_shap).toFixed(3)}</span></div>`
-            )
-            .join("");
+          formatarShapRows(drivers);
       })
       .catch(() => {
         shapBox.innerHTML = `<div class="serie-titulo">Risco ignição (SHAP local)</div><div class="vazio">indisponível</div>`;
@@ -1311,14 +1326,7 @@ function mostrarDetalheUc({ id, nome, gerencia }) {
         `<div class="vazio">perfil preventivo não modelado para esta unidade</div>`;
       return;
     }
-    box.innerHTML =
-      titulo + faixaHtml +
-      drivers
-        .map(
-          (d) =>
-            `<div class="entrega-item"><span>${d.feature}</span><span>${Number(d.mean_shap).toFixed(3)}</span></div>`
-        )
-        .join("");
+    box.innerHTML = titulo + faixaHtml + formatarShapRows(drivers);
   };
 
   fetch(`${API}/risco/ucs/${id}`)
@@ -1467,6 +1475,36 @@ selGerenciaFiltro?.addEventListener("change", (e) => {
 
 ["f-severidade", "f-tipo", "f-fonte", "f-ordem"].forEach((id) => {
   document.getElementById(id)?.addEventListener("change", aplicarFiltros);
+});
+
+const btnZerarFiltros = document.getElementById("btn-zerar-filtros");
+btnZerarFiltros?.addEventListener("click", () => {
+  const gEl = document.getElementById("f-gerencia");
+  const sEl = document.getElementById("f-severidade");
+  const tEl = document.getElementById("f-tipo");
+  const foEl = document.getElementById("f-fonte");
+  const oEl = document.getElementById("f-ordem");
+  if (gEl) gEl.value = "";
+  if (sEl) sEl.value = "";
+  if (tEl) tEl.value = "";
+  if (foEl) foEl.value = "";
+  if (oEl) oEl.value = "recentes";
+  if (buscaInput) buscaInput.value = "";
+  fecharSugestoes();
+  atualizarPlaceholderBusca();
+
+  alertaAtivoId = null;
+  ucSelecionadaId = null;
+  if (mapaPronto) {
+    if (map.getLayer("ucs-selecionada")) map.setFilter("ucs-selecionada", ["==", ["get", "id"], -1]);
+    if (map.getLayer("alertas-selecionado")) map.setFilter("alertas-selecionado", ["==", ["get", "id"], ""]);
+    if (map.getSource("propagacao")) map.getSource("propagacao").setData(emptyFC());
+    if (map.getSource("dnbr")) map.getSource("dnbr").setData(emptyFC());
+  }
+  detalheEl.innerHTML = '<div class="vazio">selecione um alerta, foco ou UC</div>';
+
+  zoomParaGerencia("");
+  aplicarFiltros();
 });
 
 tempoInput.addEventListener("input", () => {
