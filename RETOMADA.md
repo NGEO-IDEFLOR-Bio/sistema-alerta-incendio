@@ -229,8 +229,10 @@
 - [x] Verificação: `node --check frontend/src/main.js` OK, `npm run lint` OK, `npm run build` OK, `ruff check/format` OK, zero emojis
 
 ### T10  -  Refinamento Metodológico, Interpretabilidade SHAP e Nomes Sociais (19/11/2026)  -  concluído
-- [x] Ajuste visual da Figura 6 em `frontend/public/docs.html`: layout reestruturado para viewBox 960x395 eliminando corte de texto à direita, com ordenação oficial por magnitude (|phi_i|)
-- [x] Nomes Sociais ("Family Friendly") adotados na documentação pública (`docs.html`), no gráfico SHAP e no HUD do dashboard (`frontend/src/main.js` via `NOMES_SOCIAIS_FEATURES`)
+- [x] Ajuste visual da Figura 6 em `frontend/public/docs.html`: layout reestruturado para viewBox 980x405 eliminando corte de texto à direita e sobreposição física na barra azul negativa (coluna de textos ancorada à direita em x=240, linha zero em x=360, respiro livre de 52px para o SHAP negativo)
+- [x] Fontes oficiais e auditáveis discriminadas explicitamente no gráfico e na tabela da Seção 7: CHIRPS (precipitação), SEMAS/IDEFLOR (concessões), MODIS LST (temperatura), DGMUC (bordas de UCs), MapBiomas (cobertura florestal e vegetação aberta) e ERA5-Land (secura do ar/VPD)
+- [x] Correção conceitual de "pasto em pousio": substituído com rigor por "Proximidade de Concessões Florestais" (`dist_concessao_m`), explicitando que o sistema não realiza classificação espectral ad-hoc de solo
+- [x] Nomes Sociais ("Family Friendly") sincronizados na documentação pública (`docs.html`), no gráfico SHAP e no HUD do dashboard (`frontend/src/main.js` via `NOMES_SOCIAIS_FEATURES`)
 - [x] Dicionário Técnico Completo de Variáveis & Nomes Sociais estruturado no repositório em `docs/INTERPRETABILIDADE.md`, correlacionando código computacional, nomes operacionais, fontes orbitais e dinâmica biofísica no Pará
 - [x] Verificação completa: `node --check frontend/src/main.js` OK, `npm run build` OK, `pytest -q` 108/108 testes OK, `ruff check .` OK
 

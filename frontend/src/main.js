@@ -964,7 +964,7 @@ function baixarArquivo(nome, conteudo, mime) {
 
 const NOMES_SOCIAIS_FEATURES = {
   chuva_30d_mm: "Déficit de Chuva",
-  dist_concessao_m: "Proximidade de Pastos",
+  dist_concessao_m: "Proximidade de Concessões",
   lst_dia_c: "Temperatura da Superfície",
   dist_borda_uc_m: "Proximidade da Borda",
   frac_floresta: "Cobertura Florestal Nativa",

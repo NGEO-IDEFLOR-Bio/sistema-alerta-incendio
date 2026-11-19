@@ -48,15 +48,17 @@ A tabela a seguir estabelece a equivalência canônica entre a nomenclatura inte
 
 | Variável Técnica (`feature`) | Nome Social ("Family Friendly") | Unidade | Sensor / Fonte | Resolução | Dinâmica de Risco e Significado Territorial no Pará |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `chuva_30d_mm` | **Déficit de Chuva** | mm (acumulado) | CHIRPS Daily (UCSB) | 5 km diário | Déficit severo de precipitação nos 30 dias anteriores. Causa dessecação profunda da serrapilheira na mata e amplia drasticamente a combustibilidade. |
-| `dist_concessao_m` | **Proximidade de Pastos / Concessões** | metros | IDEFLOR-Bio / SEMAS | Vetorial | Distância a concessões florestais, contratos de transição e áreas abertas. Correlaciona-se com maior circulação humana, pastos em pousio e combustível fino seco. |
-| `lst_dia_c` | **Temperatura da Superfície** | °C | MOD11A1 (Terra LST) | 1 km diário | Pico térmico da superfície diurna. Anomalias térmicas expressam estresse hídrico severo das copas florestais e dessecação de biomassa. |
-| `dist_borda_uc_m` | **Proximidade da Borda da UC** | metros | IDEFLOR-Bio / DGMUC | Vetorial | Distância ao perímetro da unidade. Faixas periféricas sofrem efeito de borda e forte pressão de queimas oriundas da Zona de Amortecimento. |
-| `frac_floresta` | **Cobertura Florestal Nativa** | % / proporção | MapBiomas / WorldCover | 10 m / 30 m | Percentual de cobertura por dossel florestal denso. Atua como escudo microclimático e amortecedor de umidade interna (**fator atenuante, SHAP negativo**). |
-| `vpd_kpa` | **Secura do Ar (VPD)** | kPa | ERA5-Land (ECMWF) | 9 km horário | Déficit de Pressão de Vapor d'água na atmosfera. Ar atmosférico seco extrai rapidamente a umidade da vegetação e acelera a taxa de alastramento. |
-| `declividade_deg` | **Declividade do Terreno** | graus | Copernicus GLO-30 | 30 m | Inclinação do relevo. Encostas aceleram a subida do fogo por pré-aquecimento convectivo das massas vegetais à frente. |
-| `frac_pastagem_arbustiva` | **Pastagem / Vegetação Arbustiva** | proporção | MapBiomas | 30 m | Proporção de gramíneas e vegetação secundária: combustível fino com altíssima inflamabilidade e velocidade de queima imediata. |
+| `chuva_30d_mm` | **Déficit de Chuva** | mm (acumulado) | CHIRPS Daily (UCSB) | 5 km diário | Déficit severo de precipitação nos 30 dias anteriores (satélite + pluviômetros). Causa dessecação profunda da serrapilheira na mata e amplia a combustibilidade. |
+| `dist_concessao_m` | **Proximidade de Concessões Florestais** | metros | SEMAS-PA / IDEFLOR-Bio | Vetorial | Distância euclidiana a polígonos oficiais de concessões florestais e contratos de manejo. Correlaciona-se com maior circulação humana, estradas de arraste e pressão nas bordas. |
+| `lst_dia_c` | **Temperatura da Superfície** | °C | MODIS LST (MOD11A1) | 1 km diário | Pico térmico da superfície diurna (Land Surface Temperature). Anomalias térmicas expressam estresse hídrico severo das copas florestais. |
+| `dist_borda_uc_m` | **Proximidade da Borda da UC** | metros | DGMUC / IDEFLOR-Bio | Vetorial | Distância ao perímetro oficial da unidade. Faixas periféricas sofrem efeito de borda e pressão de fogo oriunda da Zona de Amortecimento. |
+| `frac_floresta` | **Cobertura Florestal Nativa** | % / proporção | MapBiomas Amazônia | 30 m | Percentual de cobertura por dossel florestal contínuo. Atua como escudo microclimático e amortecedor de umidade interna (**fator atenuante, SHAP negativo**). |
+| `vpd_kpa` | **Secura do Ar (VPD)** | kPa | ERA5-Land (ECMWF) | 9 km horário | Déficit de Pressão de Vapor d'água na atmosfera. Ar atmosférico seco extrai rapidamente a umidade da vegetação viva e acelera a taxa de alastramento. |
+| `declividade_deg` | **Declividade do Terreno** | graus | Copernicus GLO-30 | 30 m | Inclinação do relevo via radar interferométrico. Encostas aceleram a subida do fogo por pré-aquecimento convectivo. |
+| `frac_pastagem_arbustiva` | **Pastagem / Vegetação Arbustiva** | proporção | MapBiomas Amazônia | 30 m | Proporção de gramíneas e vegetação secundária: combustível fino com altíssima inflamabilidade e velocidade de queima imediata. |
 | `nuvem_fracao_30d` | *(Nuisance feature - expurgada)* | proporção | MODIS / VIIRS | 1 km diário | Controle estatístico de detectabilidade dos satélites. **Não é exibida ao usuário** por não constituir fator ecológico de risco de solo. |
+
+> **Nota Metodológica sobre Cobertura do Solo:** O sistema **não realiza classificação espectral automatizada ad-hoc de satélite** para rotular fitofisionomias de solo em tempo real. Essa abordagem é notadamente sujeita a ruídos e falsos positivos na Amazônia. Em vez disso, o modelo consome as classes consolidadas e auditadas da **Rede MapBiomas** (série histórica validada por especialistas) agregadas para a malha territorial de 1 km.
 
 ### Visualização Oficial: SHAP Local Bar Plot
 
