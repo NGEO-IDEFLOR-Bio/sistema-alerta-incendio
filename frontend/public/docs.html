@@ -756,66 +756,84 @@
           </p>
         </div>
 
-        <!-- FIGURA 6: WATERFALL SHAP CHART VISUAL -->
+        <!-- FIGURA 6: LOCAL BAR PLOT DO SHAP (COM FEATURE ORDERING) -->
         <div class="fig">
-          <svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg">
-            <!-- Cabeçalho do Gráfico -->
-            <text x="20" y="26" font-size="12" font-weight="700" fill="var(--texto)">DECOMPOSIÇÃO SHAP LOCAL DE RISCO: APA TRIUNFO DO XINGU</text>
-            <text x="20" y="44" font-size="10.5" fill="var(--mudo)">Modelo: GBDT / Frente A v1 · Base de Referência: Agosto/2026</text>
+          <svg viewBox="0 0 880 390" xmlns="http://www.w3.org/2000/svg">
+            <!-- Topo do Gráfico (Estilo SHAP Oficial) -->
+            <rect x="15" y="15" width="850" height="42" rx="6" fill="var(--bg-elev)" stroke="var(--borda)" stroke-width="1"/>
+            <text x="30" y="36" font-size="12" font-weight="800" fill="var(--texto)" letter-spacing="0.04em">LOCAL BAR PLOT (TreeSHAP) · APA TRIUNFO DO XINGU</text>
+            <text x="30" y="49" font-size="10" font-family="var(--font-mono)" fill="var(--mudo)">shap.plots.bar(shap_values[0], order=Explanation.argsort.flip)</text>
+            
+            <g transform="translate(620, 23)">
+              <rect x="0" y="0" width="110" height="26" rx="4" fill="rgba(244, 63, 94, 0.15)" stroke="#f43f5e" stroke-width="1"/>
+              <text x="55" y="17" text-anchor="middle" font-size="11" font-weight="800" fill="#f43f5e">f(x) = 0.038 ▲</text>
+            </g>
+            <g transform="translate(740, 23)">
+              <rect x="0" y="0" width="110" height="26" rx="4" fill="var(--bg)" stroke="var(--borda)" stroke-width="1"/>
+              <text x="55" y="17" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--mudo)">E[f(x)] = 0.0037</text>
+            </g>
 
-            <!-- Eixo e linhas guias -->
-            <line x1="280" y1="65" x2="280" y2="295" stroke="var(--borda-fina)" stroke-width="1.5" stroke-dasharray="4,4"/>
-            <line x1="160" y1="295" x2="840" y2="295" stroke="var(--mudo)" stroke-width="1.2"/>
-            <text x="280" y="312" text-anchor="middle" font-size="10" fill="var(--mudo)">Base (&phi;0 = 0.0037)</text>
-            <text x="440" y="312" text-anchor="middle" font-size="10" fill="var(--mudo)">+0.5</text>
-            <text x="600" y="312" text-anchor="middle" font-size="10" fill="var(--mudo)">+1.0</text>
-            <text x="760" y="312" text-anchor="middle" font-size="10" fill="var(--mudo)">+1.5</text>
-            <text x="200" y="312" text-anchor="middle" font-size="10" fill="var(--mudo)">-0.25</text>
+            <!-- Linhas de Grade e Eixo Zero -->
+            <line x1="380" y1="75" x2="380" y2="320" stroke="var(--texto)" stroke-width="1.8" opacity="0.6"/>
+            <line x1="260" y1="75" x2="260" y2="320" stroke="var(--borda)" stroke-width="1" stroke-dasharray="3,3"/>
+            <line x1="500" y1="75" x2="500" y2="320" stroke="var(--borda)" stroke-width="1" stroke-dasharray="3,3"/>
+            <line x1="620" y1="75" x2="620" y2="320" stroke="var(--borda)" stroke-width="1" stroke-dasharray="3,3"/>
 
-            <!-- Barra 1: chuva_30d_mm -->
-            <text x="260" y="86" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--texto)">chuva_30d_mm</text>
-            <rect x="280" y="72" width="172" height="20" rx="3" fill="var(--c5)" opacity="0.9"/>
-            <text x="460" y="86" font-size="11" font-weight="700" fill="var(--c5)">+0.537</text>
-            <text x="515" y="86" font-size="10.5" fill="var(--mudo)">Déficit hídrico severo nos 30d anteriores</text>
+            <!-- Item 1: chuva_30d_mm (+0.537) -->
+            <text x="235" y="103" text-anchor="end" font-size="11.5" font-family="var(--font-mono)" font-weight="700" fill="var(--texto)">chuva_30d_mm <tspan font-weight="400" fill="var(--mudo)">= 14 mm</tspan></text>
+            <rect x="380" y="88" width="215" height="22" rx="3" fill="#ff0051"/>
+            <text x="603" y="104" font-size="11.5" font-family="var(--font-mono)" font-weight="800" fill="#ff0051">+0.537</text>
+            <text x="665" y="103" font-size="11" fill="var(--mudo)">Déficit severo de precipitação nos 30 dias</text>
 
-            <!-- Barra 2: dist_concessao_m -->
-            <text x="260" y="122" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--texto)">dist_concessao_m</text>
-            <rect x="280" y="108" width="134" height="20" rx="3" fill="var(--c4)" opacity="0.9"/>
-            <text x="422" y="122" font-size="11" font-weight="700" fill="var(--c4)">+0.420</text>
-            <text x="477" y="122" font-size="10.5" fill="var(--mudo)">Proximidade a pastos em pousio / combustível fino</text>
+            <!-- Item 2: dist_concessao_m (+0.420) -->
+            <text x="235" y="141" text-anchor="end" font-size="11.5" font-family="var(--font-mono)" font-weight="700" fill="var(--texto)">dist_concessao_m <tspan font-weight="400" fill="var(--mudo)">= 450 m</tspan></text>
+            <rect x="380" y="126" width="168" height="22" rx="3" fill="#ff0051"/>
+            <text x="556" y="142" font-size="11.5" font-family="var(--font-mono)" font-weight="800" fill="#ff0051">+0.420</text>
+            <text x="665" y="141" font-size="11" fill="var(--mudo)">Proximidade a pastos em pousio / biomassa fina</text>
 
-            <!-- Barra 3: lst_dia_c -->
-            <text x="260" y="158" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--texto)">lst_dia_c</text>
-            <rect x="280" y="144" width="121" height="20" rx="3" fill="var(--c4)" opacity="0.9"/>
-            <text x="409" y="158" font-size="11" font-weight="700" fill="var(--c4)">+0.380</text>
-            <text x="464" y="158" font-size="10.5" fill="var(--mudo)">Pico térmico superficial diurno da vegetação</text>
+            <!-- Item 3: lst_dia_c (+0.380) -->
+            <text x="235" y="179" text-anchor="end" font-size="11.5" font-family="var(--font-mono)" font-weight="700" fill="var(--texto)">lst_dia_c <tspan font-weight="400" fill="var(--mudo)">= 39.8 °C</tspan></text>
+            <rect x="380" y="164" width="152" height="22" rx="3" fill="#ff0051"/>
+            <text x="540" y="180" font-size="11.5" font-family="var(--font-mono)" font-weight="800" fill="#ff0051">+0.380</text>
+            <text x="665" y="179" font-size="11" fill="var(--mudo)">Anomalia térmica de superfície / estresse da copa</text>
 
-            <!-- Barra 4: dist_borda_uc_m -->
-            <text x="260" y="194" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--texto)">dist_borda_uc_m</text>
-            <rect x="280" y="180" width="67" height="20" rx="3" fill="var(--c3)" opacity="0.9"/>
-            <text x="355" y="194" font-size="11" font-weight="700" fill="var(--c3)">+0.210</text>
-            <text x="410" y="194" font-size="10.5" fill="var(--mudo)">Pressão antrópica na faixa de amortecimento</text>
+            <!-- Item 4: dist_borda_uc_m (+0.210) -->
+            <text x="235" y="217" text-anchor="end" font-size="11.5" font-family="var(--font-mono)" font-weight="700" fill="var(--texto)">dist_borda_uc_m <tspan font-weight="400" fill="var(--mudo)">= 620 m</tspan></text>
+            <rect x="380" y="202" width="84" height="22" rx="3" fill="#ff0051"/>
+            <text x="472" y="218" font-size="11.5" font-family="var(--font-mono)" font-weight="800" fill="#ff0051">+0.210</text>
+            <text x="665" y="217" font-size="11" fill="var(--mudo)">Pressão de queima oriunda do entorno / borda</text>
 
-            <!-- Barra 5: vpd_kpa -->
-            <text x="260" y="230" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--texto)">vpd_kpa</text>
-            <rect x="280" y="216" width="53" height="20" rx="3" fill="var(--c3)" opacity="0.9"/>
-            <text x="341" y="230" font-size="11" font-weight="700" fill="var(--c3)">+0.165</text>
-            <text x="396" y="230" font-size="10.5" fill="var(--mudo)">Déficit de pressão de vapor (ar seco acelerando queima)</text>
+            <!-- Item 5: frac_floresta (-0.180, Atenuante / Barra Azul para a Esquerda) -->
+            <text x="235" y="255" text-anchor="end" font-size="11.5" font-family="var(--font-mono)" font-weight="700" fill="var(--texto)">frac_floresta <tspan font-weight="400" fill="var(--mudo)">= 0.82</tspan></text>
+            <rect x="308" y="240" width="72" height="22" rx="3" fill="#008bfb"/>
+            <text x="300" y="256" text-anchor="end" font-size="11.5" font-family="var(--font-mono)" font-weight="800" fill="#008bfb">-0.180</text>
+            <text x="665" y="255" font-size="11" fill="#008bfb">Dossel contínuo retém umidade (fator atenuante)</text>
 
-            <!-- Barra 6: frac_floresta (Atenuante negativo) -->
-            <text x="260" y="266" text-anchor="end" font-size="11.5" font-weight="600" fill="var(--texto)">frac_floresta</text>
-            <rect x="222" y="252" width="58" height="20" rx="3" fill="var(--c2)" opacity="0.9"/>
-            <text x="175" y="266" font-size="11" font-weight="700" fill="var(--c2)">-0.180</text>
-            <text x="396" y="266" font-size="10.5" fill="var(--c2)">Dossel contínuo e retenção de umidade interna (atenuante)</text>
+            <!-- Item 6: vpd_kpa (+0.165) -->
+            <text x="235" y="293" text-anchor="end" font-size="11.5" font-family="var(--font-mono)" font-weight="700" fill="var(--texto)">vpd_kpa <tspan font-weight="400" fill="var(--mudo)">= 3.2 kPa</tspan></text>
+            <rect x="380" y="278" width="66" height="22" rx="3" fill="#ff0051"/>
+            <text x="454" y="294" font-size="11.5" font-family="var(--font-mono)" font-weight="800" fill="#ff0051">+0.165</text>
+            <text x="665" y="293" font-size="11" fill="var(--mudo)">Déficit de pressão de vapor (ar seco desidratando liteira)</text>
 
-            <!-- Caixa de Resultado Final -->
-            <rect x="640" y="160" width="220" height="90" rx="8" fill="var(--bg-elev)" stroke="var(--c4)" stroke-width="1.6"/>
-            <text x="655" y="184" font-size="11" font-weight="700" fill="var(--mudo)">CLASSIFICAÇÃO PREVENTIVA</text>
-            <text x="655" y="210" font-size="16" font-weight="800" fill="var(--c4)">▲ RISCO ALTO</text>
-            <text x="655" y="234" font-size="10.5" fill="var(--texto)">P(ignição 30d): 3,8% · Score: 0.038</text>
+            <!-- Eixo Horizontal Inferior -->
+            <line x1="200" y1="320" x2="650" y2="320" stroke="var(--mudo)" stroke-width="1.2"/>
+            
+            <line x1="260" y1="320" x2="260" y2="326" stroke="var(--mudo)" stroke-width="1.2"/>
+            <text x="260" y="340" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--mudo)">-0.3</text>
+
+            <line x1="380" y1="320" x2="380" y2="328" stroke="var(--texto)" stroke-width="1.8"/>
+            <text x="380" y="340" text-anchor="middle" font-size="11" font-family="var(--font-mono)" font-weight="800" fill="var(--texto)">0.0</text>
+
+            <line x1="500" y1="320" x2="500" y2="326" stroke="var(--mudo)" stroke-width="1.2"/>
+            <text x="500" y="340" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--mudo)">+0.3</text>
+
+            <line x1="620" y1="320" x2="620" y2="326" stroke="var(--mudo)" stroke-width="1.2"/>
+            <text x="620" y="340" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--mudo)">+0.6</text>
+
+            <text x="425" y="362" text-anchor="middle" font-size="11" font-weight="700" fill="var(--texto)">+ SHAP value (impacto aditivo na probabilidade de ignição)</text>
           </svg>
           <div class="caption">
-            <strong>Figura 6.</strong> Decomposição aditiva TreeSHAP: cada variável territorial é ponderada individualmente no espaço de log-odds. As barras positivas elevam a probabilidade predita, enquanto a cobertura florestal atua como atenuante, entregando ao gestor a razão biofísica do alerta.
+            <strong>Figura 6.</strong> <em>Local Bar Plot</em> do SHAP com ordenação por magnitude decrescente (|&phi;<sub>i</sub>|). Barras em carmim/rosa (<span style="color:#ff0051; font-weight:700;">#ff0051</span>) expressam as variáveis que aumentam o risco de ignição; a barra em azul (<span style="color:#008bfb; font-weight:700;">#008bfb</span>) reflete a proteção do dossel florestal como fator atenuante.
           </div>
         </div>
 
