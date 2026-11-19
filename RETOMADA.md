@@ -234,6 +234,7 @@
 - [x] Correção conceitual de "pasto em pousio": substituído com rigor por "Proximidade de Concessões Florestais" (`dist_concessao_m`), explicitando que o sistema não realiza classificação espectral ad-hoc de solo
 - [x] Nomes Sociais ("Family Friendly") sincronizados na documentação pública (`docs.html`), no gráfico SHAP e no HUD do dashboard (`frontend/src/main.js` via `NOMES_SOCIAIS_FEATURES`)
 - [x] Dicionário Técnico Completo de Variáveis & Nomes Sociais estruturado no repositório em `docs/INTERPRETABILIDADE.md`, correlacionando código computacional, nomes operacionais, fontes orbitais e dinâmica biofísica no Pará
+- [x] Elaborado plano executivo para evolução do modelo preditivo em `docs/PLANO_FRENTE_A_V2.md` (substituição de variáveis indiretas por DETER, estradas/ramais, pastagens reais do MapBiomas e histórico de cicatrizes)
 - [x] Verificação completa: `node --check frontend/src/main.js` OK, `npm run build` OK, `pytest -q` 108/108 testes OK, `ruff check .` OK
 
 ### Bloqueadores / pendências não-operacionais
