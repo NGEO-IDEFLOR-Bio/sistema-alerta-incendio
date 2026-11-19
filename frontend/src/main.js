@@ -1620,16 +1620,19 @@ map.on("load", () => {
     .then((data) => {
       map.addSource("zonas", { type: "geojson", data });
       const antesDe = primeiraCamadaSuperior();
+      const visZonas = document.getElementById("lyr-zonas")?.checked ? "visible" : "none";
       map.addLayer({
         id: "zonas-fill",
         type: "fill",
         source: "zonas",
+        layout: { visibility: visZonas },
         paint: { "fill-color": "#14b8a6", "fill-opacity": 0.14 },
       }, antesDe);
       map.addLayer({
         id: "zonas-line",
         type: "line",
         source: "zonas",
+        layout: { visibility: visZonas },
         paint: { "line-color": "#14b8a6", "line-width": 1, "line-dasharray": [2, 2] },
       }, antesDe);
     })
