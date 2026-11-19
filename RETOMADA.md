@@ -219,7 +219,7 @@
 - [x] Timeline: janela ativa (`rect` de fundo fora/acento dentro), curva cheia atenuada como contexto e
       recorte ativo em acento via `clipPath`; rótulo `{nh}h ativas · {n} focos`; respeita fonte e gerência
 - [x] Verificação: `node --check frontend/src/main.js` e `npm run build` OK; zero emojis
-- [ ] `faixa_atual` não vem no payload de `/api/risco/ucs/{id}` — painel só exibe a faixa quando presente (#42)
+- [x] `faixa_atual` e `score` calculados e expostos em `/api/risco/ucs/{id}` — painel exibe a badge com símbolo e cor (#42)
 
 ### T9  -  Zoom territorial por gerência e sincronização de busca (18/11/2026)  -  concluído
 - [x] Sincronização bidirecional entre `#f-gerencia` e `#busca-uc`: selecionar gerência restringe sugestões de UC e atualiza o placeholder; selecionar UC via busca sincroniza o select da gerência correspondente e aplica filtros

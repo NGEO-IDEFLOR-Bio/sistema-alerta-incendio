@@ -70,7 +70,7 @@ npm run build
 # 1. API FastAPI (porta 8000)
 .\.venv\Scripts\uvicorn.exe ngeo.main:app --reload --port 8000
 
-# 2. Frontend MapLibre (Vite na porta 5173 com proxy /api -> 8000)
+# 2. Frontend MapLibre (Vite na porta 5174 com proxy /api -> 8000)
 cd frontend
 npm run dev
 

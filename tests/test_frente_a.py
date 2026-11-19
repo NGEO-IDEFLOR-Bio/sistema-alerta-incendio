@@ -53,6 +53,8 @@ def test_model_card_e_endpoints_risco() -> None:
     drv = obter_drivers_uc(card, 1)
     assert drv["uc_id"] == 1
     assert len(drv["top_drivers"]) > 0
+    assert drv["faixa_atual"] in {"baixo", "medio", "alto", "critico"}
+    assert drv["score"] is not None
 
     client = TestClient(create_app())
     r_mod = client.get("/api/risco/modelo")
@@ -61,7 +63,10 @@ def test_model_card_e_endpoints_risco() -> None:
 
     r_uc = client.get("/api/risco/ucs/1")
     assert r_uc.status_code == 200
-    assert r_uc.json()["uc_id"] == 1
+    res_uc = r_uc.json()
+    assert res_uc["uc_id"] == 1
+    assert res_uc["faixa_atual"] in {"baixo", "medio", "alto", "critico"}
+    assert res_uc["score"] is not None
 
 
 def test_renderizar_alerta_com_shap_drivers() -> None:

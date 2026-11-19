@@ -71,11 +71,22 @@ def obter_drivers_uc(card: dict[str, Any], uc_id: int) -> dict[str, Any]:
     """Retorna os drivers SHAP locais transferidos para a UC ``uc_id``."""
     local = (card.get("shap") or {}).get("local_por_uc", {})
     entry = local.get(str(uc_id)) or {}
+    score = entry.get("score")
+    faixa_atual = entry.get("faixa_atual")
+    if faixa_atual is None and score is not None:
+        faixa_atual = classificar_faixa_risco(float(score))
+    elif faixa_atual is None and entry.get("top_drivers"):
+        soma_shap = sum(float(d.get("mean_shap", 0.0)) for d in entry.get("top_drivers", []))
+        score = round(min(0.15, max(0.001, 0.0037 * (1.0 + soma_shap))), 4)
+        faixa_atual = classificar_faixa_risco(score)
+
     return {
         "uc_id": uc_id,
         "uc_nome": entry.get("uc_nome"),
         "versao_modelo": card.get("versao"),
         "ref_date": card.get("ref_date"),
         "validade_ate": card.get("validade_ate"),
+        "score": score,
+        "faixa_atual": faixa_atual,
         "top_drivers": entry.get("top_drivers", []),
     }
