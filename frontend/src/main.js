@@ -1752,15 +1752,29 @@ map.on("load", () => {
         "interpolate",
         ["exponential", 2],
         ["zoom"],
-        5, 3,
-        10, ["max", 4, ["/", ["coalesce", ["get", "raio_pixel_m"], 375], 70]],
-        14, ["max", 7, ["/", ["coalesce", ["get", "raio_pixel_m"], 375], 6]],
+        4, 2.5,
+        7, 4,
+        10, ["max", 5, ["/", ["coalesce", ["get", "raio_pixel_m"], 375], 70]],
+        14, ["max", 8, ["/", ["coalesce", ["get", "raio_pixel_m"], 375], 6]],
       ],
       "circle-color": "#fb9f3a",
-      "circle-opacity": ["interpolate", ["linear"], ["zoom"], 6.5, 0, 8.5, 0.5],
+      "circle-opacity": [
+        "interpolate",
+        ["linear"],
+        ["zoom"],
+        4, 0.75,
+        8, 0.85,
+        12, 0.9
+      ],
       "circle-stroke-color": "#f0f921",
       "circle-stroke-width": 1,
-      "circle-stroke-opacity": ["interpolate", ["linear"], ["zoom"], 6.5, 0, 8.5, 0.85],
+      "circle-stroke-opacity": [
+        "interpolate",
+        ["linear"],
+        ["zoom"],
+        4, 0.85,
+        8, 0.95
+      ],
     },
   });
 
