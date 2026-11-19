@@ -228,6 +228,12 @@
 - [x] Sincronização de promessas: `zoomParaGerencia` aguarda `Promise.all([ucsGeoPromise, ucsListaPromise])`
 - [x] Verificação: `node --check frontend/src/main.js` OK, `npm run lint` OK, `npm run build` OK, `ruff check/format` OK, zero emojis
 
+### T10  -  Refinamento Metodológico, Interpretabilidade SHAP e Nomes Sociais (19/11/2026)  -  concluído
+- [x] Ajuste visual da Figura 6 em `frontend/public/docs.html`: layout reestruturado para viewBox 960x395 eliminando corte de texto à direita, com ordenação oficial por magnitude (|phi_i|)
+- [x] Nomes Sociais ("Family Friendly") adotados na documentação pública (`docs.html`), no gráfico SHAP e no HUD do dashboard (`frontend/src/main.js` via `NOMES_SOCIAIS_FEATURES`)
+- [x] Dicionário Técnico Completo de Variáveis & Nomes Sociais estruturado no repositório em `docs/INTERPRETABILIDADE.md`, correlacionando código computacional, nomes operacionais, fontes orbitais e dinâmica biofísica no Pará
+- [x] Verificação completa: `node --check frontend/src/main.js` OK, `npm run build` OK, `pytest -q` 108/108 testes OK, `ruff check .` OK
+
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)
 - [x] #27  -  contrato do alerta sem texto instrutivo e sem `ref_plano` validado

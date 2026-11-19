@@ -40,17 +40,30 @@ O gestor da UC recebe apenas as variáveis com significado físico e ecológico 
 
 ---
 
-## 4. Dicionário das Principais Features e Dinâmica Territorial
+## 4. Dicionário Técnico de Variáveis e Nomes Sociais ("Family Friendly")
 
-| Variável | Fonte | Resolução | Dinâmica de Risco no Pará |
-| :--- | :--- | :--- | :--- |
-| `dist_concessao_m` | IDEFLOR-Bio / SEMAS | Vetorial | Menor distância a concessões e contratos de transição correlaciona-se com maior risco devido a pastos em pousio, biomassa seca acumulada e circulação antrópica. |
-| `dist_borda_uc_m` | IDEFLOR-Bio / DGMUC | Vetorial | Zonas de borda sofrem efeito de borda, pressão de fogo externo da Zona de Amortecimento e facilidade de acesso. |
-| `chuva_30d_mm` | CHIRPS Daily (UCSB) | 5 km | Déficit severo de precipitação nos 30 dias anteriores aumenta drásticamente o ressecamento do folhedo superficial. |
-| `vpd_kpa` | ERA5-Land (ECMWF) | 9 km | Déficit de Pressão de Vapor: ar seco retira umidade rapidamente do dossel e do solo. |
-| `lst_dia_c` | MOD11A1 (Terra LST) | 1 km | Temperatura da superfície terrestre; picos térmicos diurnos indicam estresse hídrico e alta susceptibilidade à queima. |
-| `frac_pastagem_arbustiva`| ESA WorldCover / MapBiomas | 10 m / 30 m | Proporção de cobertura de capim e vegetação secundária (combustível fino com rápida velocidade de propagação). |
-| `declividade_deg` | Copernicus GLO-30 (2024) | 30 m | Terrenos íngremes aceleram a propagação do fogo por pré-aquecimento do combustível à frente. |
+Para garantir que os gestores regionais e fiscais ambientais (que não possuem formação em ciência de dados ou física de sensores) compreendam de imediato a causa de uma elevação de risco, a camada de apresentação do sistema (painel HUD e documentação online) traduz as variáveis de código para **"Nomes Sociais"** autoexplicativos.
+
+A tabela a seguir estabelece a equivalência canônica entre a nomenclatura interna do código/banco e os nomes acessíveis ao usuário:
+
+| Variável Técnica (`feature`) | Nome Social ("Family Friendly") | Unidade | Sensor / Fonte | Resolução | Dinâmica de Risco e Significado Territorial no Pará |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `chuva_30d_mm` | **Déficit de Chuva** | mm (acumulado) | CHIRPS Daily (UCSB) | 5 km diário | Déficit severo de precipitação nos 30 dias anteriores. Causa dessecação profunda da serrapilheira na mata e amplia drasticamente a combustibilidade. |
+| `dist_concessao_m` | **Proximidade de Pastos / Concessões** | metros | IDEFLOR-Bio / SEMAS | Vetorial | Distância a concessões florestais, contratos de transição e áreas abertas. Correlaciona-se com maior circulação humana, pastos em pousio e combustível fino seco. |
+| `lst_dia_c` | **Temperatura da Superfície** | °C | MOD11A1 (Terra LST) | 1 km diário | Pico térmico da superfície diurna. Anomalias térmicas expressam estresse hídrico severo das copas florestais e dessecação de biomassa. |
+| `dist_borda_uc_m` | **Proximidade da Borda da UC** | metros | IDEFLOR-Bio / DGMUC | Vetorial | Distância ao perímetro da unidade. Faixas periféricas sofrem efeito de borda e forte pressão de queimas oriundas da Zona de Amortecimento. |
+| `frac_floresta` | **Cobertura Florestal Nativa** | % / proporção | MapBiomas / WorldCover | 10 m / 30 m | Percentual de cobertura por dossel florestal denso. Atua como escudo microclimático e amortecedor de umidade interna (**fator atenuante, SHAP negativo**). |
+| `vpd_kpa` | **Secura do Ar (VPD)** | kPa | ERA5-Land (ECMWF) | 9 km horário | Déficit de Pressão de Vapor d'água na atmosfera. Ar atmosférico seco extrai rapidamente a umidade da vegetação e acelera a taxa de alastramento. |
+| `declividade_deg` | **Declividade do Terreno** | graus | Copernicus GLO-30 | 30 m | Inclinação do relevo. Encostas aceleram a subida do fogo por pré-aquecimento convectivo das massas vegetais à frente. |
+| `frac_pastagem_arbustiva` | **Pastagem / Vegetação Arbustiva** | proporção | MapBiomas | 30 m | Proporção de gramíneas e vegetação secundária: combustível fino com altíssima inflamabilidade e velocidade de queima imediata. |
+| `nuvem_fracao_30d` | *(Nuisance feature - expurgada)* | proporção | MODIS / VIIRS | 1 km diário | Controle estatístico de detectabilidade dos satélites. **Não é exibida ao usuário** por não constituir fator ecológico de risco de solo. |
+
+### Visualização Oficial: SHAP Local Bar Plot
+
+Em conformidade com a biblioteca oficial `shap` (`shap.plots.bar(shap_values[0], order=Explanation.argsort.flip)`), as contribuições locais são ordenadas por magnitude decrescente de impacto absoluto ($|\phi_i|$).
+
+- **Barras em carmim/rosa (`#ff0051`)**: Fatores que aumentam a vulnerabilidade a fogo ($\phi_i > 0$).
+- **Barras em azul (`#008bfb`)**: Fatores atenuantes ($\phi_i < 0$), notadamente a cobertura florestal nativa contínua.
 
 ---
 

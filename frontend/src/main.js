@@ -962,6 +962,18 @@ function baixarArquivo(nome, conteudo, mime) {
   URL.revokeObjectURL(url);
 }
 
+const NOMES_SOCIAIS_FEATURES = {
+  chuva_30d_mm: "Déficit de Chuva",
+  dist_concessao_m: "Proximidade de Pastos",
+  lst_dia_c: "Temperatura da Superfície",
+  dist_borda_uc_m: "Proximidade da Borda",
+  frac_floresta: "Cobertura Florestal Nativa",
+  vpd_kpa: "Secura do Ar (VPD)",
+  declividade_deg: "Declividade do Terreno",
+  frac_pastagem_arbustiva: "Pastagem / Veg. Fina",
+  nuvem_fracao_30d: "Cobertura de Nuvens",
+};
+
 function formatarShapRows(drivers) {
   if (!drivers || drivers.length === 0) return "";
   const maxShap = Math.max(...drivers.map((d) => Math.abs(Number(d.mean_shap) || 0)), 0.5);
@@ -970,10 +982,11 @@ function formatarShapRows(drivers) {
       const val = Number(d.mean_shap) || 0;
       const pct = Math.min(100, Math.max(8, Math.round((Math.abs(val) / maxShap) * 100)));
       const sinal = val >= 0 ? "+" : "";
+      const rotuloAmigavel = NOMES_SOCIAIS_FEATURES[d.feature] || d.feature;
       return `
         <div class="shap-driver-row">
           <div class="shap-driver-header">
-            <span class="shap-feat-nome" title="${d.feature}">${d.feature}</span>
+            <span class="shap-feat-nome" title="${d.feature} (código técnico)">${rotuloAmigavel}</span>
             <span class="shap-feat-val">${sinal}${val.toFixed(3)}</span>
           </div>
           <div class="shap-bar-bg"><div class="shap-bar-fill" style="width: ${pct}%"></div></div>
