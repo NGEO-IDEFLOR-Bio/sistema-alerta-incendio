@@ -420,6 +420,56 @@ def alerta_propagacao(
     return simular_propagacao(req)
 
 
+@router.get("/propagacao/ativas")
+def listar_propagacoes_ativas(
+    session: Annotated[Session, Depends(get_session)],
+    horas: int = Query(48, ge=1, le=168),
+) -> dict:
+    limite = datetime.now(UTC) - timedelta(hours=horas)
+    stmt = (
+        select(
+            Alerta.id,
+            Alerta.uc_nome,
+            Alerta.severidade,
+            Alerta.n_focos,
+            func.ST_Y(Alerta.geom).label("lat"),
+            func.ST_X(Alerta.geom).label("lon"),
+        )
+        .where(Alerta.gerado_em >= limite)
+        .where(Alerta.tipo.in_(["PROPAGACAO", "FOCO_PROXIMO_UC"]))
+    )
+    rows = session.execute(stmt).all()
+    ucs = carregar_ucs_referencia()
+    features: list[dict] = []
+
+    for r in rows:
+        if r.lat is None or r.lon is None:
+            continue
+        params = ParametrosPropagacao(
+            vento_ms=4.0,
+            vento_origem_deg=90.0,
+            frp_mw=float(r.n_focos or 1) * 20.0,
+        )
+        horizontes = projetar_propagacao(
+            lat=float(r.lat),
+            lon=float(r.lon),
+            horizontes_horas=[6, 12, 24],
+            params=params,
+            ucs_geoms=ucs,
+        )
+        fc = horizontes_para_geojson(horizontes, params, float(r.lat), float(r.lon))
+        for feat in fc.get("features", []):
+            feat["properties"]["alerta_id"] = str(r.id)
+            feat["properties"]["uc_nome"] = r.uc_nome
+            feat["properties"]["severidade"] = r.severidade
+            features.append(feat)
+
+    return {
+        "type": "FeatureCollection",
+        "features": features,
+    }
+
+
 @router.post("/dnbr/avaliar")
 def avaliar_dnbr(req: RequisicaoDnbr) -> dict:
     res = confirmar_area_queimada(

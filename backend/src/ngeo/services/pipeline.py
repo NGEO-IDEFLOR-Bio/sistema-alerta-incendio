@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import uuid
 from datetime import UTC, datetime
@@ -20,7 +21,8 @@ from ngeo.core.config import get_settings
 from ngeo.db.base import build_engine, build_session_factory
 from ngeo.db.orm import Alerta, ConfigAlerta, Entrega, EventoFogo, Foco, FocoGrupo
 from ngeo.services.dedup import agrupar_focos
-from ngeo.services.delivery import criar_registro_padrao, entregar_alerta
+from ngeo.services.delivery import criar_registro_padrao, entregar_alerta, renderizar_alerta
+from ngeo.services.nowcast import avaliar_alerta_propagacao, estimar_parametros_locais
 from ngeo.services.rules import (
     carregar_regra_config,
     possivel_falso_positivo,
@@ -157,7 +159,8 @@ def persistir_pipeline(
 
         configs = session.query(ConfigAlerta).all()
         max_buffer = max(
-            [buffer_m] + [float(c.buffer_m) for c in configs if c.ativo and c.buffer_m is not None]
+            [buffer_m, 30000.0]
+            + [float(c.buffer_m) for c in configs if c.ativo and c.buffer_m is not None]
         )
 
         grupos = agrupar_focos(novos_focos, janela_horas=6.0)
@@ -222,7 +225,8 @@ def persistir_pipeline(
                     """
                     SELECT id, nome, gerencia_id,
                            ST_Intersects(geom, ST_GeomFromEWKT(:pt)) AS dentro,
-                           ST_Distance(geom::geography, ST_GeomFromEWKT(:pt)::geography) AS dist_m
+                           ST_Distance(geom::geography, ST_GeomFromEWKT(:pt)::geography) AS dist_m,
+                           ST_AsGeoJSON(geom) AS geom_json
                     FROM ucs
                     WHERE ST_DWithin(geom::geography, ST_GeomFromEWKT(:pt)::geography, :buf)
                     ORDER BY dentro DESC, dist_m ASC
@@ -233,14 +237,36 @@ def persistir_pipeline(
             ).first()
 
             if uc_hit is not None:
-                uc_id, uc_nome, gerencia_id, dentro, dist_m = uc_hit
+                uc_id, uc_nome, gerencia_id, dentro, dist_m, geom_json = uc_hit
                 regra = carregar_regra_config(configs, uc_id=uc_id)
-                if not dentro and float(dist_m) > regra.buffer_m:
-                    continue
-
-                tipo = "FOCO_EM_UC" if dentro else "FOCO_PROXIMO_UC"
                 n_f = len(grupo_focos)
                 noturno = any(f.dia_noite == "N" for f in grupo_focos)
+                frp_acumulado = sum(frps) if frps else None
+                tempo_impacto_h = None
+
+                if dentro:
+                    tipo = "FOCO_EM_UC"
+                    sev = severidade_por_n_focos(n_f)
+                else:
+                    # Avalia Frente B (nowcast de propagação com vento local)
+                    params_prop = estimar_parametros_locais(c_lat, c_lon, frp_mw=frp_acumulado)
+                    uc_geom_dict = {
+                        "id": uc_id,
+                        "nome": uc_nome,
+                        "geom": json.loads(geom_json) if geom_json else None,
+                    }
+                    alerta_prop = avaliar_alerta_propagacao(
+                        c_lat, c_lon, [uc_geom_dict], params=params_prop
+                    )
+                    if alerta_prop is not None:
+                        tipo = "PROPAGACAO"
+                        sev = alerta_prop["severidade"]
+                        tempo_impacto_h = alerta_prop["tempo_impacto_horas"]
+                    elif float(dist_m) <= regra.buffer_m:
+                        tipo = "FOCO_PROXIMO_UC"
+                        sev = severidade_por_n_focos(n_f)
+                    else:
+                        continue
 
                 zona_hit = session.execute(
                     text(
@@ -272,7 +298,7 @@ def persistir_pipeline(
                     primeira_hora=min(horas),
                     ultima_hora=max(horas),
                     frp_max=max(frps) if frps else None,
-                    frp_acumulado=sum(frps) if frps else None,
+                    frp_acumulado=frp_acumulado,
                     uc_id=uc_id,
                     distancia_uc_m=float(dist_m),
                 )
@@ -280,12 +306,31 @@ def persistir_pipeline(
                 session.flush()
                 resumo["eventos_criados"] += 1
 
-                sev = severidade_por_n_focos(n_f)
                 fp = possivel_falso_positivo(n_f, len(sensores), noturno)
                 conf = grupo_focos[0].confianca or "nominal"
                 zona_sigla = zona_hit[0] if zona_hit else None
                 zona_texto = zona_hit[1] if zona_hit else None
                 alerta_id = uuid.uuid4()
+
+                payload_alerta: dict[str, Any] = {
+                    "id": str(alerta_id),
+                    "uc_nome": uc_nome,
+                    "tipo": tipo,
+                    "severidade": sev,
+                    "confianca": conf,
+                    "possivel_falso_positivo": fp,
+                    "n_focos": n_f,
+                    "fontes_concordantes": sensores,
+                    "zona_sigla": zona_sigla,
+                    "zona_texto": zona_texto,
+                    "zona_disponivel": zona_hit is not None,
+                    "lat": c_lat,
+                    "lon": c_lon,
+                    "raio_pixel_m": grupo_focos[0].raio_pixel_m,
+                    "gerado_em": max(horas),
+                    "tempo_impacto_horas": tempo_impacto_h,
+                }
+                assunto, corpo = renderizar_alerta(payload_alerta)
 
                 alerta = Alerta(
                     id=alerta_id,
@@ -303,8 +348,8 @@ def persistir_pipeline(
                     zona_texto=zona_texto,
                     zona_disponivel=zona_hit is not None,
                     regra_id=tipo,
-                    titulo=f"{tipo} - {uc_nome}",
-                    mensagem=f"UC: {uc_nome} | Focos: {n_f} | Fontes: {', '.join(sensores)}",
+                    titulo=assunto,
+                    mensagem=corpo,
                     geom=from_shape(Point(c_lon, c_lat), srid=4326),
                     janela_ini=min(horas),
                     janela_fim=max(horas),
@@ -314,24 +359,8 @@ def persistir_pipeline(
                 resumo["alertas_criados"] += 1
 
                 if entregar and registro_canais is not None and regra.destinatarios:
-                    payload: dict[str, Any] = {
-                        "id": str(alerta_id),
-                        "uc_nome": uc_nome,
-                        "tipo": tipo,
-                        "severidade": sev,
-                        "confianca": conf,
-                        "possivel_falso_positivo": fp,
-                        "n_focos": n_f,
-                        "fontes_concordantes": sensores,
-                        "zona_sigla": zona_sigla,
-                        "zona_texto": zona_texto,
-                        "lat": c_lat,
-                        "lon": c_lon,
-                        "raio_pixel_m": grupo_focos[0].raio_pixel_m,
-                        "gerado_em": max(horas).isoformat(),
-                    }
                     resultados = entregar_alerta(
-                        payload,
+                        payload_alerta,
                         list(regra.canais),
                         list(regra.destinatarios),
                         registro_canais,

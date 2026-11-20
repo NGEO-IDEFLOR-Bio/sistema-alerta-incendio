@@ -14,7 +14,7 @@ from ngeo.services.nowcast import (
     horizontes_para_geojson,
     projetar_propagacao,
 )
-from shapely.geometry import Polygon
+from shapely.geometry import MultiPolygon, Polygon
 
 
 def test_parametros_e_azimute() -> None:
@@ -149,3 +149,41 @@ def test_endpoints_propagacao() -> None:
     # GET /api/alertas/{id}/propagacao para ID inexistente retorna 404
     r_404 = client.get("/api/alertas/00000000-0000-0000-0000-000000000000/propagacao")
     assert r_404.status_code == 404
+
+    # GET /api/propagacao/ativas
+    fake_session.execute.return_value.all.return_value = []
+    res_ativas = client.get("/api/propagacao/ativas?horas=24")
+    assert res_ativas.status_code == 200
+    assert res_ativas.json()["type"] == "FeatureCollection"
+
+
+def test_interceptacao_uc_multipolygon() -> None:
+    # Testa UC em formato MultiPolygon (fragmentos/ilhas)
+    p1 = Polygon(
+        [(-52.25, -1.60), (-52.12, -1.60), (-52.12, -1.40), (-52.25, -1.40), (-52.25, -1.60)]
+    )
+    p2 = Polygon(
+        [(-52.35, -1.60), (-52.30, -1.60), (-52.30, -1.40), (-52.35, -1.40), (-52.35, -1.60)]
+    )
+    mp_uc = MultiPolygon([p1, p2])
+
+    uc_multi = {
+        "id": 101,
+        "nome": "Arquipélago Fluvial Teste",
+        "geom": mp_uc,
+    }
+    p_oeste = ParametrosPropagacao(
+        vento_ms=8.0,
+        vento_origem_deg=90.0,
+        taxa_base_kmh=0.4,
+    )
+    alerta_hit = avaliar_alerta_propagacao(
+        lat=-1.5,
+        lon=-52.0,
+        ucs_geoms=[uc_multi],
+        params=p_oeste,
+    )
+    assert alerta_hit is not None
+    assert alerta_hit["tipo"] == "PROPAGACAO"
+    assert alerta_hit["uc_id"] == 101
+    assert alerta_hit["tempo_impacto_horas"] in [12, 24]
