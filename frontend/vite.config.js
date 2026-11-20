@@ -1,12 +1,9 @@
 import { defineConfig } from "vite";
+import { fileURLToPath } from "node:url";
 
 export default defineConfig({
   server: {
-    port: 5173,
-    watch: {
-      usePolling: true,
-      interval: 1000,
-    },
+    port: 5174,
     proxy: {
       "/api": {
         target: "http://localhost:8000",
@@ -14,5 +11,13 @@ export default defineConfig({
       },
     },
   },
-  build: { outDir: "dist" },
+  build: {
+    outDir: "dist",
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL("./index.html", import.meta.url)),
+        docs: fileURLToPath(new URL("./docs.html", import.meta.url)),
+      },
+    },
+  },
 });
