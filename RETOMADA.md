@@ -247,9 +247,12 @@
 - [x] Nomes sociais das novas features no HUD (`dist_deter_60d_m`, `dist_pastagem_m`, `dist_estradas_m`, `tempo_desde_fogo_anos`)
 - [x] Verificação: `pytest -q` OK, `ruff check/format` OK, `npm run lint` e `npm run build` OK
 
-### T12 - Dependabot do frontend (20/11/2026) - em andamento
+### T12 - Dependabot do frontend (20/11/2026) - concluído
 - [x] Vite 5.4.21 → 7.3.8 (`devDependencies`), `package-lock.json` regenerado; resolve os 8 alertas de escopo `development` (#51)
-- [ ] MapLibre GL JS 4.7.1 → 6.x (alerta crítico de runtime GHSA-jrc7-96c5-q579)
+- [x] MapLibre GL JS 4.7.1 → 6.19.0 (runtime): alerta crítico GHSA-jrc7-96c5-q579 / CVE-2026-85061 resolvido; import passou a namespace (`import * as maplibregl`) e o worker ESM é registrado via `setWorkerUrl(...?worker&url)`
+- [x] Regressão em Chrome headless sobre o build estático com API simulada: basemaps (tema e satélite), heatmap, `focos-circle`, `alertas-simbolo` com ◆ ▲ ◈ ◇, destaque de UC, painel com minigráfico/SHAP/dNBR, timeline e clique no scrubber
+- [x] `.github/dependabot.yml`: npm do frontend semanal, minor/patch agrupados, majors em PRs separados
+- [x] `npm run lint` e `npm run build` OK; `pytest -q` e `ruff check/format` OK
 
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)

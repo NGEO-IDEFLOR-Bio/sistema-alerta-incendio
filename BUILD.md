@@ -116,3 +116,8 @@ celery -A ngeo.workers.celery_app beat -l info
    estratégia de reparo); em SQL, a carga completa leva ~28 s.
 10. **`ST_MakeValid` custa ~21 s** nas 252 zonas  -  é o custo dominante da carga. Não
    repetir por par de geometria.
+11. **MapLibre GL JS 6 é ESM-only e não acha o worker sozinho no Vite.** O `main.js`
+    usa `import * as maplibregl` e `setWorkerUrl(workerUrl)` com
+    `maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url`. Sem essas duas linhas o
+    worker vira 404 (`Worker failed to load`) e o mapa abre cinza, sem erro de build.
+    O worker é emitido como asset (`maplibre-gl-worker-*.js`) no `dist/`.
