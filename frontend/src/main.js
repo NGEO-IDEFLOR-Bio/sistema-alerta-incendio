@@ -1,5 +1,10 @@
 import "maplibre-gl/dist/maplibre-gl.css";
-import maplibregl from "maplibre-gl";
+import * as maplibregl from "maplibre-gl";
+import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+
+// v6 é ESM-only: o worker é carregado por URL própria (setup oficial do Vite).
+// Sem isso o navegador procura o worker relativo ao pacote e o mapa não inicia.
+maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
 const API = import.meta.env.VITE_API_URL || "/api";
 
