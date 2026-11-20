@@ -92,6 +92,12 @@
 | **#49** | Holdout temporal da v2 | **pendente** | v1 tinha treino 2024–07/2026 → teste 08/2026; v2 usa apenas a estação seca de 2026 (LULC 2025 e fogo até 2025, sem vazamento temporal) |
 | **#50** | `frac_sobreposicao_car` ausente | **pendente** | Base SICAR/SEMAS não acessível; a coluna existe como ausente declarada, nunca imputada |
 
+## Dependências do frontend (Dependabot, 20/11/2026)
+
+| # | Issue | Status | Nota |
+| :--- | :--- | :--- | :--- |
+| **#51** | 9 alertas abertos do Dependabot no frontend | **parcial** | **Vite 5.4.21 → 7.3.8** (dev, não vai ao bundle): resolve os 8 alertas de `vite` (GHSA-587h-7wmj-h5pm, GHSA-fx2h-pf6j-xcff, GHSA-v6wh-96g9-6wx3, GHSA-698v-4r3x-3vcv, GHSA-r825-w8mm-5pxw, GHSA-rq7h-c2jc-7f22, GHSA-4w7w-66w2-5vf9, GHSA-9jrq-w75r-8gcw). **MapLibre 4.7.1 → pendente** (crítico GHSA-jrc7-96c5-q579 / CVE-2026-85061, runtime). Reachability do GitHub está `disabled`: a severidade é da advisory, não de análise de caminho no código |
+
 ## Descartado
 
 | # | Item | Status | Nota |

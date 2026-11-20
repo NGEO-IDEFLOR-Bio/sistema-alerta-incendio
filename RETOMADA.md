@@ -1,7 +1,7 @@
 # RETOMADA  -  estado atual e próximos passos
 
 > Entrada para retomar. Leia: `AGENTS.md` → este arquivo → `ISSUES.md` → `TAREFAS.md` → `BUILD.md`.
-> Atualizado: 20/11/2026 (T11 — modelo de risco de ignição v2 com DETER, pastagem MapBiomas, estradas e histórico de fogo).
+> Atualizado: 20/11/2026 (T12 — atualização de dependências do frontend e alertas do Dependabot).
 
 ## Estado atual
 
@@ -246,6 +246,10 @@
 - [x] `backend/artifacts/frente_a_model_card.json` v2 com schema da Seção 4 + camada de compatibilidade (29/29 UCs com drivers SHAP locais)
 - [x] Nomes sociais das novas features no HUD (`dist_deter_60d_m`, `dist_pastagem_m`, `dist_estradas_m`, `tempo_desde_fogo_anos`)
 - [x] Verificação: `pytest -q` OK, `ruff check/format` OK, `npm run lint` e `npm run build` OK
+
+### T12 - Dependabot do frontend (20/11/2026) - em andamento
+- [x] Vite 5.4.21 → 7.3.8 (`devDependencies`), `package-lock.json` regenerado; resolve os 8 alertas de escopo `development` (#51)
+- [ ] MapLibre GL JS 4.7.1 → 6.x (alerta crítico de runtime GHSA-jrc7-96c5-q579)
 
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)
