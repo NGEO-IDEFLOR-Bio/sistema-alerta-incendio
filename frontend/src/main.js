@@ -981,6 +981,7 @@ const NOMES_SOCIAIS_FEATURES = {
   dist_pastagem_m: "Proximidade de Pastagem",
   dist_estradas_m: "Proximidade de Estradas e Ramais",
   tempo_desde_fogo_anos: "Tempo desde a Última Queima",
+  frac_sobreposicao_car: "Sobreposição com Imóveis Rurais (CAR)",
 };
 
 function formatarShapRows(drivers) {

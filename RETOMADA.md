@@ -1,7 +1,7 @@
 # RETOMADA  -  estado atual e próximos passos
 
 > Entrada para retomar. Leia: `AGENTS.md` → este arquivo → `ISSUES.md` → `TAREFAS.md` → `BUILD.md`.
-> Atualizado: 20/11/2026 (T12 — atualização de dependências do frontend e alertas do Dependabot).
+> Atualizado: 20/11/2026 (T13 — integração da base SICAR/CAR na Frente A v2 e resolução da Issue #50).
 
 ## Estado atual
 
@@ -269,6 +269,16 @@
 - [x] Endpoint `GET /api/propagacao/ativas` implementado em `api/dados.py` para listar as plumas ativas das últimas 24–48h
 - [x] Frontend MapLibre GL JS: badge visual `.badge-propagacao` ("avanço previsto") na fila de alertas e renderização das camadas de pluma (`propagacao-fill` e `propagacao-line`) sincronizadas no detalhe do alerta
 - [x] Verificação completa: 110 testes unitários e de integração OK, ruff limpo, lint e Vite build OK (#52)
+
+### T15 - Frente A v2: Integração da Base Fundiária SICAR/CAR (20/11/2026) - concluído
+- [x] Extração e processamento da base fundiária do CAR do Pará (`sicar_imoveis_pa.geojson`, 390.811 imóveis rurais) a partir de `ver-o-car-api`
+- [x] Filtragem e projeção para EPSG:5880 sobre a área de influência das 29 UCs estaduais (375.526 imóveis selecionados)
+- [x] Geração de máscaras matriciais: `car_250m.tif` (250 m) e cálculo da fração contínua 1000 m via agregação 4x4 em `frac_car_1000m.tif`
+- [x] Amostragem e inclusão da feature `frac_sobreposicao_car` em `base_grid_v2.parquet` e `panel_v2.parquet` (134.086 células com sobreposição cadastral)
+- [x] `ml_fire.catalog`: feature promovida de `ausente_declarada` para `feature` ativa com proveniência documentada
+- [x] Retreinamento do modelo v2 e validação: Spatial Block CV (5 folds, embargo 5 km) com Recall@10% = 75,8% (baseline climático: 48,6%) e AUC-PR = 0,0260 (15,3x prevalência); Holdout Temporal agosto/2026 com Recall@10% = 71,6% e AUC-PR = 0,0329 (vs 0,08% do clima isolado)
+- [x] `frontend/src/main.js`: rótulo social `"Sobreposição com Imóveis Rurais (CAR)"` adicionado aos drivers SHAP
+- [x] Verificação completa: 25 testes no `ml-fire-alert` OK; 110 testes no `sistema_alerta_incendio` OK, ruff limpo, lint e Vite build OK (#50)
 
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)

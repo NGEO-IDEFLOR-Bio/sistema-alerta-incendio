@@ -90,7 +90,7 @@
 | **#47** | Card da Seção 4 quebrava `/api/risco/*` | **resolvido** | O card v2 carrega o schema canônico (`versao_modelo`, `metricas_validacao`, `top_drivers_ucs`) e aliases com os mesmos valores (`versao`, `metricas`, `shap.local_por_uc`); `services/frente_a.py` aceita as duas formas |
 | **#48** | Overpass público inviável para 29 UCs | **resolvido** | 429/504 e quedas no meio da coleta; substituído pelo extrato Geofabrik do Norte (OSM/ODbL, download determinístico) |
 | **#49** | Holdout temporal da v2 | **resolvido** | Treino 05..07/2026 (865k linhas, 672 pos) e teste 08/2026 (288k linhas, 1.290 pos): Recall@10% 73,1% vs 0,08% do clima isolado; AUC-PR 0,0322 vs 0,0036. Integrado no model card e no backend |
-| **#50** | `frac_sobreposicao_car` ausente | **pendente** | Base SICAR/SEMAS não acessível; a coluna existe como ausente declarada, nunca imputada |
+| **#50** | `frac_sobreposicao_car` ausente | **resolvido** (20/11/2026) | Base SICAR/SEMAS-PA (390.811 imóveis) extraída de `ver-o-car-api`, filtrada sobre o envelope das 29 UCs (375.526 imóveis), rasterizada a 250 m e agregada a 1 km (`frac_car_1000m.tif`). Coluna `frac_sobreposicao_car` preenchida em `base_grid_v2.parquet` e `panel_v2.parquet` (134.086 células com CAR). Modelo v2 retreinado com CV Espacial (Recall@10% = 75,8%, AUC-PR = 0,0260) e Holdout Temporal (Recall@10% = 71,6%, AUC-PR = 0,0329). Frontend atualizado com nome social amigável |
 
 ## Dependências do frontend (Dependabot, 20/11/2026)
 
