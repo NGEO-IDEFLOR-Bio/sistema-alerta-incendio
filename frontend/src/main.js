@@ -1392,6 +1392,7 @@ function renderLista() {
         <span class="badge-sev" style="color:${m.cor}">${m.ico} ${m.label}</span>
         <span class="alerta-tags">
           ${recente ? `<span class="badge-recente">recente</span>` : ""}
+          ${a.tipo === "PROPAGACAO" ? `<span class="badge-propagacao">avanço previsto</span>` : ""}
           ${a.possivel_falso_positivo ? `<span class="badge-fp">sinal isolado</span>` : ""}
         </span>
       </div>

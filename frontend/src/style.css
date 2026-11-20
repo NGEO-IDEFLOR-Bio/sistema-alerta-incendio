@@ -553,6 +553,19 @@ body {
   border: 1px solid rgba(234, 179, 8, 0.4);
 }
 
+.badge-propagacao {
+  font-size: 9px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(249, 115, 22, 0.15);
+  color: #f97316;
+  border: 1px solid rgba(249, 115, 22, 0.4);
+  text-transform: uppercase;
+}
+
 .alerta-uc {
   font-weight: 600;
   font-size: 12.5px;

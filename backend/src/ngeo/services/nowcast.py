@@ -16,10 +16,29 @@ from typing import Any
 
 import numpy as np
 from pyproj import Transformer
-from shapely.geometry import Point, Polygon, mapping, shape
+from shapely.geometry import MultiPolygon, Point, Polygon, mapping, shape
 
 CRS_WGS84 = "EPSG:4326"
 CRS_METRIC = "EPSG:5880"  # SIRGAS 2000 / Brazil Polyconic
+
+
+def _transformar_geom(geom: Any, transformer: Any) -> Polygon | MultiPolygon | None:
+    """Transforma geometria WGS84 para métrico (suporta Polygon e MultiPolygon)."""
+    if geom is None:
+        return None
+    try:
+        if hasattr(geom, "geoms"):
+            polys = [
+                Polygon([transformer(x, y) for x, y in p.exterior.coords])
+                for p in geom.geoms
+                if hasattr(p, "exterior")
+            ]
+            return MultiPolygon(polys) if polys else None
+        if hasattr(geom, "exterior"):
+            return Polygon([transformer(x, y) for x, y in geom.exterior.coords])
+    except Exception:
+        return None
+    return None
 
 
 @dataclass(frozen=True)
@@ -145,17 +164,13 @@ def projetar_propagacao(
             if raw_g:
                 try:
                     g_wgs = shape(raw_g) if isinstance(raw_g, dict) else raw_g
-                    coords_m = (
-                        [to_metric(x, y) for x, y in g_wgs.exterior.coords]
-                        if hasattr(g_wgs, "exterior")
-                        else None
-                    )
-                    if coords_m:
+                    g_m = _transformar_geom(g_wgs, to_metric)
+                    if g_m is not None:
                         ucs_metric.append(
                             {
                                 "id": u.get("id"),
                                 "nome": u.get("nome"),
-                                "geom_m": Polygon(coords_m),
+                                "geom_m": g_m,
                             }
                         )
                 except Exception:
@@ -313,3 +328,19 @@ def avaliar_alerta_propagacao(
             for h in horizontes
         ],
     }
+
+
+def estimar_parametros_locais(
+    lat: float,
+    lon: float,
+    frp_mw: float | None = None,
+) -> ParametrosPropagacao:
+    """Estima parâmetros de vento e propagação predominantes na Amazônia paraense."""
+    # Na Amazônia oriental/central (Pará), ventos alísios sopram de leste/sudeste (70° a 110°)
+    # com velocidade média típica de 3.5 a 4.5 m/s durante a estiagem
+    return ParametrosPropagacao(
+        vento_ms=4.0,
+        vento_origem_deg=90.0,
+        taxa_base_kmh=0.25,
+        frp_mw=frp_mw,
+    )

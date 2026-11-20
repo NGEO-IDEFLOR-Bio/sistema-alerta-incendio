@@ -98,6 +98,12 @@
 | :--- | :--- | :--- | :--- |
 | **#51** | 9 alertas abertos do Dependabot no frontend | **feito** (20/11/2026) | **Vite 5.4.21 → 7.3.8** (dev, não vai ao bundle): resolve GHSA-587h-7wmj-h5pm, GHSA-fx2h-pf6j-xcff, GHSA-v6wh-96g9-6wx3, GHSA-698v-4r3x-3vcv, GHSA-r825-w8mm-5pxw, GHSA-rq7h-c2jc-7f22, GHSA-4w7w-66w2-5vf9 e GHSA-9jrq-w75r-8gcw. **MapLibre GL JS 4.7.1 → 6.19.0** (runtime): resolve o crítico GHSA-jrc7-96c5-q579 / CVE-2026-85061. v6 é ESM-only e exige `setWorkerUrl` com `?worker&url` (ver BUILD.md, armadilha #11). Regressão em Chrome headless com API simulada: basemaps, heatmap, focos, os quatro símbolos (◆ ▲ ◈ ◇), destaque de UC, minigráfico, SHAP e timeline OK. `npm run lint` + `npm run build` OK; `pytest`/`ruff` OK. Reachability do GitHub está `disabled`: a severidade é da advisory, não de análise de caminho no código. Os 9 alertas foram **dispensados** via API em 20/11/2026 com reason `fix_started` porque o scan ainda mostrava o lockfile antigo (o dependency graph já reportava Vite 7.3.8 e MapLibre 6.19.0); o motivo e o commit `a853254` estão no `dismissed_comment`. No próximo scan eles fecham como corrigidos |
 
+## Frente B (Nowcast de Propagação - F7, 20/11/2026)
+
+| # | Issue | Status | Nota |
+| :--- | :--- | :--- | :--- |
+| **#52** | Nowcast de propagação determinístico e alerta de avanço (F7) | **feito** (20/11/2026) | Modelo elíptico clássico (Huygens/Alexander) em SIRGAS 2000 (EPSG:5880) suportando UCs MultiPolygon/Polygon; avaliação automática no pipeline de ingestão para focos externos com vento apontando para a UC (tempo de impacto ≤6h crítica, ≤12h alta, ≤24h média); endpoints `POST /api/propagacao/simular`, `GET /api/alertas/{id}/propagacao` e `GET /api/propagacao/ativas`; badge `.badge-propagacao` e renderização de pluma/seta no MapLibre GL JS |
+
 ## Descartado
 
 | # | Item | Status | Nota |

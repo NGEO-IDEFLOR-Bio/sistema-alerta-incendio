@@ -262,6 +262,14 @@
 - [x] `artifacts/frente_a_model_card.json` atualizado com o bloco `holdout_temporal` tanto no schema canônico quanto na camada de compatibilidade, sincronizado para `backend/artifacts/frente_a_model_card.json`
 - [x] Verificação completa: 25 testes no `ml-fire-alert` OK; 108 testes no `sistema_alerta_incendio` OK, ruff OK, lint OK e Vite build OK (#49)
 
+### T14 - Frente B: Nowcast de Propagação e Alerta de Avanço (20/11/2026) - concluído
+- [x] Motor matemático determinístico de propagação em `services/nowcast.py` atualizado com suporte completo a UCs `Polygon` e `MultiPolygon` em SIRGAS 2000 (EPSG:5880) e estimativa de parâmetros operacionais de vento da Amazônia oriental
+- [x] Integração no pipeline de ingestão (`services/pipeline.py`): grupos de focos externos em raio de até 30 km são avaliados contra as UCs via nowcast; focos com vento em direção à unidade geram alerta de `tipo="PROPAGACAO"` com severidade graduada (≤6h crítica, ≤12h alta, ≤24h média) e `tempo_impacto_horas` factual registrado
+- [x] Ficha Técnica e entrega multi-canal (`services/delivery.py`) incluem linha factual de alcance: `Alcance .... impacto estimado em ~N h` (D-009, D-011)
+- [x] Endpoint `GET /api/propagacao/ativas` implementado em `api/dados.py` para listar as plumas ativas das últimas 24–48h
+- [x] Frontend MapLibre GL JS: badge visual `.badge-propagacao` ("avanço previsto") na fila de alertas e renderização das camadas de pluma (`propagacao-fill` e `propagacao-line`) sincronizadas no detalhe do alerta
+- [x] Verificação completa: 110 testes unitários e de integração OK, ruff limpo, lint e Vite build OK (#52)
+
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)
 - [x] #27  -  contrato do alerta sem texto instrutivo e sem `ref_plano` validado
@@ -273,8 +281,8 @@
 
 ## Fora de escopo (agora)
 
-- Modelo de ML / SHAP (frente A)  -  repo próprio, fase F6.
-- Nowcast de propagação (frente B)  -  fase F7.
+- Modelo de ML / SHAP (frente A)  -  repo próprio `ml-fire-alert` (v2 + holdout temporal entregues).
+- Nowcast de propagação (frente B)  -  degrau 1 concluído; degrau 2 (Rothermel com fuel model ad-hoc) fica para pós-MVP.
 - **Portal público / landing page / scrollytelling  -  removido do plano** (D-011).
   Se um dia precisar, sai como artefato da frente A, fora do caminho crítico.
 - **Qualquer texto instrutivo no produto**  -  alerta, painel, relatório (D-011).

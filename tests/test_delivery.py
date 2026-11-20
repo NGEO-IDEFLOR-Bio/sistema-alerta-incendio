@@ -110,6 +110,18 @@ def test_renderizar_alerta_sem_termos_proibidos() -> None:
     assert "ref_plano" not in low
 
 
+def test_renderizar_alerta_propagacao() -> None:
+    alerta_prop = _alerta(
+        tipo="PROPAGACAO",
+        tempo_impacto_horas=6,
+        severidade="critica",
+    )
+    assunto, corpo = renderizar_alerta(alerta_prop)
+    assert "PROPAGAÇÃO ESTIMADA" in assunto
+    assert "CRITICA" in assunto
+    assert "impacto estimado em ~6 h" in corpo
+
+
 def test_webhook_canal_erro_url_invalida() -> None:
     canal = WebhookCanal(timeout=1)
     res = canal.enviar("http://127.0.0.1:1/nao-existe", "a", "b")
