@@ -252,6 +252,7 @@
 - [x] MapLibre GL JS 4.7.1 → 6.19.0 (runtime): alerta crítico GHSA-jrc7-96c5-q579 / CVE-2026-85061 resolvido; import passou a namespace (`import * as maplibregl`) e o worker ESM é registrado via `setWorkerUrl(...?worker&url)`
 - [x] Regressão em Chrome headless sobre o build estático com API simulada: basemaps (tema e satélite), heatmap, `focos-circle`, `alertas-simbolo` com ◆ ▲ ◈ ◇, destaque de UC, painel com minigráfico/SHAP/dNBR, timeline e clique no scrubber
 - [x] `.github/dependabot.yml`: npm do frontend semanal, minor/patch agrupados, majors em PRs separados
+- [x] 9 alertas dispensados via API com reason `fix_started` (scan do Dependabot ainda mostrava o lockfile antigo; o dependency graph já reportava as versões novas). Motivo e commit `a853254` registrados no `dismissed_comment`
 - [x] `npm run lint` e `npm run build` OK; `pytest -q` e `ruff check/format` OK
 
 ### Bloqueadores / pendências não-operacionais
