@@ -49,7 +49,8 @@ def test_model_card_e_endpoints_risco() -> None:
     settings = get_settings()
     card = carregar_model_card(Path(settings.frente_a_model_card))
     assert card is not None
-    assert card["versao"] == "v1"
+    versao = card.get("versao") or card.get("versao_modelo")
+    assert versao in {"v1", "v2"}
     drv = obter_drivers_uc(card, 1)
     assert drv["uc_id"] == 1
     assert len(drv["top_drivers"]) > 0
@@ -59,7 +60,7 @@ def test_model_card_e_endpoints_risco() -> None:
     client = TestClient(create_app())
     r_mod = client.get("/api/risco/modelo")
     assert r_mod.status_code == 200
-    assert r_mod.json()["versao"] == "v1"
+    assert r_mod.json()["versao"] == versao
 
     r_uc = client.get("/api/risco/ucs/1")
     assert r_uc.status_code == 200

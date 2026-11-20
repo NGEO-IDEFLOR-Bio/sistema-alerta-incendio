@@ -75,7 +75,7 @@ Quando um alerta ou uma UC é selecionado no mapa, o frontend consulta:
 `GET /api/risco/ucs/{uc_id}`
 
 Os valores são apresentados de forma sintética no card **Risco ignição (SHAP local)**:
-- Versão do modelo (`v1`) e data de referência do painel temporal.
+- Versão do modelo (`v1` ou `v2`) e data de referência do painel temporal.
 - Lista dos 3 a 5 fatores com maior valor absoluto de $\phi_i$, acompanhados da direção do impacto:
   - `+` (contribuição positiva: aumentou o risco de ignição).
   - `-` (contribuição negativa: reduziu o risco de ignição, ex.: chuva recente).
@@ -85,11 +85,33 @@ Os valores são apresentados de forma sintética no card **Risco ignição (SHAP
 
 ## 6. Integridade e Prevenção de Vazamento Espacial (Spatial Block CV)
 
-O documento [`backend/artifacts/frente_a_model_card.json`](file:///C:/Users/usuario/dev/sistema_alerta_incendio/backend/artifacts/frente_a_model_card.json) documenta formalmente o comparativo métrico que atesta a honestidade do modelo:
+O card da v1 mediu o custo do vazamento: `AUC-PR = 0.4046` com split aleatório de pixels contra `0.0083` com UCs inteiras retidas (prevalência 0,37%). A v2 mantém o protocolo e acrescenta **embargo de 5 km** na fronteira do bloco, porque UCs vizinhas compartilham borda e as distâncias a DETER/estradas são contínuas entre elas.
 
-1. **Validação Incorreta (Random CV sobre pixels)**:
-   - Apresenta `AUC-PR = 0.4046` enganosa devido à forte autocorrelação espacial entre células vizinhas de 1 km.
-2. **Validação Rigorosa do NGEO (Spatial Block CV por UC)**:
-   - UCs inteiras são retidas no conjunto de teste.
-   - `AUC-PR = 0.0083` (prevalência natural rara de 0.37%), capturando **30.39% das ignições reais nas 10% células de maior risco** (`Recall@10% = 0.3039`).
-   - Validação temporal estrita contra baseline climático demonstra que a inclusão das variáveis espaciais e antrópicas do IDEFLOR mais do que dobra a acurácia de detecção antecipada.
+Resultado v2 (5 folds, 1.154.428 células, 1.962 positivos, prevalência 0,17%, estação seca de 2026):
+
+- `AUC-PR` média por fold = **0,0272** (16× a prevalência), desvio entre folds 0,0237.
+- `Recall@10%` média por fold = **0,7378** contra **0,4860** do baseline só-clima.
+- Definição do card v1 (top-k global, recall por UC) = **0,4325** contra 0,3039 da v1 — comparável, mesmo protocolo.
+- `Recall@10%` com k dentro de cada UC = 0,4323 (15 UCs com positivos).
+- Drivers globais: `tempo_desde_fogo_anos`, `dist_estradas_m`, `dist_deter_60d_m`, `dist_pastagem_m` e `vpd_kpa`.
+
+> A curva de calibração agregada entre folds cobre prevalências de 0,02% a 0,9%; a leitura correta é por fold. O modelo completo supera o baseline climático em AUC-PR em todos os cinco folds.
+
+---
+
+## 7. Variáveis da v2 (DETER, pastagem, estradas e histórico de fogo)
+
+A v2 substitui aproximações indiretas (`dist_concessao_m`, `dist_contrato_transicao_m`) por vetores diretos de ignição e combustível. O contrato de features é o da Seção 4 do plano da Frente A v2.
+
+| Variável Técnica (`feature`) | Nome Social | Unidade | Fonte | Resolução | Mecânica |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `dist_deter_60d_m` | **Desmatamento Recente (DETER)** | metros | INPE / TerraBrasilis (DETER-Amz) | vetorial (máscara 250 m) | Distância ao corte raso detectado nos 60 dias anteriores à referência. |
+| `dist_pastagem_m` | **Proximidade de Pastagem** | metros | MapBiomas Coleção 11, classe 15 | 30 m (máscara 250 m) | Distância à borda de pastagem consolidada: combustível fino contínuo. |
+| `dist_estradas_m` | **Proximidade de Estradas e Ramais** | metros | OpenStreetMap (extrato Geofabrik, ODbL) | vetorial (máscara 250 m) | Distância à malha oficial e a ramais (`track`, `unclassified`). |
+| `tempo_desde_fogo_anos` | **Tempo desde a Última Queima** | anos | MapBiomas Fogo Coleção 5 | 30 m (agregado 1 km) | Anos desde a última cicatriz de queima; 40 = sem queima na série 1985–2025. |
+
+Variáveis auxiliares calculadas e mantidas no painel, fora do contrato do card: `area_deter_3km_ha` (soma de área DETER em raio de 3 km), `frac_pastagem` (fração da célula) e `frac_sobreposicao_car` (ausente: SICAR/SEMAS não acessível — declarada, não imputada).
+
+> **Correção de premissa:** o endpoint do plano (`deter-amz-nb:deter_amz`) não existe no GeoServer publicado; o namespace real é `deter-amz` e a data vem em `view_date`. Corte raso = `DESMATAMENTO_CR` + `DESMATAMENTO_VEG`; `DEGRADACAO` e `CS_*` não entram.
+
+> **Métrica de validação:** `recall_at_10pct` é a média por fold do recall nas 10% células de maior risco, com seleção por posto (não por limiar de probabilidade calibrada, que empata em degraus). `recall_at_10pct_por_uc` usa k dentro de cada UC; `recall_at_10pct_v1_style` reproduz a definição do card v1 (top-k global, recall por UC) para comparação direta.
