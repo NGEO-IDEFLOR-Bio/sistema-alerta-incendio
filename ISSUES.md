@@ -82,6 +82,16 @@
 | **#44** | Zoom territorial por gerência e sincronização com busca de UC | **feito** (18/11/2026) | Correção da recursão de `bboxGeometria` para polígonos/multipolígonos de 29/29 UCs; zoom territorial automático (`fitBounds`) ao selecionar gerência regional ou UC; sincronização bidirecional entre `#f-gerencia` e `#busca-uc` |
 | **#45** | Nomes sociais das features SHAP e ajuste de layout no docs | **feito** (19/11/2026) | Adoção de nomes sociais ("Family Friendly") em `docs.html`, no gráfico SHAP e no HUD (`frontend/src/main.js`); discriminação das fontes oficiais (CHIRPS, SEMAS, MODIS, MapBiomas, ERA5); eliminação da sobreposição física na barra azul negativa do SVG e correção conceitual da variável `dist_concessao_m` |
 
+## Frente A v2 (20/11/2026)
+
+| # | Issue | Status | Nota |
+| :--- | :--- | :--- | :--- |
+| **#46** | Namespace DETER do plano não existe | **resolvido** | `deter-amz-nb:deter_amz` devolve `Unknown namespace`; o publicado é `deter-amz:deter_amz`, com data em `view_date`. Corte raso = `DESMATAMENTO_CR` + `DESMATAMENTO_VEG` |
+| **#47** | Card da Seção 4 quebrava `/api/risco/*` | **resolvido** | O card v2 carrega o schema canônico (`versao_modelo`, `metricas_validacao`, `top_drivers_ucs`) e aliases com os mesmos valores (`versao`, `metricas`, `shap.local_por_uc`); `services/frente_a.py` aceita as duas formas |
+| **#48** | Overpass público inviável para 29 UCs | **resolvido** | 429/504 e quedas no meio da coleta; substituído pelo extrato Geofabrik do Norte (OSM/ODbL, download determinístico) |
+| **#49** | Holdout temporal da v2 | **pendente** | v1 tinha treino 2024–07/2026 → teste 08/2026; v2 usa apenas a estação seca de 2026 (LULC 2025 e fogo até 2025, sem vazamento temporal) |
+| **#50** | `frac_sobreposicao_car` ausente | **pendente** | Base SICAR/SEMAS não acessível; a coluna existe como ausente declarada, nunca imputada |
+
 ## Descartado
 
 | # | Item | Status | Nota |

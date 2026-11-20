@@ -972,6 +972,10 @@ const NOMES_SOCIAIS_FEATURES = {
   declividade_deg: "Declividade do Terreno",
   frac_pastagem_arbustiva: "Pastagem / Veg. Fina",
   nuvem_fracao_30d: "Cobertura de Nuvens",
+  dist_deter_60d_m: "Desmatamento Recente (DETER)",
+  dist_pastagem_m: "Proximidade de Pastagem",
+  dist_estradas_m: "Proximidade de Estradas e Ramais",
+  tempo_desde_fogo_anos: "Tempo desde a Última Queima",
 };
 
 function formatarShapRows(drivers) {

@@ -1,7 +1,7 @@
 # RETOMADA  -  estado atual e próximos passos
 
 > Entrada para retomar. Leia: `AGENTS.md` → este arquivo → `ISSUES.md` → `TAREFAS.md` → `BUILD.md`.
-> Atualizado: 18/11/2026 (T9 — zoom territorial por gerência regional, sincronização com busca de UC e correção de bbox GeoJSON).
+> Atualizado: 20/11/2026 (T11 — modelo de risco de ignição v2 com DETER, pastagem MapBiomas, estradas e histórico de fogo).
 
 ## Estado atual
 
@@ -236,6 +236,16 @@
 - [x] Dicionário Técnico Completo de Variáveis & Nomes Sociais estruturado no repositório em `docs/INTERPRETABILIDADE.md`, correlacionando código computacional, nomes operacionais, fontes orbitais e dinâmica biofísica no Pará
 - [x] Elaborado plano executivo para evolução do modelo preditivo em `docs/PLANO_FRENTE_A_V2.md` (substituição de variáveis indiretas por DETER, estradas/ramais, pastagens reais do MapBiomas e histórico de cicatrizes)
 - [x] Verificação completa: `node --check frontend/src/main.js` OK, `npm run build` OK, `pytest -q` 108/108 testes OK, `ruff check .` OK
+
+### T11 - Frente A v2: DETER, pastagem, estradas e histórico de fogo (20/11/2026) - concluído
+- [x] Extratores novos no `ml-fire-alert`: DETER-Amz (WFS TerraBrasilis, 60 d), pastagem MapBiomas classe 15, malha OSM/Geofabrik e MapBiomas Fogo (`tempo_desde_fogo_anos`)
+- [x] Distâncias vetoriais por máscara a 250 m + EDT (DETER, pastagem, estradas), com saturação em 50 km e `NaN` para fonte ausente
+- [x] Spatial Block CV por UC com **embargo de 5 km** e ranking pelo score bruto (probabilidade isotônica empata em degraus)
+- [x] Painel v2: 1.154.428 células, 1.962 positivos, 4 datas (estação seca de 2026); grade de 288.607 células
+- [x] Métricas: AUC-PR 0,0272 (média por fold) contra prevalência 0,0017; Recall@10% 0,7378 vs baseline climático 0,4860; definição do card v1 = 0,4325 (v1: 0,3039)
+- [x] `backend/artifacts/frente_a_model_card.json` v2 com schema da Seção 4 + camada de compatibilidade (29/29 UCs com drivers SHAP locais)
+- [x] Nomes sociais das novas features no HUD (`dist_deter_60d_m`, `dist_pastagem_m`, `dist_estradas_m`, `tempo_desde_fogo_anos`)
+- [x] Verificação: `pytest -q` OK, `ruff check/format` OK, `npm run lint` e `npm run build` OK
 
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)
