@@ -444,7 +444,8 @@
         <a class="sidebar-link" href="#sec-5">5. Cobertura e Zonas</a>
         <a class="sidebar-link" href="#sec-6">6. Leitura e Coordenadas</a>
         <a class="sidebar-link" href="#sec-7">7. Interpretabilidade TreeSHAP</a>
-        <a class="sidebar-link" href="#sec-8">8. Fontes e Referências</a>
+        <a class="sidebar-link" href="#sec-8">8. Reprodutibilidade e Governança</a>
+        <a class="sidebar-link" href="#sec-9">9. Fontes e Referências</a>
       </aside>
 
       <!-- Conteúdo Principal -->
@@ -902,7 +903,68 @@
         </div>
 
         <!-- SEÇÃO 8 -->
-        <h2 id="sec-8">8. Atribuição de Fontes e Referências</h2>
+        <h2 id="sec-8">8. Reprodutibilidade, Rastreabilidade e Governança de Dados</h2>
+        <p>
+          Em conformidade com as diretrizes do Núcleo de Geotecnologias (NGEO/IDEFLOR-Bio), todo o processo analítico e preditivo do sistema é regido por princípios estritos de <strong>rastreabilidade auditável, integridade criptográfica e reprodutibilidade científica</strong>, eliminando qualquer dependência de caixas-pretas ou heurísticas não documentadas.
+        </p>
+
+        <h3>8.1 Rastreabilidade em Três Níveis e Imutabilidade (SHA-256)</h3>
+        <p>
+          Para assegurar que qualquer predição ou análise territorial possa ser auditada retrospectivamente, a governança de dados opera em três níveis estruturados:
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Nível de Governança</th>
+              <th>Artefato Auditável</th>
+              <th>Mecanismo de Controle e Rastreamento</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Catálogo de Dados</strong></td>
+              <td><code>panel_v2_catalog.json</code> / <code>catalog.py</code></td>
+              <td>Cada arquivo de grade e painel temporal (Parquet) é carimbado com <em>hash</em> criptográfico SHA-256 e data de referência (<code>ref_date</code>). Qualquer alteração no conjunto de treinamento invalida o digest correspondente.</td>
+            </tr>
+            <tr>
+              <td><strong>2. Contrato do Modelo</strong></td>
+              <td><code>frente_a_model_card.json</code></td>
+              <td>Versionamento explícito do estimador, data de treinamento, hiperparâmetros ótimos, curvas de calibração isotônica e matriz de <em>drivers</em> locais por UC.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Bases Matriciais</strong></td>
+              <td>GeoTIFFs em <code>data/raw/</code></td>
+              <td>Rasters canônicos em projeção métrica oficial (SIRGAS 2000 / Brasil Policonica, EPSG:5880) com resolução documentada (250 m e 1.000 m).</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>8.2 Dinâmica Temporal e Escalas de Ingestão</h3>
+        <p>
+          O sistema separa os insumos territoriais de acordo com sua frequência de mutação física e institucional, evitando overhead de processamento desnecessário no tempo quase real:
+        </p>
+        <ul>
+          <li><strong>Detecção e Nowcast de Propagação (5 a 10 min):</strong> Processamento contínuo das anomalias térmicas (VIIRS, GOES-16 ABI, INPE) e cálculo da pluma de avanço determinística pelo vento horário.</li>
+          <li><strong>Condições Meteorológicas e Pressão Antrópica (Diário / Semanal):</strong> Ingestão de chuva acumulada (CHIRPS 30d), secura do ar (VPD/ERA5-Land) e alertas recentes de desmatamento (DETER-Amz 60d via WFS).</li>
+          <li><strong>Malha Fundiária / Cadastro Ambiental Rural (Quinzenal):</strong> Atualização da sobreposição com imóveis rurais (SICAR / SEMAS-PA) a cada 15 dias, carimbando nova data de referência e recalculando a fração contínua na grade sem necessidade de interrupção operacional.</li>
+          <li><strong>Uso do Solo e Topografia (Anual / Estático):</strong> Cobertura e transições históricas (MapBiomas Coleção Oficial) e modelo digital de elevação (Copernicus DEM 30 m).</li>
+        </ul>
+
+        <h3>8.3 Protocolo Científico Estrito (Sem Vazamento Espacial ou Temporal)</h3>
+        <p>
+          Para garantir que o desempenho do modelo reflita a capacidade real de generalização no campo, são aplicadas duas travas de validação estritas:
+        </p>
+        <ul>
+          <li><strong>Spatial Block CV com Embargo de 5 km:</strong> As UCs são particionadas em blocos espaciais estanques. Nenhuma célula situada a menos de 5 km da borda de partição de treino participa do conjunto de teste, neutralizando a autocorrelação espacial (células vizinhas com clima e relevo semelhantes). O modelo alcança <strong>Recall@10% = 75,8%</strong> (vs. 48,6% do baseline climático puro) e <strong>AUC-PR = 0,0260</strong> (15,3&times; a taxa de prevalência natural de 0,0017).</li>
+          <li><strong>Holdout Temporal Cego:</strong> O modelo treinado estritamente nos meses iniciais do período seco (maio a julho) é desafiado a prever os incêndios do auge da estiagem (agosto). Nesse teste estritamente cego, o modelo sustentou <strong>Recall@10% = 71,6%</strong> e <strong>AUC-PR = 0,0329</strong>, enquanto o índice exclusivamente meteorológico entrou em colapso (Recall@10% = 0,08%), comprovando empiricamente que a ignição na Amazônia depende fundamentalmente do vetor antrópico e da infraestrutura de acesso.</li>
+        </ul>
+
+        <div class="note">
+          <strong>Princípio de Isolamento e Rastreamento Operacional:</strong> Todo alerta emitido pelo sistema preserva o registro factual das fontes originais, hora exata de detecção de cada sensor, satélite orbital e geometria da pluma física calculada, assegurando que o gestor de campo receba um instrumento transparente e verificável de ponta a ponta.
+        </div>
+
+        <!-- SEÇÃO 9 -->
+        <h2 id="sec-9">9. Atribuição de Fontes e Referências</h2>
         <table>
           <thead>
             <tr>
