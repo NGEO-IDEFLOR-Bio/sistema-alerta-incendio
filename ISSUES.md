@@ -89,7 +89,7 @@
 | **#46** | Namespace DETER do plano não existe | **resolvido** | `deter-amz-nb:deter_amz` devolve `Unknown namespace`; o publicado é `deter-amz:deter_amz`, com data em `view_date`. Corte raso = `DESMATAMENTO_CR` + `DESMATAMENTO_VEG` |
 | **#47** | Card da Seção 4 quebrava `/api/risco/*` | **resolvido** | O card v2 carrega o schema canônico (`versao_modelo`, `metricas_validacao`, `top_drivers_ucs`) e aliases com os mesmos valores (`versao`, `metricas`, `shap.local_por_uc`); `services/frente_a.py` aceita as duas formas |
 | **#48** | Overpass público inviável para 29 UCs | **resolvido** | 429/504 e quedas no meio da coleta; substituído pelo extrato Geofabrik do Norte (OSM/ODbL, download determinístico) |
-| **#49** | Holdout temporal da v2 | **pendente** | v1 tinha treino 2024–07/2026 → teste 08/2026; v2 usa apenas a estação seca de 2026 (LULC 2025 e fogo até 2025, sem vazamento temporal) |
+| **#49** | Holdout temporal da v2 | **resolvido** | Treino 05..07/2026 (865k linhas, 672 pos) e teste 08/2026 (288k linhas, 1.290 pos): Recall@10% 73,1% vs 0,08% do clima isolado; AUC-PR 0,0322 vs 0,0036. Integrado no model card e no backend |
 | **#50** | `frac_sobreposicao_car` ausente | **pendente** | Base SICAR/SEMAS não acessível; a coluna existe como ausente declarada, nunca imputada |
 
 ## Dependências do frontend (Dependabot, 20/11/2026)

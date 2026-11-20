@@ -255,6 +255,13 @@
 - [x] 9 alertas dispensados via API com reason `fix_started` (scan do Dependabot ainda mostrava o lockfile antigo; o dependency graph já reportava as versões novas). Motivo e commit `a853254` registrados no `dismissed_comment`
 - [x] `npm run lint` e `npm run build` OK; `pytest -q` e `ruff check/format` OK
 
+### T13 - Frente A v2: Holdout Temporal e Contraste Climático (20/11/2026) - concluído
+- [x] Avaliação de holdout temporal formal implementada em `ml_fire.train_v2.avaliar_holdout_temporal`: treino nas janelas `2026-05-31` a `2026-07-31` (865.821 células, 672 positivos) e teste cego no auge da estiagem `2026-08-31` (288.607 células, 1.290 positivos)
+- [x] Modelo v2 atinge **Recall@10% = 0,7310** (73,1% dos incêndios de agosto identificados nos 10% de maior risco predito) e **AUC-PR = 0,0322** (7,2x a taxa base)
+- [x] Contraste contra o baseline puramente climático demonstra colapso do clima isolado no auge da estiagem (**Recall@10% = 0,0008** e **AUC-PR = 0,0036**), comprovando a tese de que perigo meteorológico puro não localiza ignições na Amazônia
+- [x] `artifacts/frente_a_model_card.json` atualizado com o bloco `holdout_temporal` tanto no schema canônico quanto na camada de compatibilidade, sincronizado para `backend/artifacts/frente_a_model_card.json`
+- [x] Verificação completa: 25 testes no `ml-fire-alert` OK; 108 testes no `sistema_alerta_incendio` OK, ruff OK, lint OK e Vite build OK (#49)
+
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)
 - [x] #27  -  contrato do alerta sem texto instrutivo e sem `ref_plano` validado
