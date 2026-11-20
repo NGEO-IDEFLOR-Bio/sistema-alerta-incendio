@@ -64,6 +64,12 @@ npm run lint
 npm run build
 ```
 
+> A nota metodológica é a **segunda entrada** do Vite (`frontend/docs.html`).
+> Em dev: `http://127.0.0.1:5174/docs.html`; no build: `dist/docs.html`.
+> Fontes self-hosted em `frontend/public/fonts/` (Rawline e JetBrains Mono, OFL)  -
+> não dependem de fonte instalada na máquina nem de CDN. Tokens únicos em
+> `frontend/src/tokens.css`; sistema em `docs/DESIGN.md`.
+
 ## Rodar o sistema
 
 ```powershell

@@ -252,11 +252,43 @@ let ucsBusca = [];
 let ucsBuscaCarregada = false;
 let sugestoesUc = [];
 let sugestaoAtiva = -1;
+let atualizadoEm = null;
 const ucsGeometrias = new Map();
 const cacheFocosGerencia = new Map();
 
 function emptyFC() {
   return { type: "FeatureCollection", features: [] };
+}
+
+function horaCurta(date = new Date()) {
+  return date.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+}
+
+function estadoLista({ titulo, texto, acao }) {
+  return `
+    <div class="estado-lista">
+      <div class="estado-titulo">${titulo}</div>
+      ${texto ? `<div class="estado-texto">${texto}</div>` : ""}
+      ${acao ? `<button class="btn-tentar" type="button" id="btn-recarregar">${acao}</button>` : ""}
+    </div>`;
+}
+
+function detalheOcioso() {
+  return `
+    <div class="ocioso">
+      <div class="ocioso-kicker">Cobertura do instrumento</div>
+      <div class="ocioso-grid">
+        <div class="ocioso-item"><strong>29</strong><span>UCs estaduais</span></div>
+        <div class="ocioso-item"><strong>9</strong><span>gerências regionais</span></div>
+        <div class="ocioso-item"><strong>4</strong><span>fontes orbitais</span></div>
+        <div class="ocioso-item"><strong>6 h</strong><span>janela de fusão</span></div>
+      </div>
+    </div>`;
+}
+
+function definirStatus(texto, estado) {
+  statusEl.textContent = texto;
+  statusEl.dataset.estado = estado;
 }
 
 map.on("mousemove", (e) => {
@@ -1375,7 +1407,8 @@ function renderLista() {
 
   listaEl.innerHTML = "";
   if (filtrados.length === 0) {
-    listaEl.innerHTML = `<div class="vazio">sem alertas no recorte</div>`;
+    const quando = atualizadoEm ? `atualizado ${horaCurta(atualizadoEm)}` : "aguardando resposta da API";
+    listaEl.innerHTML = estadoLista({ titulo: "Sem alertas no recorte", texto: `${filtrosAtuais().horas}h · ${quando}` });
     return;
   }
   filtrados.forEach((a) => {
@@ -1432,40 +1465,65 @@ function fmtIdade(iso) {
   return `${hrs}h`;
 }
 
-Promise.all([
-  fetch(`${API}/health`).then((r) => r.json()),
-  fetch(`${API}/frescor`).then((r) => r.json()).catch(() => []),
-  fetch(`${API}/fontes`).then((r) => r.json()).catch(() => []),
-])
-  .then(([d, frescor, fontesMeta]) => {
-    if (Array.isArray(fontesMeta)) {
-      fontesMeta.forEach((fm) => {
-        if (fm.fonte && fm.atribuicao_requerida) {
-          FONTE_ATRIBUICAO[fm.fonte] = fm.atribuicao_requerida;
-          if (fm.fonte === "NOAA_ABI_FDC") FONTE_ATRIBUICAO.GOES_ABI = fm.atribuicao_requerida;
-        }
-      });
-    }
-    const curto = { FIRMS_VIIRS: "VIIRS", FIRMS_MODIS: "MODIS", INPE_QUEIMADAS: "INPE", GOES_ABI: "GOES" };
-    const fStr = Array.isArray(frescor) && frescor.length > 0
-      ? " | " + frescor.map((f) => `${curto[f.fonte] || f.fonte}:${fmtIdade(f.ultima_aquisicao)}`).join(" ")
-      : "";
-    statusEl.textContent = `api: ${d.status ?? "ok"} · ${d.contagens?.alertas ?? 0} alertas · ${d.contagens?.focos ?? 0} focos${fStr}`;
-  })
-  .catch(() => {
-    statusEl.textContent = "api: offline";
-  });
+function carregarStatus() {
+  Promise.all([
+    fetch(`${API}/health`).then((r) => r.json()),
+    fetch(`${API}/frescor`).then((r) => r.json()).catch(() => []),
+    fetch(`${API}/fontes`).then((r) => r.json()).catch(() => []),
+  ])
+    .then(([d, frescor, fontesMeta]) => {
+      if (Array.isArray(fontesMeta)) {
+        fontesMeta.forEach((fm) => {
+          if (fm.fonte && fm.atribuicao_requerida) {
+            FONTE_ATRIBUICAO[fm.fonte] = fm.atribuicao_requerida;
+            if (fm.fonte === "NOAA_ABI_FDC") FONTE_ATRIBUICAO.GOES_ABI = fm.atribuicao_requerida;
+          }
+        });
+      }
+      const curto = { FIRMS_VIIRS: "VIIRS", FIRMS_MODIS: "MODIS", INPE_QUEIMADAS: "INPE", GOES_ABI: "GOES" };
+      const fStr = Array.isArray(frescor) && frescor.length > 0
+        ? " · " + frescor.map((f) => `${curto[f.fonte] || f.fonte}:${fmtIdade(f.ultima_aquisicao)}`).join(" ")
+        : "";
+      definirStatus(
+        `${d.status ?? "ok"} · ${d.contagens?.alertas ?? 0} alertas · ${d.contagens?.focos ?? 0} focos${fStr}`,
+        "ok",
+      );
+    })
+    .catch(() => {
+      definirStatus(`offline · ${horaCurta()}`, "offline");
+    });
+}
 
-fetch(`${API}/alertas?horas=168`)
-  .then((r) => r.json())
-  .then((alertas) => {
-    todosAlertas = Array.isArray(alertas) ? alertas : [];
-    popularSelectGerencias();
-    aplicarFiltros();
-  })
-  .catch(() => {
-    listaEl.innerHTML = `<div class="vazio">falha ao carregar alertas</div>`;
-  });
+function carregarAlertas() {
+  if (listaEl.querySelector(".estado-lista") === null) {
+    listaEl.innerHTML = estadoLista({ titulo: "Carregando alertas", texto: "aguardando resposta da API" });
+  }
+  fetch(`${API}/alertas?horas=168`)
+    .then((r) => r.json())
+    .then((alertas) => {
+      todosAlertas = Array.isArray(alertas) ? alertas : [];
+      atualizadoEm = new Date();
+      popularSelectGerencias();
+      aplicarFiltros();
+    })
+    .catch(() => {
+      listaEl.innerHTML = estadoLista({
+        titulo: "Fila indisponível",
+        texto: `sem resposta da API · ${horaCurta()}`,
+        acao: "tentar novamente",
+      });
+    });
+}
+
+listaEl.addEventListener("click", (e) => {
+  if (e.target.closest("#btn-recarregar")) {
+    carregarAlertas();
+    carregarStatus();
+  }
+});
+
+carregarStatus();
+carregarAlertas();
 
 fetch(`${API}/focos?limite=10000&horas=168`)
   .then((r) => r.json())
@@ -1490,7 +1548,7 @@ selGerenciaFiltro?.addEventListener("change", (e) => {
       if (map.getLayer("ucs-selecionada")) {
         map.setFilter("ucs-selecionada", ["==", ["get", "id"], -1]);
       }
-      detalheEl.innerHTML = '<div class="vazio">selecione um alerta, foco ou UC</div>';
+      detalheEl.innerHTML = detalheOcioso();
     }
   }
   fecharSugestoes();
@@ -1525,7 +1583,7 @@ btnZerarFiltros?.addEventListener("click", () => {
     if (map.getSource("propagacao")) map.getSource("propagacao").setData(emptyFC());
     if (map.getSource("dnbr")) map.getSource("dnbr").setData(emptyFC());
   }
-  detalheEl.innerHTML = '<div class="vazio">selecione um alerta, foco ou UC</div>';
+  detalheEl.innerHTML = detalheOcioso();
 
   zoomParaGerencia("");
   aplicarFiltros();
@@ -1562,18 +1620,48 @@ playBtn.addEventListener("click", () => {
 map.on("load", () => {
   mapaPronto = true;
 
+  // Enquadramento inicial no Pará  -  o instrumento nunca abre desorientado
+  const paraBounds = [
+    [-58.9, -10.0],
+    [-45.9, 2.3],
+  ];
+  const enquadrarPara = () => map.fitBounds(paraBounds, { padding: 24, duration: 0 });
+  enquadrarPara();
+  requestAnimationFrame(() => {
+    map.resize();
+    enquadrarPara();
+  });
+
+  const adicionarContornoEstado = (data, atribuicao = "") => {
+    if (map.getSource("estado")) return;
+    map.addSource("estado", { type: "geojson", data, attribution: atribuicao });
+    map.addLayer({
+      id: "estado-line",
+      type: "line",
+      source: "estado",
+      paint: { "line-color": "#8da2c4", "line-width": 1.8, "line-opacity": 0.85 },
+    });
+  };
+
   fetch(`${API}/estado/geojson`)
     .then((r) => r.json())
-    .then((data) => {
-      map.addSource("estado", { type: "geojson", data });
-      map.addLayer({
-        id: "estado-line",
-        type: "line",
-        source: "estado",
-        paint: { "line-color": "#64748b", "line-width": 1.6 },
-      });
-    })
-    .catch(() => {});
+    .then((data) => adicionarContornoEstado(data))
+    .catch(() =>
+      fetch("/geo/para-uf.geojson")
+        .then((r) => r.json())
+        .then((data) => {
+          adicionarContornoEstado(data, "IBGE · malha 2022");
+          if (!document.querySelector(".mapa-uf-rotulo")) {
+            const rotulo = document.createElement("div");
+            rotulo.className = "mapa-uf-rotulo";
+            rotulo.textContent = "Pará";
+            new maplibregl.Marker({ element: rotulo, anchor: "center" })
+              .setLngLat([-52.6, -4.4])
+              .addTo(map);
+          }
+        })
+        .catch(() => {}),
+    );
 
   fetch(`${API}/municipios/geojson`)
     .then((r) => r.json())
@@ -2056,7 +2144,9 @@ function atualizarBasemap() {
 
 function aplicarTema(t) {
   document.documentElement.dataset.theme = t;
-  temaBtn.innerHTML = t === "light" ? ICON_LUA : ICON_SOL;
+  const rotulo = t === "light" ? "Escuro" : "Claro";
+  temaBtn.innerHTML = `${t === "light" ? ICON_LUA : ICON_SOL}<span class="tema-txt">${rotulo}</span>`;
+  temaBtn.setAttribute("aria-label", `Alternar para tema ${t === "light" ? "escuro" : "claro"}`);
   localStorage.setItem("ngeo-tema", t);
   atualizarBasemap();
 }
@@ -2066,6 +2156,24 @@ temaBtn.addEventListener("click", () => {
   aplicarTema(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 });
 basemapSel.addEventListener("change", atualizarBasemap);
+
+// Legenda do mapa: recolhível, estado lembrado na sessão
+const legendaEl = document.getElementById("mapa-legenda");
+const legendaBtn = document.getElementById("mapa-legenda-btn");
+if (legendaEl && legendaBtn) {
+  const setLegenda = (aberta) => {
+    legendaEl.dataset.aberta = String(aberta);
+    legendaBtn.setAttribute("aria-expanded", String(aberta));
+    const seta = legendaBtn.querySelector(".mapa-legenda-seta");
+    if (seta) seta.textContent = aberta ? "−" : "+";
+  };
+  setLegenda(sessionStorage.getItem("ngeo-legenda") !== "fechada");
+  legendaBtn.addEventListener("click", () => {
+    const aberta = legendaEl.dataset.aberta !== "false";
+    setLegenda(!aberta);
+    sessionStorage.setItem("ngeo-legenda", aberta ? "fechada" : "aberta");
+  });
+}
 
 // ---------------------------------------------------------------------------
 // Auto-cadastro de destinatários de alerta (por UC + simulação WhatsApp)

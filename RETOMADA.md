@@ -1,7 +1,7 @@
 # RETOMADA  -  estado atual e próximos passos
 
 > Entrada para retomar. Leia: `AGENTS.md` → este arquivo → `ISSUES.md` → `TAREFAS.md` → `BUILD.md`.
-> Atualizado: 20/11/2026 (T13 — integração da base SICAR/CAR na Frente A v2 e resolução da Issue #50).
+> Atualizado: 20/11/2026 (T16 — fundação de identidade visual: fontes, tokens únicos, HUD e nota).
 
 ## Estado atual
 
@@ -178,7 +178,7 @@
 - [x] Camadas MapLibre nativas: heatmap Inferno, `focos-circle` escalado por `raio_pixel_m` + zoom, `alertas-circle` + anel `possivel_falso_positivo` + destaque selecionado, UCs/zonas
 - [x] Painel UC/Foco/Alerta: Decimal + UTM SIRGAS 2000, minigráfico 7d, entregas registradas, exportação Ficha (.txt) e GeoJSON; responsivo (gavetas mobile + popover de camadas)
 - [x] Scrubber temporal + play/pause sincronizados com o mapa + barra de frescor por fonte (`/api/frescor`)
-- [x] Documentação técnico-científica em `frontend/public/docs.html` com 5 figuras SVG
+- [x] Documentação técnico-científica em `frontend/docs.html` com 5 figuras SVG
 - [x] `scripts/run_pipeline.py`: execução pontual validada com coleta real (`FIRMS VIIRS` + `FIRMS MODIS` + `INPE Queimadas` → 6.016 leituras → 2.319 grupos → 176 eventos / 176 alertas)
 
 ### Frentes analíticas e avançadas (F6 a F8)
@@ -229,7 +229,7 @@
 - [x] Verificação: `node --check frontend/src/main.js` OK, `npm run lint` OK, `npm run build` OK, `ruff check/format` OK, zero emojis
 
 ### T10  -  Refinamento Metodológico, Interpretabilidade SHAP e Nomes Sociais (19/11/2026)  -  concluído
-- [x] Ajuste visual da Figura 6 em `frontend/public/docs.html`: layout reestruturado para viewBox 980x405 eliminando corte de texto à direita e sobreposição física na barra azul negativa (coluna de textos ancorada à direita em x=240, linha zero em x=360, respiro livre de 52px para o SHAP negativo)
+- [x] Ajuste visual da Figura 6 em `frontend/docs.html`: layout reestruturado para viewBox 980x405 eliminando corte de texto à direita e sobreposição física na barra azul negativa (coluna de textos ancorada à direita em x=240, linha zero em x=360, respiro livre de 52px para o SHAP negativo)
 - [x] Fontes oficiais e auditáveis discriminadas explicitamente no gráfico e na tabela da Seção 7: CHIRPS (precipitação), SEMAS/IDEFLOR (concessões), MODIS LST (temperatura), DGMUC (bordas de UCs), MapBiomas (cobertura florestal e vegetação aberta) e ERA5-Land (secura do ar/VPD)
 - [x] Correção conceitual de "pasto em pousio": substituído com rigor por "Proximidade de Concessões Florestais" (`dist_concessao_m`), explicitando que o sistema não realiza classificação espectral ad-hoc de solo
 - [x] Nomes Sociais ("Family Friendly") sincronizados na documentação pública (`docs.html`), no gráfico SHAP e no HUD do dashboard (`frontend/src/main.js` via `NOMES_SOCIAIS_FEATURES`)
@@ -279,6 +279,20 @@
 - [x] Retreinamento do modelo v2 e validação: Spatial Block CV (5 folds, embargo 5 km) com Recall@10% = 75,8% (baseline climático: 48,6%) e AUC-PR = 0,0260 (15,3x prevalência); Holdout Temporal agosto/2026 com Recall@10% = 71,6% e AUC-PR = 0,0329 (vs 0,08% do clima isolado)
 - [x] `frontend/src/main.js`: rótulo social `"Sobreposição com Imóveis Rurais (CAR)"` adicionado aos drivers SHAP
 - [x] Verificação completa: 25 testes no `ml-fire-alert` OK; 110 testes no `sistema_alerta_incendio` OK, ruff limpo, lint e Vite build OK (#50)
+
+### T16 - Fundação de identidade visual: fontes, tokens únicos, HUD e nota (20/11/2026) - concluído
+- [x] Auditoria de design em `docs/AUDITORIA_DESIGN.md` (brand-audit) e sistema em `docs/DESIGN.md`
+- [x] Fontes reais self-hosted: Rawline 400/400i/600/700/800 e JetBrains Mono 400/700 em `frontend/public/fonts/` (OFL)
+- [x] `frontend/src/tokens.css` como fonte única: papéis de cor (marca/ação/superfície/severidade/gráfico), escala 12-26 px, espaço, raio, sombra e foco
+- [x] Nota migrada de `public/docs.html` para o build Vite (`frontend/docs.html` + `src/docs.css`), sem `:root` duplicado; corpo 16 px, medida 45 rem, sem `justify`; texto em 45 rem; tabelas, cards e figuras na coluna inteira
+- [x] HUD: piso de 12 px, lockup institucional (NGEO · IDEFLOR-Bio), filete verde de marca, chrome agrupado e ação primária única
+- [x] Estados de fila (carregando/vazio/indisponível com hora + retry), estado ocioso do painel e status com semântica de cor
+- [x] Mapa: enquadramento inicial no Pará, contorno IBGE empacotado (fallback offline) com rótulo e legenda recolhível
+- [x] Acessibilidade: `:focus-visible` global, `aria-live`, skip link, `prefers-reduced-motion`, TOC móvel
+- [x] Nota pronta para impressão A4 clara, com metadados, "como citar" e quebra por seção
+- [x] Figuras SVG religadas aos tokens (`--bg-elev`, `--borda-fina`, `--c1..--c5`, `--shap-pos/neg`), corrigindo caixas pretas e séries invisíveis no tema claro/escuro
+- [x] Verificação: `npm run lint` e `npm run build` OK; captura visual em 1600/1100/390 px, temas claro/escuro e impressão
+- [ ] Pendente: símbolo simplificado 16-24 px, conjunto único de ícones SVG, texto das figuras em 12 px, teste com gestor regional e regressão visual automatizada
 
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)

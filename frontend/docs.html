@@ -3,419 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Nota técnico-científica do Sistema de Alerta de Incêndio Florestal do NGEO/IDEFLOR-Bio: fusão multi-sensor, incerteza do pixel, zoneamento e TreeSHAP." />
+    <link rel="stylesheet" href="/src/docs.css" />
     <title>NGEO · Nota Metodológica e Documentação Técnica</title>
-    <style>
-      :root {
-        --bg: #0b1120;
-        --painel: #111c35;
-        --bg-elev: #162444;
-        --borda: #1e2f56;
-        --borda-fina: #263a69;
-        --texto: #f1f5f9;
-        --texto-suave: #cbd5e1;
-        --mudo: #8da2c4;
-        --acento: #38bdf8;
-        --acento-glow: rgba(56, 189, 248, 0.15);
-        --c1: #38bdf8; /* Azul primário */
-        --c2: #14b8a6; /* Verde esmeralda */
-        --c3: #eab308; /* Amarelo ouro */
-        --c4: #f97316; /* Laranja */
-        --c5: #ef4444; /* Vermelho alerta */
-        --font-sans: "Rawline", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      }
-
-      html[data-theme="light"] {
-        --bg: #f8fafc;
-        --painel: #ffffff;
-        --bg-elev: #f1f5f9;
-        --borda: #e2e8f0;
-        --borda-fina: #cbd5e1;
-        --texto: #0f172a;
-        --texto-suave: #334155;
-        --mudo: #64748b;
-        --acento: #0284c7;
-        --acento-glow: rgba(2, 132, 199, 0.12);
-        --c1: #0284c7;
-        --c2: #0d9488;
-        --c3: #ca8a04;
-        --c4: #ea580c;
-        --c5: #dc2626;
-      }
-
-      * { box-sizing: border-box; }
-
-      body {
-        font-family: var(--font-sans);
-        background: var(--bg);
-        color: var(--texto);
-        margin: 0;
-        padding: 0;
-        line-height: 1.7;
-        -webkit-font-smoothing: antialiased;
-      }
-
-      /* Barra de Topo Institucional */
-      .topo-fixo {
-        position: sticky;
-        top: 0;
-        z-index: 50;
-        background: rgba(11, 17, 32, 0.88);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-bottom: 1px solid var(--borda);
-      }
-      html[data-theme="light"] .topo-fixo {
-        background: rgba(248, 250, 252, 0.92);
-      }
-
-      .topo-container {
-        max-width: 1240px;
-        margin: 0 auto;
-        padding: 12px 24px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-
-      .marca-bloco {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        text-decoration: none;
-      }
-
-      .marca-logo {
-        width: 32px;
-        height: 32px;
-        border-radius: 6px;
-        background: var(--bg-elev);
-        border: 1px solid var(--borda);
-        padding: 4px;
-      }
-
-      .marca-titulos {
-        display: flex;
-        flex-direction: column;
-      }
-
-      .marca-sigla {
-        font-size: 13px;
-        font-weight: 800;
-        letter-spacing: 0.05em;
-        color: var(--texto);
-      }
-
-      .marca-sub {
-        font-size: 11px;
-        color: var(--mudo);
-      }
-
-      .topo-botoes {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-
-      .btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: var(--painel);
-        border: 1px solid var(--borda);
-        color: var(--texto);
-        border-radius: 6px;
-        padding: 7px 14px;
-        cursor: pointer;
-        font-size: 12.5px;
-        font-weight: 600;
-        text-decoration: none;
-        transition: all 0.15s ease;
-      }
-      .btn:hover {
-        border-color: var(--acento);
-        background: var(--bg-elev);
-      }
-
-      .btn-primary {
-        background: var(--acento);
-        color: #0b1120;
-        border-color: transparent;
-      }
-      .btn-primary:hover {
-        background: #7dd3fc;
-        color: #0b1120;
-      }
-      html[data-theme="light"] .btn-primary {
-        color: #ffffff;
-      }
-
-      /* Layout Principal de 2 Colunas */
-      .layout-docs {
-        max-width: 1240px;
-        margin: 32px auto 80px;
-        padding: 0 24px;
-        display: grid;
-        grid-template-columns: 260px minmax(0, 1fr);
-        gap: 40px;
-        align-items: start;
-      }
-
-      /* Sidebar Navegação */
-      .sidebar {
-        position: sticky;
-        top: 80px;
-        background: var(--painel);
-        border: 1px solid var(--borda);
-        border-radius: 10px;
-        padding: 16px;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-      }
-
-      .sidebar-titulo {
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: var(--mudo);
-        font-weight: 800;
-        margin-bottom: 8px;
-        padding-left: 8px;
-      }
-
-      .sidebar-link {
-        display: block;
-        padding: 7px 10px;
-        border-radius: 6px;
-        color: var(--mudo);
-        text-decoration: none;
-        font-size: 12.5px;
-        font-weight: 500;
-        transition: all 0.15s ease;
-        line-height: 1.4;
-      }
-
-      .sidebar-link:hover {
-        color: var(--texto);
-        background: var(--bg-elev);
-        transform: translateX(2px);
-      }
-
-      .sidebar-link.ativo {
-        color: var(--acento);
-        background: var(--acento-glow);
-        font-weight: 700;
-      }
-
-      /* Conteúdo Textual */
-      .conteudo {
-        min-width: 0;
-      }
-
-      .cabecalho-doc {
-        padding-bottom: 24px;
-        border-bottom: 1px solid var(--borda);
-        margin-bottom: 32px;
-      }
-
-      .kicker {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        color: var(--acento);
-        font-weight: 800;
-        background: var(--acento-glow);
-        padding: 3px 8px;
-        border-radius: 4px;
-        margin-bottom: 10px;
-      }
-
-      h1 {
-        font-size: 28px;
-        margin: 0 0 10px;
-        font-weight: 800;
-        line-height: 1.25;
-        letter-spacing: -0.01em;
-      }
-
-      .subtitulo {
-        font-size: 15px;
-        color: var(--mudo);
-        margin: 0;
-        line-height: 1.5;
-      }
-
-      .resumo-card {
-        background: linear-gradient(180deg, var(--painel), var(--bg-elev));
-        border: 1px solid var(--borda);
-        border-left: 4px solid var(--acento);
-        border-radius: 10px;
-        padding: 20px 22px;
-        margin-bottom: 36px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-      }
-
-      .resumo-tag {
-        font-size: 11px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        color: var(--acento);
-        margin-bottom: 8px;
-      }
-
-      h2 {
-        font-size: 18px;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: var(--acento);
-        margin: 46px 0 16px;
-        padding-bottom: 8px;
-        border-bottom: 1px solid var(--borda);
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      h3 {
-        font-size: 15.5px;
-        margin: 28px 0 12px;
-        font-weight: 700;
-        color: var(--texto);
-      }
-
-      p, li {
-        font-size: 14.5px;
-        color: var(--texto-suave);
-        text-align: justify;
-      }
-
-      ul, ol { padding-left: 22px; }
-      li { margin-bottom: 6px; }
-
-      .grid-2 {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 16px;
-        margin: 18px 0;
-      }
-
-      .card {
-        background: var(--painel);
-        border: 1px solid var(--borda);
-        border-radius: 8px;
-        padding: 16px 18px;
-      }
-
-      .card h4 {
-        margin: 0 0 10px;
-        font-size: 13px;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: var(--acento);
-      }
-
-      table {
-        border-collapse: collapse;
-        width: 100%;
-        font-size: 13px;
-        margin: 16px 0;
-        background: var(--painel);
-        border: 1px solid var(--borda);
-        border-radius: 8px;
-        overflow: hidden;
-      }
-
-      th, td {
-        border: 1px solid var(--borda);
-        padding: 10px 14px;
-        text-align: left;
-        vertical-align: top;
-      }
-
-      th {
-        background: var(--bg-elev);
-        font-weight: 700;
-        color: var(--mudo);
-        text-transform: uppercase;
-        font-size: 11px;
-        letter-spacing: 0.05em;
-      }
-
-      tr:hover td {
-        background: rgba(255, 255, 255, 0.02);
-      }
-
-      .fig {
-        background: var(--painel);
-        border: 1px solid var(--borda);
-        border-radius: 10px;
-        padding: 20px;
-        margin: 24px 0;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-      }
-
-      .fig svg {
-        width: 100%;
-        height: auto;
-        display: block;
-      }
-
-      .caption {
-        font-size: 12.5px;
-        color: var(--mudo);
-        margin-top: 14px;
-        border-top: 1px dashed var(--borda);
-        padding-top: 10px;
-        line-height: 1.5;
-      }
-
-      .note {
-        font-size: 13px;
-        color: var(--texto-suave);
-        background: var(--painel);
-        border: 1px solid var(--borda);
-        border-left: 4px solid var(--c3);
-        padding: 14px 18px;
-        border-radius: 8px;
-        margin: 18px 0;
-        line-height: 1.6;
-      }
-
-      .note strong {
-        color: var(--texto);
-      }
-
-      .formula {
-        font-family: var(--font-mono);
-        font-size: 13.5px;
-        background: var(--bg-elev);
-        border: 1px solid var(--borda);
-        border-radius: 8px;
-        padding: 12px 18px;
-        margin: 14px 0;
-        text-align: center;
-        letter-spacing: 0.05em;
-      }
-
-      @media (max-width: 960px) {
-        .layout-docs {
-          grid-template-columns: 1fr;
-        }
-        .sidebar {
-          display: none;
-        }
-        .grid-2 {
-          grid-template-columns: 1fr;
-        }
-      }
-    </style>
   </head>
   <body>
+    <a class="pular" href="#conteudo">ir para o conteúdo</a>
     <!-- Topo Institucional Fixo -->
     <header class="topo-fixo">
       <div class="topo-container">
@@ -427,35 +20,53 @@
           </div>
         </a>
         <div class="topo-botoes">
-          <a class="btn btn-primary" href="/">Abrir Painel ↗</a>
+          <a class="btn btn-primary" href="/">Abrir painel ↗</a>
           <button class="btn" id="tema" type="button" aria-label="Alternar tema">Tema</button>
         </div>
       </div>
     </header>
 
+    <details class="toc-mobile">
+      <summary>Índice da nota</summary>
+      <a href="#sec-1">1. Diferencial operacional</a>
+      <a href="#sec-2">2. Objetivos</a>
+      <a href="#sec-3">3. Sensores e latência</a>
+      <a href="#sec-4">4. Metodologia de fusão</a>
+      <a href="#sec-5">5. Cobertura e zonas</a>
+      <a href="#sec-6">6. Leitura e coordenadas</a>
+      <a href="#sec-7">7. Interpretabilidade TreeSHAP</a>
+      <a href="#sec-8">8. Reprodutibilidade e governança</a>
+      <a href="#sec-9">9. Fontes e referências</a>
+    </details>
+
     <div class="layout-docs">
       <!-- Sidebar de Navegação Fixa -->
       <aside class="sidebar" aria-label="Sumário da documentação">
         <div class="sidebar-titulo">Índice da Nota</div>
-        <a class="sidebar-link" href="#sec-1">1. Diferencial Operacional</a>
+        <a class="sidebar-link" href="#sec-1">1. Diferencial operacional</a>
         <a class="sidebar-link" href="#sec-2">2. Objetivos</a>
-        <a class="sidebar-link" href="#sec-3">3. Sensores e Latência</a>
-        <a class="sidebar-link" href="#sec-4">4. Metodologia de Fusão</a>
-        <a class="sidebar-link" href="#sec-5">5. Cobertura e Zonas</a>
-        <a class="sidebar-link" href="#sec-6">6. Leitura e Coordenadas</a>
+        <a class="sidebar-link" href="#sec-3">3. Sensores e latência</a>
+        <a class="sidebar-link" href="#sec-4">4. Metodologia de fusão</a>
+        <a class="sidebar-link" href="#sec-5">5. Cobertura e zonas</a>
+        <a class="sidebar-link" href="#sec-6">6. Leitura e coordenadas</a>
         <a class="sidebar-link" href="#sec-7">7. Interpretabilidade TreeSHAP</a>
-        <a class="sidebar-link" href="#sec-8">8. Reprodutibilidade e Governança</a>
-        <a class="sidebar-link" href="#sec-9">9. Fontes e Referências</a>
+        <a class="sidebar-link" href="#sec-8">8. Reprodutibilidade e governança</a>
+        <a class="sidebar-link" href="#sec-9">9. Fontes e referências</a>
       </aside>
 
       <!-- Conteúdo Principal -->
-      <main class="conteudo">
+      <main class="conteudo" id="conteudo">
         <header class="cabecalho-doc">
           <div class="kicker">Diretoria de Gestão e Monitoramento de UCs (DGMUC)</div>
           <h1>Sistema de Alerta de Incêndio Florestal em Unidades de Conservação Estaduais do Pará</h1>
           <p class="subtitulo">
             Nota técnico-científica: integração multi-sensor em tempo quase real, metodologia de desduplicação espacial, tratamento de incerteza do pixel, conformidade com planos de manejo e inteligência artificial explicável (TreeSHAP).
           </p>
+          <div class="doc-meta">
+            <span>NGEO · Núcleo de Geotecnologias</span>
+            <span>IDEFLOR-Bio · DGMUC</span>
+            <span>atualizada em 20/11/2026</span>
+          </div>
         </header>
 
         <section class="resumo-card">
@@ -689,13 +300,10 @@
             <text x="15" y="96" font-size="11.5" font-weight="700" fill="var(--texto)">Polígonos de Zona (252)</text>
             <rect x="220" y="79" width="578" height="24" rx="4" fill="var(--c1)"/>
             <rect x="798" y="79" width="22" height="24" rx="4" fill="var(--c5)"/>
+            <text x="787" y="71" text-anchor="end" font-size="10.5" font-weight="800" fill="var(--c5)">9 (3,6%)</text>
             <text x="509" y="95" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">243 zonas associadas às 20 UCs com plano de manejo (96,4%)</text>
 
-            <!-- Linha e Callout explicativo do vermelho -->
-            <path d="M809,79 L809,68 L825,68" fill="none" stroke="var(--c5)" stroke-width="1.4"/>
-            <text x="830" y="71" font-size="10.5" font-weight="800" fill="var(--c5)">9 divergentes (3,6%)</text>
-
-            <!-- Notas de Rodapé da Figura -->
+            <!-- Nota de Rodapé da Figura -->
             <text x="220" y="132" font-size="11" fill="var(--mudo)">• <strong>243 zonas:</strong> polígonos que interceptam e qualificam perfeitamente as 20 UCs com zoneamento ativo.</text>
             <text x="220" y="152" font-size="11" fill="var(--mudo)">• <strong>9 zonas em vermelho (3,6%):</strong> inconsistência cartográfica na malha vetorial de origem (polígonos fora do limite da UC ou sem geometria), registradas para saneamento técnico pela DGMUC.</text>
             <text x="220" y="172" font-size="11" fill="var(--mudo)">• <strong>9 UCs sem zona:</strong> alertas continuam sendo emitidos normalmente, declarando a ausência de zoneamento.</text>
@@ -766,8 +374,8 @@
             <text x="32" y="50" font-size="10.5" fill="var(--mudo)">Decomposição individual com fontes oficiais auditáveis · Modelo Frente A v1 (Base Agosto/2026)</text>
             
             <g transform="translate(710, 24)">
-              <rect x="0" y="0" width="120" height="27" rx="4" fill="rgba(244, 63, 94, 0.15)" stroke="#f43f5e" stroke-width="1"/>
-              <text x="60" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="#f43f5e">Risco f(x) = 0.038 ▲</text>
+              <rect x="0" y="0" width="120" height="27" rx="4" fill="rgba(244, 63, 94, 0.15)" stroke="var(--shap-pos)" stroke-width="1"/>
+              <text x="60" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="var(--shap-pos)">Risco f(x) = 0.038 ▲</text>
             </g>
             <g transform="translate(845, 24)">
               <rect x="0" y="0" width="105" height="27" rx="4" fill="var(--bg)" stroke="var(--borda)" stroke-width="1"/>
@@ -782,38 +390,38 @@
 
             <!-- Item 1: Déficit de Chuva (+0.537) -->
             <text x="240" y="104" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--texto)">Déficit de Chuva <tspan font-weight="400" fill="var(--mudo)" font-size="10.5">[CHIRPS] = 14 mm</tspan></text>
-            <rect x="360" y="89" width="179" height="22" rx="3" fill="#ff0051"/>
-            <text x="546" y="105" font-size="11" font-family="var(--font-mono)" font-weight="800" fill="#ff0051">+0.537</text>
+            <rect x="360" y="89" width="179" height="22" rx="3" fill="var(--shap-pos)"/>
+            <text x="546" y="105" font-size="11" font-family="var(--font-mono)" font-weight="800" fill="var(--shap-pos)">+0.537</text>
             <text x="605" y="104" font-size="11" fill="var(--mudo)">Déficit severo nos 30 dias (ressecamento de serrapilheira)</text>
 
             <!-- Item 2: Proximidade de Concessões (+0.420) -->
             <text x="240" y="144" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--texto)">Proximidade de Concessões <tspan font-weight="400" fill="var(--mudo)" font-size="10.5">[SEMAS] = 450 m</tspan></text>
-            <rect x="360" y="129" width="140" height="22" rx="3" fill="#ff0051"/>
-            <text x="507" y="145" font-size="11" font-family="var(--font-mono)" font-weight="800" fill="#ff0051">+0.420</text>
+            <rect x="360" y="129" width="140" height="22" rx="3" fill="var(--shap-pos)"/>
+            <text x="507" y="145" font-size="11" font-family="var(--font-mono)" font-weight="800" fill="var(--shap-pos)">+0.420</text>
             <text x="605" y="144" font-size="11" fill="var(--mudo)">Vias de acesso e histórico antrópico em contratos de manejo</text>
 
             <!-- Item 3: Temperatura da Superfície (+0.380) -->
             <text x="240" y="184" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--texto)">Temperatura da Superfície <tspan font-weight="400" fill="var(--mudo)" font-size="10.5">[MODIS] = 39.8 °C</tspan></text>
-            <rect x="360" y="169" width="127" height="22" rx="3" fill="#ff0051"/>
-            <text x="494" y="185" font-size="11" font-family="var(--font-mono)" font-weight="800" fill="#ff0051">+0.380</text>
+            <rect x="360" y="169" width="127" height="22" rx="3" fill="var(--shap-pos)"/>
+            <text x="494" y="185" font-size="11" font-family="var(--font-mono)" font-weight="800" fill="var(--shap-pos)">+0.380</text>
             <text x="605" y="184" font-size="11" fill="var(--mudo)">Estresse hídrico e pico térmico diurno das copas</text>
 
             <!-- Item 4: Proximidade da Borda (+0.210) -->
             <text x="240" y="224" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--texto)">Proximidade da Borda <tspan font-weight="400" fill="var(--mudo)" font-size="10.5">[DGMUC] = 620 m</tspan></text>
-            <rect x="360" y="209" width="70" height="22" rx="3" fill="#ff0051"/>
-            <text x="437" y="225" font-size="11" font-family="var(--font-mono)" font-weight="800" fill="#ff0051">+0.210</text>
+            <rect x="360" y="209" width="70" height="22" rx="3" fill="var(--shap-pos)"/>
+            <text x="437" y="225" font-size="11" font-family="var(--font-mono)" font-weight="800" fill="var(--shap-pos)">+0.210</text>
             <text x="605" y="224" font-size="11" fill="var(--mudo)">Pressão de queima externa oriunda da Zona de Amortecimento</text>
 
             <!-- Item 5: Cobertura Florestal Nativa (-0.180, Atenuante / Barra Azul para a Esquerda SEM SOBREPOSIÇÃO) -->
             <text x="240" y="264" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--texto)">Cobertura Florestal Nativa <tspan font-weight="400" fill="var(--mudo)" font-size="10.5">[MapBiomas] = 82%</tspan></text>
-            <rect x="300" y="249" width="60" height="22" rx="3" fill="#008bfb"/>
-            <text x="292" y="265" text-anchor="end" font-size="11" font-family="var(--font-mono)" font-weight="800" fill="#008bfb">-0.180</text>
-            <text x="605" y="264" font-size="11" fill="#008bfb">Dossel contínuo retém umidade (fator natural atenuante)</text>
+            <rect x="300" y="249" width="60" height="22" rx="3" fill="var(--shap-neg)"/>
+            <text x="292" y="265" text-anchor="end" font-size="11" font-family="var(--font-mono)" font-weight="800" fill="var(--shap-neg)">-0.180</text>
+            <text x="605" y="264" font-size="11" fill="var(--shap-neg)">Dossel contínuo retém umidade (fator natural atenuante)</text>
 
             <!-- Item 6: Secura do Ar / VPD (+0.165) -->
             <text x="240" y="304" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--texto)">Secura do Ar (VPD) <tspan font-weight="400" fill="var(--mudo)" font-size="10.5">[ERA5-Land] = 3.2 kPa</tspan></text>
-            <rect x="360" y="289" width="55" height="22" rx="3" fill="#ff0051"/>
-            <text x="422" y="305" font-size="11" font-family="var(--font-mono)" font-weight="800" fill="#ff0051">+0.165</text>
+            <rect x="360" y="289" width="55" height="22" rx="3" fill="var(--shap-pos)"/>
+            <text x="422" y="305" font-size="11" font-family="var(--font-mono)" font-weight="800" fill="var(--shap-pos)">+0.165</text>
             <text x="605" y="304" font-size="11" fill="var(--mudo)">Déficit de pressão de vapor (ar seco desidratando o solo)</text>
 
             <!-- Eixo Horizontal Inferior -->
@@ -834,7 +442,7 @@
             <text x="380" y="376" text-anchor="middle" font-size="11" font-weight="700" fill="var(--texto)">← Reduz risco (atenuante) │ Impacto no risco de ignição (TreeSHAP) →</text>
           </svg>
           <div class="caption">
-            <strong>Figura 6.</strong> Decomposição aditiva individual (TreeSHAP) apresentada com indicadores territoriais auditáveis, fontes oficiais discriminadas e ordenação por magnitude (|&phi;<sub>i</sub>|). Barras em carmim/rosa (<span style="color:#ff0051; font-weight:700;">#ff0051</span>) expressam fatores que aumentam o risco de ignição; a barra em azul (<span style="color:#008bfb; font-weight:700;">#008bfb</span>) reflete a proteção do dossel florestal contínuo (MapBiomas) como fator atenuante.
+            <strong>Figura 6.</strong> Decomposição aditiva individual (TreeSHAP) apresentada com indicadores territoriais auditáveis, fontes oficiais discriminadas e ordenação por magnitude (|&phi;<sub>i</sub>|). Barras em carmim expressam fatores que aumentam o risco de ignição; a barra em azul reflete a proteção do dossel florestal contínuo (MapBiomas) como fator atenuante.
           </div>
         </div>
 
@@ -1011,8 +619,17 @@
           <li>SCHROEDER, W. et al. The New VIIRS 375 m active fire detection data product: Algorithm description and initial assessment. <em>Remote Sensing of Environment</em>, v. 143, p. 85-96, 2014.</li>
           <li>LUNDBERG, S. M. et al. From local explanations to global understanding with explainable AI for trees. <em>Nature Machine Intelligence</em>, v. 2, p. 56-67, 2020.</li>
         </ol>
+
+        <div class="note">
+          <strong>Como citar:</strong> IDEFLOR-Bio / NGEO. <em>Sistema de Alerta de Incêndio Florestal em Unidades de Conservação Estaduais do Pará  -  nota metodológica</em>. Belém, 2026.
+        </div>
       </main>
     </div>
+
+    <footer class="rodape-doc">
+      <span>NGEO · Núcleo de Geotecnologias · IDEFLOR-Bio</span>
+      <span>Nota metodológica · atualizada em 20/11/2026</span>
+    </footer>
 
     <!-- Script de Alternância de Tema e Destaque da Sidebar -->
     <script>
@@ -1023,6 +640,7 @@
       const aplicarTema = (t) => {
         document.documentElement.dataset.theme = t;
         temaBtn.innerHTML = (t === "light" ? ICON_LUA : ICON_SOL) + (t === "light" ? " Escuro" : " Claro");
+        temaBtn.setAttribute("aria-label", `Alternar para tema ${t === "light" ? "escuro" : "claro"}`);
         localStorage.setItem("ngeo-tema", t);
       };
 

@@ -585,3 +585,15 @@ MapBiomas Fire Collection.
 **Simulação de WhatsApp:** enquanto não houver número/chip oficial da Meta, a interface gera um link `wa.me` com o **mesmo corpo factual** de `renderizar_alerta` (D-011) para apresentação institucional. Isso **não** é disparo automatizado: o envio em produção continua dependendo de `WHATSAPP_TOKEN` + `WHATSAPP_PHONE_NUMBER_ID` (issue #13), e a entrega sem credencial fica registrada como `erro` em `entregas`.
 
 **Implica:** tabela `inscricoes_alertas` (índice GIN em `ucs_ids`), rotas `/api/inscricoes` e `/api/inscricoes/simular-whatsapp`, busca de inscritos em `entregar_alerta` com idempotência por `(alerta_id, canal, destinatário)`. O contato é dado pessoal: a lista `GET /api/inscricoes` é para conferência/auditoria e reforça a pendência de autenticação (#28).
+
+---
+
+## D-019  -  Identidade visual única entre HUD e nota, com fontes self-hosted
+
+**Data:** 20/11/2026 — **Status:** vigente
+
+**O quê:** o HUD e a nota metodológica passam a compartilhar **uma única fonte de tokens** (`frontend/src/tokens.css`). A nota deixa de ser um HTML estático em `public/` e entra no build Vite (multi-page), importando os mesmos tokens. Rawline (Padrão Digital de Governo) e JetBrains Mono são **self-hosted** em `frontend/public/fonts/` (OFL), em vez de depender de fonte instalada na máquina ou CDN externa. A marca verde ancora a identidade; o ciano é reservado à ação; a severidade permanece semântica.
+
+**Por quê:** a auditoria de 20/11/2026 (`docs/AUDITORIA_DESIGN.md`) encontrou duas identidades paralelas no mesmo repo, tipografia declarada mas nunca carregada e HUD com texto de 9-11 px. Em rede institucional, a mesma fonte e a mesma paleta precisam existir em qualquer máquina, sem CDN.
+
+**Implica:** `docs.html` passou para `frontend/docs.html` + `frontend/src/docs.css`; `vite.config.js` tem duas entradas; o build publica `/docs.html` normalmente. Fontes adicionam ~600 KB ao artefato. Texto de UI tem piso de 12 px; a nota usa 16 px/74 ch sem `justify`. Qualquer novo token entra em `tokens.css`, nunca em CSS de página. O sistema de marca está descrito em `docs/DESIGN.md`.

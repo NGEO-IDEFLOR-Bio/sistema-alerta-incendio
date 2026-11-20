@@ -1,31 +1,143 @@
+/* ---------------------------------------------------------------------------
+   Fontes institucionais (self-hosted)
+   Rawline  -  Padrão Digital de Governo (SIL Open Font License)
+   JetBrains Mono  -  SIL Open Font License
+   --------------------------------------------------------------------------- */
+@font-face {
+  font-family: "Rawline";
+  src: url("/fonts/rawline-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Rawline";
+  src: url("/fonts/rawline-400i.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Rawline";
+  src: url("/fonts/rawline-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Rawline";
+  src: url("/fonts/rawline-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Rawline";
+  src: url("/fonts/rawline-800.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------------------------------------------------------------------------
+   Tokens  -  fonte única para HUD e nota metodológica
+   Papéis: verde = marca/institucional; ciano = ação; sev-* = território.
+   --------------------------------------------------------------------------- */
 :root {
+  /* Marca */
+  --marca-verde: #1f9d55;
+  --marca-verde-escuro: #064e3b;
+  --marca-tinta: #ffffff;
+
+  /* Superfícies */
   --bg: #090e1a;
   --bg-elevated: #0f1628;
   --painel: #111a2e;
   --painel-hover: #17233d;
   --borda: #1f2b47;
+  --borda-forte: #2f426c;
+
+  /* Texto */
   --texto: #e8eef7;
+  --texto-suave: #c6d3e6;
   --mudo: #8da2c4;
+
+  /* Ação */
   --acento: #38bdf8;
-  --acento-contraste: #090e1a;
+  --acento-forte: #7dd3fc;
+  --acento-contraste: #06121f;
+  --foco: #7dd3fc;
 
   /* Camadas cartográficas */
-  --mapa-estado: #64748b;
+  --mapa-estado: #6b7f9e;
   --mapa-municipio: #475569;
   --mapa-uc: #3b82f6;
   --mapa-zona: #14b8a6;
 
-  /* Severidade discreta (sem verde-amarelo-vermelho; pareada com ícone + rótulo) */
+  /* Severidade (sempre pareada com ícone + rótulo) */
   --sev-baixa: #38bdf8;
   --sev-media: #eab308;
   --sev-alta: #f97316;
   --sev-critica: #ef4444;
 
+  /* Gráficos (SHAP e séries) */
+  --shap-pos: #fb7185;
+  --shap-neg: #38bdf8;
+
+  /* Tipografia */
   --font-sans: "Rawline", "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --barra-h: 44px;
-  --rodape-h: 44px;
-  --painel-w: 320px;
+
+  --fs-2xs: 12px;
+  --fs-xs: 13px;
+  --fs-sm: 14px;
+  --fs-md: 16px;
+  --fs-lg: 20px;
+  --fs-xl: 26px;
+
+  --lh-apertado: 1.2;
+  --lh-normal: 1.45;
+  --tracking-largo: 0.08em;
+
+  /* Espaçamento e forma */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+
+  --r-1: 4px;
+  --r-2: 6px;
+  --r-3: 10px;
+
+  --sombra-1: 0 6px 18px rgba(0, 0, 0, 0.28);
+  --sombra-2: 0 18px 50px rgba(0, 0, 0, 0.45);
+
+  /* Layout */
+  --barra-h: 48px;
+  --rodape-h: 52px;
+  --painel-w: 340px;
 }
 
 html[data-theme="light"] {
@@ -34,18 +146,34 @@ html[data-theme="light"] {
   --painel: #ffffff;
   --painel-hover: #f8fafc;
   --borda: #cbd5e1;
+  --borda-forte: #94a3b8;
+
   --texto: #0f172a;
+  --texto-suave: #334155;
   --mudo: #475569;
+
   --acento: #0284c7;
+  --acento-forte: #0369a1;
   --acento-contraste: #ffffff;
+  --foco: #0369a1;
 
   --mapa-estado: #475569;
   --mapa-municipio: #94a3b8;
   --mapa-uc: #2563eb;
   --mapa-zona: #0d9488;
 
-  --sev-baixa: #0284c7;
-  --sev-media: #ca8a04;
-  --sev-alta: #ea580c;
-  --sev-critica: #dc2626;
+  --sev-baixa: #0369a1;
+  --sev-media: #a16207;
+  --sev-alta: #c2410c;
+  --sev-critica: #b91c1c;
+
+  --shap-pos: #be123c;
+  --shap-neg: #0369a1;
+
+  --marca-verde: #1f9d55;
+  --marca-verde-escuro: #064e3b;
+  --marca-tinta: #ffffff;
+
+  --sombra-1: 0 6px 18px rgba(15, 23, 42, 0.08);
+  --sombra-2: 0 18px 50px rgba(15, 23, 42, 0.16);
 }

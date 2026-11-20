@@ -10,29 +10,38 @@
     <header class="barra">
       <div class="marca-wrap">
         <img class="brand-logo" src="/brand-mark.svg" alt="NGEO / IDEFLOR-Bio" />
-        <span class="marca">NGEO · Alerta de Incêndio Florestal</span>
+        <div class="marca-titulos">
+          <span class="marca-sigla">NGEO<span class="marca-inst"> · IDEFLOR-Bio</span></span>
+          <span class="marca-sub">Alerta de Incêndio Florestal em UCs</span>
+        </div>
       </div>
       <div class="acoes">
-        <div class="camadas-wrap" id="camadas-wrap">
-          <button id="btn-camadas" class="btn-camadas" type="button" aria-expanded="false">camadas ▾</button>
-          <div class="camadas-barra" id="camadas-barra" aria-label="Camadas">
-            <label><input type="checkbox" id="lyr-heat" checked /> heatmap</label>
-            <label><input type="checkbox" id="lyr-focos" checked /> focos</label>
-            <label><input type="checkbox" id="lyr-alertas" checked /> alertas</label>
-            <label><input type="checkbox" id="lyr-ucs" checked /> UCs</label>
-            <label><input type="checkbox" id="lyr-zonas" /> zonas</label>
+        <div class="acoes-grupo">
+          <div class="camadas-wrap" id="camadas-wrap">
+            <button id="btn-camadas" class="btn-camadas" type="button" aria-expanded="false">camadas ▾</button>
+            <div class="camadas-barra" id="camadas-barra" aria-label="Camadas">
+              <label><input type="checkbox" id="lyr-heat" checked /> heatmap</label>
+              <label><input type="checkbox" id="lyr-focos" checked /> focos</label>
+              <label><input type="checkbox" id="lyr-alertas" checked /> alertas</label>
+              <label><input type="checkbox" id="lyr-ucs" checked /> UCs</label>
+              <label><input type="checkbox" id="lyr-zonas" /> zonas</label>
+            </div>
           </div>
+          <select id="basemap" class="basemap-select" aria-label="Mapa base">
+            <option value="auto">base: tema</option>
+            <option value="satelite">base: satélite</option>
+            <option value="topo">base: relevo</option>
+            <option value="osm">base: OSM</option>
+          </select>
         </div>
-        <select id="basemap" class="basemap-select" aria-label="Mapa base">
-          <option value="auto">base: tema</option>
-          <option value="satelite">base: satélite</option>
-          <option value="topo">base: relevo</option>
-          <option value="osm">base: OSM</option>
-        </select>
-        <a class="link-docs" href="/docs.html">documentação</a>
-        <button id="btn-cadastro-alerta" class="btn-cadastro" type="button">+ receber alertas</button>
-        <button id="tema" type="button" aria-label="Alternar tema" title="Alternar tema"></button>
-        <div class="status" id="status">backend: -</div>
+        <div class="acoes-grupo">
+          <a class="link-docs" href="/docs.html">documentação</a>
+          <div class="status" id="status" data-estado="carregando" role="status" aria-live="polite">api: -</div>
+        </div>
+        <div class="acoes-grupo">
+          <button id="tema" type="button" aria-label="Alternar tema"><span class="tema-txt" id="tema-txt">Claro</span></button>
+          <button id="btn-cadastro-alerta" class="btn-cadastro" type="button">+ receber alertas</button>
+        </div>
       </div>
     </header>
 
@@ -89,13 +98,31 @@
           </div>
         </div>
         <div class="resumo-sev" id="resumo-sev"></div>
-        <div class="painel-corpo" id="lista-alertas">sem dados</div>
+        <div class="painel-corpo" id="lista-alertas" aria-live="polite">sem dados</div>
       </aside>
 
       <section class="mapa-wrap">
         <button class="btn-expandir btn-expandir-esq" id="abrir-esq" type="button" title="Abrir fila" hidden>› <span class="btn-exp-txt" id="abrir-esq-txt">Alertas</span></button>
         <button class="btn-expandir btn-expandir-dir" id="abrir-dir" type="button" title="Abrir painel UC" hidden><span class="btn-exp-txt">Detalhe</span> ‹</button>
         <div id="map"></div>
+        <div class="mapa-legenda" id="mapa-legenda">
+          <button class="mapa-legenda-topo" id="mapa-legenda-btn" type="button" aria-expanded="true">
+            legenda <span class="mapa-legenda-seta" aria-hidden="true">−</span>
+          </button>
+          <div class="mapa-legenda-corpo">
+            <div class="leg-grupo">
+              <span class="sev-item baixa"><i class="sev-ico">◇</i> baixa</span>
+              <span class="sev-item media"><i class="sev-ico">◈</i> media</span>
+              <span class="sev-item alta"><i class="sev-ico">▲</i> alta</span>
+              <span class="sev-item critica"><i class="sev-ico">◆</i> critica</span>
+            </div>
+            <div class="leg-grupo">
+              <span class="leg-camada"><i class="swatch-anel"></i> sinal isolado</span>
+              <span class="leg-camada"><i class="swatch-uc"></i> UC</span>
+              <span class="leg-camada"><i class="swatch-zona"></i> zona</span>
+            </div>
+          </div>
+        </div>
       </section>
 
       <aside class="painel painel-dir" id="uc">
@@ -104,23 +131,20 @@
           <div class="painel-titulo">Unidade / Evento</div>
         </div>
         <div class="painel-corpo" id="detalhe-uc">
-          <div class="vazio">selecione um alerta, foco ou UC</div>
+          <div class="ocioso">
+            <div class="ocioso-kicker">Cobertura do instrumento</div>
+            <div class="ocioso-grid">
+              <div class="ocioso-item"><strong>29</strong><span>UCs estaduais</span></div>
+              <div class="ocioso-item"><strong>9</strong><span>gerências regionais</span></div>
+              <div class="ocioso-item"><strong>4</strong><span>fontes orbitais</span></div>
+              <div class="ocioso-item"><strong>6 h</strong><span>janela de fusão</span></div>
+            </div>
+          </div>
         </div>
       </aside>
     </main>
 
     <footer class="rodape">
-      <div class="legenda">
-        <span class="sev-item baixa"><i class="sev-ico">◇</i> baixa</span>
-        <span class="sev-item media"><i class="sev-ico">◈</i> media</span>
-        <span class="sev-item alta"><i class="sev-ico">▲</i> alta</span>
-        <span class="sev-item critica"><i class="sev-ico">◆</i> critica</span>
-        <span class="sep">|</span>
-        <span class="leg-camada"><i class="swatch-anel"></i> anel tracejado: sinal isolado</span>
-        <span class="sep">|</span>
-        <span class="leg-camada"><i class="swatch-uc"></i> UC</span>
-        <span class="leg-camada"><i class="swatch-zona"></i> Zona</span>
-      </div>
       <div class="rodape-temporal">
         <div class="timeline-wrap" id="timeline-wrap">
           <div class="timeline-cabecalho">
@@ -148,7 +172,7 @@
     <div class="modal-overlay modal-oculto" id="modal-cadastro" role="dialog" aria-modal="true" aria-labelledby="modal-cadastro-titulo">
       <div class="modal-caixa">
         <div class="modal-topo">
-          <h2 id="modal-cadastro-titulo">Receber Alertas de Fogo</h2>
+          <h2 id="modal-cadastro-titulo">Receber alertas de foco</h2>
           <button class="modal-fechar" id="fechar-cadastro" type="button" aria-label="Fechar">×</button>
         </div>
 
@@ -189,12 +213,12 @@
           </fieldset>
 
           <div class="cad-erro" id="cad-erro" hidden></div>
-          <button class="btn-salvar" type="submit">Salvar Inscrição</button>
+          <button class="btn-salvar" type="submit">Salvar inscrição</button>
         </form>
 
         <div class="cadastro-sucesso" id="cadastro-sucesso" hidden>
           <p id="sucesso-texto"></p>
-          <a class="btn-testar" id="btn-testar-whatsapp" href="#" target="_blank" rel="noopener" hidden>Testar Alerta no WhatsApp</a>
+          <a class="btn-testar" id="btn-testar-whatsapp" href="#" target="_blank" rel="noopener" hidden>Testar alerta no WhatsApp</a>
         </div>
       </div>
     </div>
