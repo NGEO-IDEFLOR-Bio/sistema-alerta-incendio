@@ -62,6 +62,13 @@ Contraste: texto normal ≥ 4,5:1; metadados ≥ 4,5:1. O piso problemático nã
 - HUD: nunca abaixo de 12 px.
 - Nota: corpo 16 px/1,65, medida 45 rem (≈ 90 caracteres em Rawline), alinhamento à esquerda (sem `justify`).
 - Figuras podem ocupar a coluna inteira; texto corrido mantém a medida.
+- **Figuras (T18):** texto de figura nunca abaixo de **12 px renderizados**. Figuras 1-3 em SVG
+  autoram corpo em **17 px** (títulos 18 px); figuras 5-6 em HTML/CSS usam **13-14 px** reais.
+- **Rolagem controlada:** figuras 1-3 ficam em `.fig-rolagem` com `min-width: 780px`; abaixo
+  disso o card rola no eixo horizontal em vez de encolher o texto. Figuras 5-6 reflowam em
+  HTML (uma coluna no mobile) sem rolagem horizontal.
+- **Impressão A4:** figura inteira (`break-inside: avoid`), rolagem removida e texto ≥ **9 pt**;
+  barras HTML preservam a cor com `print-color-adjust: exact`.
 
 ## 5. Espaço, forma e elevação
 
@@ -126,8 +133,10 @@ qualquer texto que ensine o gestor a fazer o trabalho dele.
 ### Nota
 - Documento, não landing page. Índice fixo no desktop, `<details>` no mobile.
 - Cada seção: número + fio verde de 3 px, sem caixa alta.
-- Figuras com viewBox próprio, texto legível; tabelas podem rolar no mobile.
-- Impressão A4 clara, quebra por seção, figura inteira, metadados e "como citar".
+- Figuras 1-3: SVG com viewBox, texto autoral ≥ 17 px e rolagem controlada no mobile.
+- Figuras 5-6: HTML/CSS com texto real (barras de cobertura e TreeSHAP); nenhuma depende de
+  `<text>` de SVG. Tabelas podem rolar no mobile.
+- Impressão A4 clara, quebra por seção, figura inteira, texto ≥ 9 pt, metadados e "como citar".
 
 ## 9. Checklist de QA visual
 
@@ -138,7 +147,9 @@ qualquer texto que ensine o gestor a fazer o trabalho dele.
 - [ ] Estados de carga/vazio/erro/offline desenhados.
 - [ ] `:focus-visible` em 100% dos controles.
 - [ ] Mapa legível sem API (contorno + rótulo do Pará).
-- [ ] Nota imprime em A4 claro, sem sidebar/botões, figuras inteiras.
+- [ ] Nota imprime em A4 claro, sem sidebar/botões, figuras inteiras e texto ≥ 9 pt.
+- [ ] Todo texto de figura ≥ 12 px na tela; figuras 5-6 em HTML
+      (`pytest tests/test_figuras_docs.py`).
 - [ ] Glossário aplicado: foco ≠ evento ≠ alerta (`pytest tests/test_glossario_hud.py`).
 - [ ] Símbolo simplificado em 16-24 px; detalhado só a partir de 32 px.
 - [ ] Chrome sem glifo Unicode solto; todo ícone vem de `src/icones.js`.

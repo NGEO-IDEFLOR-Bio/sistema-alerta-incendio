@@ -1,7 +1,7 @@
 # RETOMADA  -  estado atual e próximos passos
 
 > Entrada para retomar. Leia: `AGENTS.md` → este arquivo → `ISSUES.md` → `TAREFAS.md` → `BUILD.md`.
-> Atualizado: 22/11/2026 (T17 — símbolo simplificado, conjunto único de ícones e glossário do HUD).
+> Atualizado: 22/11/2026 (T18  -  figuras legíveis e gráficos 5/6 em HTML).
 
 ## Estado atual
 
@@ -292,7 +292,7 @@
 - [x] Nota pronta para impressão A4 clara, com metadados, "como citar" e quebra por seção
 - [x] Figuras SVG religadas aos tokens (`--bg-elev`, `--borda-fina`, `--c1..--c5`, `--shap-pos/neg`), corrigindo caixas pretas e séries invisíveis no tema claro/escuro
 - [x] Verificação: `npm run lint` e `npm run build` OK; captura visual em 1600/1100/390 px, temas claro/escuro e impressão
-- [ ] Pendente: texto das figuras em 12 px, substituir os `<select>` por controles com contagem, teste com gestor regional e regressão visual automatizada
+- [ ] Pendente: substituir os `<select>` por controles com contagem, teste com gestor regional e regressão visual automatizada (texto das figuras concluído na T18)
 
 ### T17 - Símbolo simplificado, ícones SVG e glossário do HUD (22/11/2026) - concluído
 - [x] `frontend/public/brand-simbolo.svg`: símbolo de 1 caminho (lente + trevo) para 16-24 px; detalhado (`brand-mark.svg`, 5 caminhos) só a partir de 32 px
@@ -304,6 +304,25 @@
 - [x] Header móvel: rótulo `nota` e 11 px saem do CSS para o HTML em 12 px; camadas vira ícone com `aria-label`; primário volta a caber em 390 px
 - [x] `tests/test_glossario_hud.py` (11 testes) + `npm run lint` valida `main.js`, `icones.js` e `glossario.js`
 - [x] Verificação: `pytest` 121/121, `ruff` limpo, `npm run build` OK; captura headless 1600 px, 390 px (iframe) e nota
+
+### T18 - Figuras legíveis e gráficos 5/6 em HTML (22/11/2026) - concluído
+- [x] Figura 5 convertida de SVG para HTML/CSS: duas barras empilhadas em flex, rótulos e
+      legendas reais em 13-14 px, responsivas e imprimíveis; as 3 notas viraram
+      `<ul class="fig-notas">`. Preservados 29, 69%/31%, 252, 96,4%/3,6%, 243 e 9.
+- [x] Figura 6 (TreeSHAP) em HTML/CSS: cabeçalho, rótulos, fontes e badges em HTML; SVG sem
+      `viewBox` só com eixo, barras e valores em 13 px estáveis; as 6 explicações longas viraram
+      lista HTML com marcador na cor do fator (`--shap-pos/neg`).
+- [x] Figuras 1-3 mantidas em SVG com texto autoral de 17 px (títulos 18 px), rótulos
+      reposicionados, Figura 1 com caixas mais largas, Figura 2 com pontos/eixos reajustados e
+      Figura 3 com caixa ampliada. Nenhum texto cortado ou sobreposto no viewBox.
+- [x] Mobile: figuras 5/6 reflowam em HTML sem rolagem horizontal; figuras 1-3 ganharam
+      `.fig-rolagem` (`overflow-x: auto`, `min-width: 780px`) para manter o texto ≥ 12 px.
+- [x] Impressão A4: figura inteira (`break-inside: avoid`), rolagem removida e
+      `print-color-adjust: exact`; medido 9,0 pt nos captions e 9,26 pt no corpo dos SVGs.
+- [x] `tests/test_figuras_docs.py` (10 testes) + `docs/AUDITORIA_DESIGN.md` e `docs/DESIGN.md`
+      atualizados com a regra de figura, tipografia mínima e impressão.
+- [x] Verificação: `npm run lint` e `npm run build` OK; `pytest` 131/131; `ruff check` e
+      `ruff format --check` limpos; captura headless em 1600/1160/390 px (claro/escuro) e PDF A4.
 
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)

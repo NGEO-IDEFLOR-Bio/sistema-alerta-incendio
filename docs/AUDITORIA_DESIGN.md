@@ -247,7 +247,8 @@ Primeira sessão da identidade completa. Feito:
 
 Pendente (próximas sessões):
 
-- [ ] Texto das figuras SVG em 12 px (hoje 10-11,5 px; precisa recompor as figuras 2, 5 e 6).
+- [x] Texto das figuras SVG em 12 px  -  resolvido na T18: figuras 1-3 em 17-18 px autorais;
+      figuras 5-6 migradas para HTML/CSS em 13-14 px.
 - [ ] Substituir o `<select>` de filtros por controles com contagem e estado ativo.
 - [ ] Teste de usabilidade com gestor regional (projetor e notebook de campo).
 - [ ] Automação de regressão visual (Playwright) para HUD e nota, claro/escuro/mobile/print.
@@ -274,3 +275,36 @@ Segunda sessão: símbolo simplificado, conjunto único de ícones e glossário 
 - [x] `npm run lint` valida `main.js`, `icones.js` e `glossario.js`.
 - [x] Verificação: `pytest` 121/121, `ruff` limpo, `npm run build` OK e captura headless
       em 1600 px, 390 px (iframe, porque o Chrome headless não desce de 500 px) e nota.
+
+---
+
+## Status de implementação (22/11/2026)  -  T18
+
+Terceira sessão: figuras legíveis sem perda de conteúdo científico.
+
+- [x] **Figura 5 (cobertura) em HTML/CSS:** duas barras empilhadas com flex, rótulos e
+      legendas reais em 13-14 px; as três notas de rodapé viraram `<ul class="fig-notas">`.
+      Números preservados: 29 UCs, 69%/31%, 252 zonas, 96,4%/3,6%, 243 e 9.
+- [x] **Figura 6 (TreeSHAP) em HTML/CSS:** cabeçalho, rótulos dos fatores, fontes e badges em
+      HTML; SVG sem `viewBox` mantém apenas eixo, barras e valores em 13 px estáveis. As seis
+      explicações longas viraram lista HTML com marcador na cor do fator (`--shap-pos/neg`).
+      Valores preservados: `+0.537`, `+0.420`, `+0.380`, `+0.210`, `-0.180`, `+0.165`,
+      `f(x) = 0.038` e `Base = 0.0037`.
+- [x] **Figuras 1-3 em SVG:** corpo autoral em 17 px e títulos em 18 px (render ≥ 12 px em
+      1160 px e ≥ 9 pt em A4). Rótulos reposicionados, Figura 1 com caixas mais largas,
+      Figura 2 com pontos/eixos reajustados e Figura 3 com caixa ampliada.
+- [x] **Mobile:** figuras 5-6 reflowam em uma coluna sem rolagem horizontal; figuras 1-3 usam
+      `.fig-rolagem` (`overflow-x: auto`, `min-width: 780px`) para não reduzir o texto.
+- [x] **Impressão:** rolagem removida, `break-inside: avoid` e `print-color-adjust: exact`;
+      texto mínimo medido de 9,0 pt (captions) e 9,26 pt (corpo dos SVGs).
+- [x] **Contrato:** `tests/test_figuras_docs.py` (10 testes) falha se houver `font-size` < 13
+      em SVG de figura, se faltar o wrapper da Figura 2, se as figuras 5/6 voltarem a SVG ou
+      se um número/fonte/explicação obrigatória sumir.
+- [x] Verificação: `npm run lint`, `npm run build`, `pytest`, `ruff check` e
+      `ruff format --check`; captura headless em 1600/1160/390 px (claro e escuro) e PDF A4.
+
+Resta na #53 (não desta sessão):
+
+- [ ] Substituir os `<select>` de filtros do HUD por controles com contagem e estado ativo.
+- [ ] Teste de usabilidade com gestor regional (projetor e notebook de campo).
+- [ ] Automação de regressão visual (Playwright) para HUD e nota, claro/escuro/mobile/print.
