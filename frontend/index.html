@@ -42,7 +42,7 @@
         </div>
         <div class="acoes-grupo">
           <a class="link-docs" href="/docs.html"><span class="link-docs-longo">documentação</span><span class="link-docs-curto" aria-hidden="true">nota</span></a>
-          <div class="status" id="status" data-estado="carregando" role="status" aria-live="polite">api: -</div>
+          <div class="status" id="status" data-estado="carregando" role="status" aria-live="polite"><span class="status-texto" id="status-texto">api: -</span></div>
         </div>
         <div class="acoes-grupo">
           <button id="tema" type="button" aria-label="Alternar tema"><span class="tema-txt" id="tema-txt">Claro</span></button>
@@ -70,40 +70,46 @@
           />
           <div class="busca-uc-sugestoes" id="busca-uc-sugestoes" role="listbox" hidden></div>
         </div>
-        <div class="filtros">
+        <div class="filtros" id="filtros" role="group" aria-label="filtros de alertas">
           <div class="filtros-topo">
-            <select id="f-gerencia"><option value="">todas gerências</option></select>
+            <div class="filtro-gerencia" id="filtro-gerencia">
+              <button
+                class="filtro-gerencia-btn"
+                id="f-gerencia-btn"
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-controls="f-gerencia-lista"
+              >
+                <span class="filtro-rotulo">gerência</span>
+                <span class="filtro-valor" id="f-gerencia-valor">todas</span>
+                <span class="filtro-contagem" id="f-gerencia-contagem">—</span>
+                <span data-icone="chevron-baixo" data-tamanho="14"></span>
+              </button>
+              <div class="filtro-popover" id="f-gerencia-popover" hidden>
+                <div class="filtro-lista" id="f-gerencia-lista" role="listbox" aria-label="gerência"></div>
+              </div>
+            </div>
             <button id="btn-zerar-filtros" class="btn-zerar-filtros" type="button" title="Limpar todos os filtros"><span data-icone="atualizar" data-tamanho="14"></span><span>zerar</span></button>
           </div>
-          <div class="filtros-row">
-            <select id="f-severidade">
-              <option value="">severidade</option>
-              <option value="baixa">◇ baixa</option>
-              <option value="media">◈ media</option>
-              <option value="alta">▲ alta</option>
-              <option value="critica">◆ critica</option>
-            </select>
-            <select id="f-tipo">
-              <option value="">abrangência</option>
-              <option value="FOCO_EM_UC">Dentro da UC / ZA</option>
-              <option value="FOCO_PROXIMO_UC">Entorno (≤ 5 km)</option>
-            </select>
-          </div>
-          <div class="filtros-row">
-            <select id="f-fonte">
-              <option value="">todas fontes</option>
-              <option value="FIRMS_VIIRS">VIIRS (375 m)</option>
-              <option value="FIRMS_MODIS">MODIS (1 km)</option>
-              <option value="INPE_QUEIMADAS">INPE Queimadas</option>
-              <option value="GOES_ABI">GOES-16</option>
-            </select>
-            <select id="f-ordem">
-              <option value="recentes">ordem: recentes</option>
-              <option value="severidade">ordem: severidade</option>
-            </select>
-          </div>
+          <fieldset class="filtro-grupo">
+            <legend id="legend-severidade">severidade</legend>
+            <div class="chips" id="f-severidade" role="radiogroup" aria-labelledby="legend-severidade"></div>
+          </fieldset>
+          <fieldset class="filtro-grupo">
+            <legend id="legend-abrangencia">abrangência</legend>
+            <div class="chips" id="f-tipo" role="radiogroup" aria-labelledby="legend-abrangencia"></div>
+          </fieldset>
+          <fieldset class="filtro-grupo">
+            <legend id="legend-fonte">fonte</legend>
+            <div class="chips" id="f-fonte" role="radiogroup" aria-labelledby="legend-fonte"></div>
+          </fieldset>
+          <fieldset class="filtro-grupo">
+            <legend id="legend-ordem">ordem</legend>
+            <div class="chips" id="f-ordem" role="radiogroup" aria-labelledby="legend-ordem"></div>
+          </fieldset>
         </div>
-        <div class="resumo-sev" id="resumo-sev"></div>
+        <div class="resumo-recorte" id="resumo-recorte" aria-live="polite">— alertas · — focos no recorte</div>
         <div class="painel-corpo" id="lista-alertas" aria-live="polite">
           <div class="estado-lista">
             <div class="estado-titulo">Carregando alertas</div>

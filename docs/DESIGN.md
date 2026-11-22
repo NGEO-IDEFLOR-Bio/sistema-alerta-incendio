@@ -121,7 +121,60 @@ O rótulo `nota` no header móvel é o nome curto da documentação e fica no HT
 Proibido: "bem-vindo", "clique aqui", "saiba mais", "não perca", "em tempo real" como slogan,
 qualquer texto que ensine o gestor a fazer o trabalho dele.
 
-## 8. Aplicação
+## 8. Filtros do HUD e contagem facetada (T19)
+
+Os filtros da fila são **controles de estado**, não `<select>`: cada opção mostra o seu
+efeito antes do clique. Não existe `<select>` dentro de `.filtros`  -  só o basemap e o
+modal de cadastro continuam com select nativo.
+
+- **Gerência:** listbox em popover (`.filtro-gerencia`), com opção `todas` e contagem por
+  gerência. O popover fica dentro do painel e não abre uma segunda tela. Selecionar uma
+  gerência preserva `zoomParaGerencia` e a busca de UC continua restrita a ela.
+- **Severidade, abrangência, fonte:** chips `single-select` em `role="radiogroup"`, com
+  chip `todas` para voltar ao recorte completo. Severidade mantém símbolo + rótulo
+  (◇ ◈ ▲ ◆); a cor nunca é o único sinal  -  há borda, preenchimento e `aria-checked`.
+- **Ordem:** dois chips (`recentes`, `severidade`) sem contagem.
+- **Zerar:** mesmo comportamento anterior (limpa filtros, busca, seleção e detalhe;
+  reenquadra o estado).
+
+### Semântica da contagem
+
+Implementação em `frontend/src/filtros.js` (`filtrarAlertas`, `filtrarFocos`,
+`contarFacetas`, `contarResumo`); testes em `frontend/tests/filtros.test.mjs`.
+
+Para cada dimensão, a contagem de uma opção é o número de alertas que ela produziria
+**se fosse a única escolha daquela dimensão**:
+
+1. retira-se o filtro da própria dimensão;
+2. aplicam-se todos os outros filtros e a janela de horas;
+3. conta-se quantos alertas passam em cada opção.
+
+Assim, a contagem de `severidade: alta` não encolhe quando `alta` já está ativa.
+`todas` recebe o total do recorte sem aquela dimensão. As facetas são recalculadas em
+`aplicarFiltros()`  -  mudança de filtro, busca por UC e scrubber de horas.
+
+- **Multi-fonte:** alerta com `fontes: ["FIRMS_VIIRS", "INPE_QUEIMADAS"]` conta em VIIRS
+  e em INPE; a soma das fontes pode passar do total de alertas.
+- **GOES:** `GOES_ABI` e `NOAA_ABI_FDC` são a mesma fonte (alias), como no backend.
+- **Janela:** a API já entrega 168 h; o corte temporal só é aplicado quando `horas < 168`.
+- **Recorte vazio:** mostra `0`, que é resultado real. Enquanto os dados carregam ou a API
+  está offline, as opções ficam `disabled` e as contagens mostram `—`  -  nunca `0`.
+- **Resumo:** `N alertas · M focos no recorte`, onde `M` é a soma de `n_focos` dos alertas
+  filtrados. Substitui a linha antiga que repetia a contagem de severidade.
+
+### Acessibilidade e layout
+
+- `fieldset`/`legend` + `role="radiogroup"`; opções com `role="radio"` e `aria-checked`.
+- Teclado: `Tab` entra no grupo pela opção ativa; setas mudam a opção, `Home`/`End` vão
+  aos extremos, `Enter`/`Espaço` confirmam. O `tabindex` é móvel (só a opção ativa é 0).
+- Gerência: `aria-haspopup="listbox"`, `aria-expanded`, `role="option"`/`aria-selected`;
+  setas movem o foco, `Enter` seleciona, `Esc` fecha e devolve o foco ao botão.
+- Alvo de toque: chips, botão de gerência e `zerar` têm **≥ 44 px** em telas ≤ 720 px.
+- Painel de 340 px, chips quebram linha; nada de rolagem horizontal na faixa 981-1600 px.
+- Nada instrutivo (D-011): os rótulos são `severidade`, `abrangência`, `fonte`, `ordem`
+  e os nomes das opções, sem "selecione" ou "clique".
+
+## 9. Aplicação
 
 ### HUD
 - Objeto primário: fila de alertas. Mapa é contexto; painel direito é detalhe do evento.
@@ -138,7 +191,7 @@ qualquer texto que ensine o gestor a fazer o trabalho dele.
   `<text>` de SVG. Tabelas podem rolar no mobile.
 - Impressão A4 clara, quebra por seção, figura inteira, texto ≥ 9 pt, metadados e "como citar".
 
-## 9. Checklist de QA visual
+## 10. Checklist de QA visual
 
 - [ ] Nenhum texto de UI < 12 px; corpo da nota = 16 px e medida de 45 rem.
 - [ ] Rawline e JetBrains Mono aparecem no Network (não só no CSS).
@@ -153,3 +206,6 @@ qualquer texto que ensine o gestor a fazer o trabalho dele.
 - [ ] Glossário aplicado: foco ≠ evento ≠ alerta (`pytest tests/test_glossario_hud.py`).
 - [ ] Símbolo simplificado em 16-24 px; detalhado só a partir de 32 px.
 - [ ] Chrome sem glifo Unicode solto; todo ícone vem de `src/icones.js`.
+- [ ] Zero `<select>` dentro de `.filtros`; grupos com `role="radiogroup"` e `aria-checked`.
+- [ ] Contagem facetada confere com o fixture (`node --test frontend/tests`).
+- [ ] Carregando/offline: grupos `disabled` e contagens em `—` (nunca `0`).

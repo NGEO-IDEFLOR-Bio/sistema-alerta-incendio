@@ -44,7 +44,7 @@ python -m pytest -q
 ruff check . && ruff format --check .
 
 # frontend
-cd frontend && npm run lint && npm run build
+cd frontend && npm run lint && npm test && npm run build
 ```
 
 Se um comando ainda não existe: registre em `ISSUES.md` e **não** declare pronto.

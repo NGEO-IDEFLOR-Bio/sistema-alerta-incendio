@@ -249,7 +249,7 @@ Pendente (próximas sessões):
 
 - [x] Texto das figuras SVG em 12 px  -  resolvido na T18: figuras 1-3 em 17-18 px autorais;
       figuras 5-6 migradas para HTML/CSS em 13-14 px.
-- [ ] Substituir o `<select>` de filtros por controles com contagem e estado ativo.
+- [x] Substituir o `<select>` de filtros por controles com contagem e estado ativo  -  concluído na T19.
 - [ ] Teste de usabilidade com gestor regional (projetor e notebook de campo).
 - [ ] Automação de regressão visual (Playwright) para HUD e nota, claro/escuro/mobile/print.
 
@@ -303,8 +303,47 @@ Terceira sessão: figuras legíveis sem perda de conteúdo científico.
 - [x] Verificação: `npm run lint`, `npm run build`, `pytest`, `ruff check` e
       `ruff format --check`; captura headless em 1600/1160/390 px (claro e escuro) e PDF A4.
 
-Resta na #53 (não desta sessão):
+Restava na #53 ao fim da T18:
 
-- [ ] Substituir os `<select>` de filtros do HUD por controles com contagem e estado ativo.
+- [x] Substituir os `<select>` de filtros do HUD por controles com contagem e estado ativo  -  T19.
+- [ ] Teste de usabilidade com gestor regional (projetor e notebook de campo).
+- [ ] Automação de regressão visual (Playwright) para HUD e nota, claro/escuro/mobile/print.
+
+---
+
+## Status de implementação (22/11/2026)  -  T19
+
+Quarta sessão: filtros do HUD como controles de estado, com contagem facetada.
+
+- [x] **Zero `<select>` em `.filtros`.** Restam três selects na página: `basemap`, `cad-canal`
+      e `cad-severidade` (modal de cadastro). Contrato em `tests/test_filtros_hud.py`.
+- [x] **Gerência em listbox/popover** com opção `todas`, contagem por regional e busca de UC
+      preservada. `zoomParaGerencia(g)` continua enquadrando a regional; escolher UC sincroniza
+      a gerência.
+- [x] **Chips single-select** (`role="radiogroup"`, `role="radio"`, `aria-checked`) para
+      severidade, abrangência e fonte; dois chips sem contagem para ordem. Opção `todas` em
+      cada dimensão com contagem.
+- [x] **Contagem facetada** em `frontend/src/filtros.js`: para cada dimensão, todos os outros
+      filtros + janela de horas, sem aplicar a própria dimensão. Multi-fonte conta em cada
+      fonte; `GOES_ABI` ≙ `NOAA_ABI_FDC`. Recalculada em `aplicarFiltros()`.
+- [x] **Resumo factual** `N alertas · M focos no recorte` (soma de `n_focos`), substituindo a
+      linha que duplicava a contagem de severidade.
+- [x] **Carregando/offline:** grupos desabilitados e contagens em `—`; nunca `0` como se fosse
+      resultado. Testado com `/api/alertas` bloqueado.
+- [x] **Teclado e leitor de tela:** `Tab` entra pela opção ativa, setas mudam a opção,
+      `Home`/`End` vão aos extremos, `Enter`/`Espaço` confirmam; listbox com `Esc` e devolução
+      de foco. Estado ativo = borda + preenchimento + `aria-checked`.
+- [x] **Layout:** 340 px, chips quebram linha, sem rolagem horizontal em 1600/1100/390 px.
+      Mobile com alvos de 44 px. Header em 981-1560 px passou a recolher camadas/truncar o
+      status para eliminar overflow em 1100 px.
+- [x] **Testes:** `frontend/tests/filtros.test.mjs` (14 testes `node:test`), sem dependência
+      nova; `tests/test_filtros_hud.py` (7 testes de contrato). Fixture local porque API/DB
+      estavam offline nesta sessão; captura headless em 1600/1100/390 px nos dois temas.
+- [x] **Docs:** `docs/DESIGN.md` §8 (filtros e contagem facetada) e checklist; `BUILD.md`
+      com `npm test`. Verificação: `pytest` 137/137, `ruff` limpo, `npm run lint`, `npm test`
+      (14/14) e `npm run build`.
+
+Resta na #53:
+
 - [ ] Teste de usabilidade com gestor regional (projetor e notebook de campo).
 - [ ] Automação de regressão visual (Playwright) para HUD e nota, claro/escuro/mobile/print.

@@ -1,7 +1,7 @@
 # RETOMADA  -  estado atual e próximos passos
 
 > Entrada para retomar. Leia: `AGENTS.md` → este arquivo → `ISSUES.md` → `TAREFAS.md` → `BUILD.md`.
-> Atualizado: 22/11/2026 (T18  -  figuras legíveis e gráficos 5/6 em HTML).
+> Atualizado: 22/11/2026 (T19  -  filtros do HUD com contagem facetada e estado ativo).
 
 ## Estado atual
 
@@ -292,7 +292,7 @@
 - [x] Nota pronta para impressão A4 clara, com metadados, "como citar" e quebra por seção
 - [x] Figuras SVG religadas aos tokens (`--bg-elev`, `--borda-fina`, `--c1..--c5`, `--shap-pos/neg`), corrigindo caixas pretas e séries invisíveis no tema claro/escuro
 - [x] Verificação: `npm run lint` e `npm run build` OK; captura visual em 1600/1100/390 px, temas claro/escuro e impressão
-- [ ] Pendente: substituir os `<select>` por controles com contagem, teste com gestor regional e regressão visual automatizada (texto das figuras concluído na T18)
+- [x] Pendente: substituir os `<select>` por controles com contagem  -  concluído na T19; teste com gestor regional e regressão visual automatizada seguem pendentes
 
 ### T17 - Símbolo simplificado, ícones SVG e glossário do HUD (22/11/2026) - concluído
 - [x] `frontend/public/brand-simbolo.svg`: símbolo de 1 caminho (lente + trevo) para 16-24 px; detalhado (`brand-mark.svg`, 5 caminhos) só a partir de 32 px
@@ -323,6 +323,31 @@
       atualizados com a regra de figura, tipografia mínima e impressão.
 - [x] Verificação: `npm run lint` e `npm run build` OK; `pytest` 131/131; `ruff check` e
       `ruff format --check` limpos; captura headless em 1600/1160/390 px (claro/escuro) e PDF A4.
+
+### T19 - Filtros do HUD como controles de estado, com contagem (22/11/2026) - concluído
+- [x] `frontend/src/filtros.js`: lógica pura de `filtrarAlertas`, `filtrarFocos`, `contarFacetas`,
+      `contarResumo`, aliases de fonte e constantes de opções. Sem DOM, sem dependência nova.
+- [x] Contagem facetada: cada dimensão é contada com todos os outros filtros + janela de horas,
+      sem aplicar a própria dimensão; `todas` = total do recorte sem aquela dimensão. Multi-fonte
+      conta em cada fonte; `GOES_ABI` e `NOAA_ABI_FDC` são a mesma fonte.
+- [x] Painel esquerdo: gerência em listbox/popover com contagem e opção `todas`; chips
+      single-select (`role="radiogroup"`, `aria-checked`) para severidade, abrangência, fonte e
+      ordem. Zero `<select>` dentro de `.filtros`; restam `basemap`, `cad-canal`, `cad-severidade`.
+- [x] `N alertas · M focos no recorte` substitui a linha que duplicava a contagem de severidade
+      (`M` = soma de `n_focos` dos alertas filtrados).
+- [x] Carregando/offline: grupos desabilitados e contagens em `—`; `0` só aparece como resultado
+      real. Testado bloqueando `/api/alertas`.
+- [x] Teclado: `Tab` entra pela opção ativa, setas mudam a opção, `Home`/`End` vão aos extremos,
+      `Enter`/`Espaço` confirmam; listbox com `Esc` e devolução de foco. Alvos de 44 px no mobile.
+- [x] Header em 981-1560 px recolhe camadas e trunca o status para eliminar overflow em 1100 px.
+- [x] `frontend/tests/filtros.test.mjs` (14 testes `node:test`) e `tests/test_filtros_hud.py`
+      (7 testes de contrato); `npm test` no `package.json` e no `BUILD.md`.
+- [x] `docs/DESIGN.md` §8 (filtros e contagem facetada), `docs/AUDITORIA_DESIGN.md` (T19) e
+      `ISSUES.md` #53 atualizados.
+- [ ] Restante da #53: teste de usabilidade com gestor regional e automação Playwright.
+- [x] Verificação: `npm run lint`, `node --test tests` (14/14), `npm run build`, `pytest` 137/137 e
+      `ruff check/format`; captura headless em 1600/1100/390 px nos temas claro/escuro, com
+      fixture local (API/DB offline nesta sessão).
 
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)
