@@ -69,7 +69,7 @@
           <div class="doc-meta">
             <span>NGEO · Núcleo de Geotecnologias</span>
             <span>IDEFLOR-Bio · DGMUC</span>
-            <span>atualizada em 20/11/2026</span>
+            <span>atualizada em 22/11/2026</span>
           </div>
         </header>
 
@@ -138,29 +138,32 @@
           </tbody>
         </table>
 
-        <div class="fig">
-          <svg viewBox="0 0 880 155" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
-                <path d="M0,0 L0,6 L7,3 z" fill="var(--mudo)"/>
-              </marker>
-            </defs>
-            <rect x="16" y="24" width="540" height="106" rx="8" fill="var(--bg-elev)" stroke="var(--c1)" stroke-width="1.5"/>
-            <text x="286" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--c1)">PAPEL DO SISTEMA NGEO (INSTRUMENTO DE DETECÇÃO)</text>
-            <text x="34" y="74" font-size="11" fill="var(--texto)">1. Coleta multi-sensor, consolidação de duplicatas e agrupamento de eventos</text>
-            <text x="34" y="94" font-size="11" fill="var(--texto)">2. Identificação da UC, zona do plano de manejo e coordenadas (Decimal e UTM)</text>
-            <text x="34" y="114" font-size="11" fill="var(--texto)">3. Notificação factual roteada à Gerência Regional responsável</text>
+        <figure class="fig">
+          <div class="fig-rolagem" role="region" aria-label="Figura 1: fronteira de produto" tabindex="0">
+            <svg viewBox="0 0 880 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="O sistema NGEO detecta, consolida e notifica; a Gerência Regional analisa o plano de manejo e comanda o campo.">
+              <defs>
+                <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+                  <path d="M0,0 L0,6 L7,3 z" fill="var(--mudo)"/>
+                </marker>
+              </defs>
+              <rect x="16" y="18" width="536" height="144" rx="8" fill="var(--bg-elev)" stroke="var(--c1)" stroke-width="1.5"/>
+              <text x="284" y="48" text-anchor="middle" font-size="18" font-weight="700" fill="var(--c1)">PAPEL DO SISTEMA NGEO (INSTRUMENTO DE DETECÇÃO)</text>
+              <text x="34" y="82" font-size="17" fill="var(--texto)">1. Coleta multi-sensor e agrupamento de eventos</text>
+              <text x="34" y="108" font-size="17" fill="var(--texto)">2. UC, zona do plano e coordenadas (Decimal e UTM)</text>
+              <text x="34" y="134" font-size="17" fill="var(--texto)">3. Notificação factual à Gerência Regional</text>
 
-            <line x1="556" y1="77" x2="594" y2="77" stroke="var(--mudo)" stroke-width="1.6" marker-end="url(#arr)"/>
+              <line x1="556" y1="89" x2="596" y2="89" stroke="var(--mudo)" stroke-width="1.8" marker-end="url(#arr)"/>
 
-            <rect x="600" y="24" width="264" height="106" rx="8" fill="var(--bg-elev)" stroke="var(--borda-fina)" stroke-width="1.5" stroke-dasharray="5,3"/>
-            <text x="732" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--mudo)">ATRIBUIÇÃO DA GERÊNCIA REGIONAL</text>
-            <text x="732" y="76" text-anchor="middle" font-size="11" fill="var(--mudo)">Análise frente ao plano de manejo</text>
-            <text x="732" y="96" text-anchor="middle" font-size="11" fill="var(--mudo)">Verificação in loco e despacho</text>
-            <text x="732" y="116" text-anchor="middle" font-size="10.5" fill="var(--mudo)">Protocolo de resposta e combate</text>
-          </svg>
-          <div class="caption"><strong>Figura 1.</strong> Fronteira de produto: o sistema entrega o dado físico georreferenciado; a interpretação normativa e o comando de campo competem exclusivamente à Gerência Regional.</div>
-        </div>
+              <rect x="564" y="18" width="300" height="144" rx="8" fill="var(--bg-elev)" stroke="var(--borda-fina)" stroke-width="1.5" stroke-dasharray="5,3"/>
+              <text x="714" y="42" text-anchor="middle" font-size="17" font-weight="700" fill="var(--mudo)">ATRIBUIÇÃO DA</text>
+              <text x="714" y="68" text-anchor="middle" font-size="17" font-weight="700" fill="var(--mudo)">GERÊNCIA REGIONAL</text>
+              <text x="714" y="96" text-anchor="middle" font-size="17" fill="var(--mudo)">Análise frente ao plano de manejo</text>
+              <text x="714" y="122" text-anchor="middle" font-size="17" fill="var(--mudo)">Verificação in loco e despacho</text>
+              <text x="714" y="148" text-anchor="middle" font-size="17" fill="var(--mudo)">Protocolo de resposta e combate</text>
+            </svg>
+          </div>
+          <figcaption class="caption"><strong>Figura 1.</strong> Fronteira de produto: o sistema entrega o dado físico georreferenciado; a interpretação normativa e o comando de campo competem exclusivamente à Gerência Regional.</figcaption>
+        </figure>
 
         <!-- SEÇÃO 2 -->
         <h2 id="sec-2">2. Objetivos do Sistema</h2>
@@ -191,47 +194,49 @@
           O sensor geoestacionário (GOES-16 ABI) varre a Amazônia a cada 10 minutos, garantindo recência inferior a 30 minutos, mas com resolução degradada (~2 km). O BDQueimadas do INPE atua como salvaguarda aberta e independente. A Figura 2 ilustra como o NGEO articula essa complementaridade.
         </p>
 
-        <div class="fig">
-          <svg viewBox="0 0 880 290" xmlns="http://www.w3.org/2000/svg">
-            <line x1="85" y1="230" x2="830" y2="230" stroke="var(--mudo)" stroke-width="1.4"/>
-            <line x1="85" y1="30" x2="85" y2="230" stroke="var(--mudo)" stroke-width="1.4"/>
-            <line x1="85" y1="180" x2="830" y2="180" stroke="var(--borda)" stroke-dasharray="3,3"/>
-            <line x1="85" y1="130" x2="830" y2="130" stroke="var(--borda)" stroke-dasharray="3,3"/>
-            <line x1="85" y1="80" x2="830" y2="80" stroke="var(--borda)" stroke-dasharray="3,3"/>
-            <text x="75" y="234" text-anchor="end" font-size="11" fill="var(--mudo)">0 m</text>
-            <text x="75" y="184" text-anchor="end" font-size="11" fill="var(--mudo)">500 m</text>
-            <text x="75" y="134" text-anchor="end" font-size="11" fill="var(--mudo)">1000 m</text>
-            <text x="75" y="84" text-anchor="end" font-size="11" fill="var(--mudo)">1500 m</text>
-            <text x="75" y="36" text-anchor="end" font-size="11" fill="var(--mudo)">2000 m</text>
-            <text x="22" y="130" text-anchor="middle" font-size="11" fill="var(--texto)" transform="rotate(-90 22 130)">Resolução espacial nominal (m)</text>
-            <text x="130" y="250" text-anchor="middle" font-size="11" fill="var(--mudo)">10 min</text>
-            <text x="260" y="250" text-anchor="middle" font-size="11" fill="var(--mudo)">30 min</text>
-            <text x="450" y="250" text-anchor="middle" font-size="11" fill="var(--mudo)">1 h</text>
-            <text x="640" y="250" text-anchor="middle" font-size="11" fill="var(--mudo)">2 h</text>
-            <text x="790" y="250" text-anchor="middle" font-size="11" fill="var(--mudo)">3 h</text>
-            <text x="460" y="274" text-anchor="middle" font-size="11" fill="var(--texto)">Latência operacional observada para o estado do Pará</text>
+        <figure class="fig">
+          <div class="fig-rolagem" role="region" aria-label="Figura 2: resolução espacial e latência" tabindex="0">
+            <svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama de dispersão: GOES-16 ABI a 2 km e 10 minutos; INPE Queimadas a 750 metros e 10 minutos; FIRMS MODIS a 1 km e 2 horas; FIRMS VIIRS a 375 metros e menos de 3 horas.">
+              <line x1="90" y1="260" x2="850" y2="260" stroke="var(--mudo)" stroke-width="1.4"/>
+              <line x1="90" y1="50" x2="90" y2="260" stroke="var(--mudo)" stroke-width="1.4"/>
+              <line x1="90" y1="208" x2="850" y2="208" stroke="var(--borda)" stroke-dasharray="3,3"/>
+              <line x1="90" y1="155" x2="850" y2="155" stroke="var(--borda)" stroke-dasharray="3,3"/>
+              <line x1="90" y1="102" x2="850" y2="102" stroke="var(--borda)" stroke-dasharray="3,3"/>
+              <text x="80" y="265" text-anchor="end" font-size="17" fill="var(--mudo)">0 m</text>
+              <text x="80" y="213" text-anchor="end" font-size="17" fill="var(--mudo)">500 m</text>
+              <text x="80" y="160" text-anchor="end" font-size="17" fill="var(--mudo)">1000 m</text>
+              <text x="80" y="107" text-anchor="end" font-size="17" fill="var(--mudo)">1500 m</text>
+              <text x="80" y="55" text-anchor="end" font-size="17" fill="var(--mudo)">2000 m</text>
+              <text x="24" y="155" text-anchor="middle" font-size="17" fill="var(--texto)" transform="rotate(-90 24 155)">Resolução espacial nominal (m)</text>
+              <text x="140" y="286" text-anchor="middle" font-size="17" fill="var(--mudo)">10 min</text>
+              <text x="270" y="286" text-anchor="middle" font-size="17" fill="var(--mudo)">30 min</text>
+              <text x="460" y="286" text-anchor="middle" font-size="17" fill="var(--mudo)">1 h</text>
+              <text x="650" y="286" text-anchor="middle" font-size="17" fill="var(--mudo)">2 h</text>
+              <text x="800" y="286" text-anchor="middle" font-size="17" fill="var(--mudo)">3 h</text>
+              <text x="470" y="314" text-anchor="middle" font-size="17" fill="var(--texto)">Latência operacional observada para o estado do Pará</text>
 
-            <rect x="90" y="165" width="210" height="62" rx="6" fill="var(--c2)" opacity="0.12"/>
-            <text x="195" y="180" text-anchor="middle" font-size="10" font-weight="700" fill="var(--c2)">Complementaridade operacional</text>
+              <text x="400" y="20" text-anchor="middle" font-size="17" font-weight="700" fill="var(--c2)">Complementaridade operacional</text>
+              <line x1="140" y1="28" x2="660" y2="28" stroke="var(--c2)" stroke-width="1.4" stroke-dasharray="4,4"/>
 
-            <circle cx="720" cy="192" r="10" fill="var(--c1)" opacity="0.9"/>
-            <text x="720" y="175" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--c1)">NASA FIRMS VIIRS (375 m)</text>
-            <text x="720" y="214" text-anchor="middle" font-size="10" fill="var(--mudo)">Detecção primária de alta resolução (&lt; 3 h)</text>
+              <circle cx="140" cy="50" r="10" fill="var(--c4)" opacity="0.9"/>
+              <text x="160" y="46" text-anchor="start" font-size="17" font-weight="700" fill="var(--c4)">NOAA GOES-16 ABI (~2 km)</text>
+              <text x="160" y="72" text-anchor="start" font-size="17" fill="var(--mudo)">Monitoramento contínuo de alta recência (≤ 30 min)</text>
 
-            <circle cx="670" cy="130" r="8" fill="var(--c3)" opacity="0.9"/>
-            <text x="670" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="var(--c3)">NASA FIRMS MODIS (1 km)</text>
-            <text x="670" y="150" text-anchor="middle" font-size="10" fill="var(--mudo)">Confirmação independente entre sensores</text>
+              <circle cx="140" cy="181" r="8" fill="var(--c2)" opacity="0.9"/>
+              <text x="160" y="177" text-anchor="start" font-size="17" font-weight="700" fill="var(--c2)">INPE Queimadas</text>
+              <text x="160" y="203" text-anchor="start" font-size="17" fill="var(--mudo)">Base nacional aberta e contingência (~10 min)</text>
 
-            <circle cx="240" cy="44" r="10" fill="var(--c4)" opacity="0.9"/>
-            <text x="260" y="48" text-anchor="start" font-size="11.5" font-weight="700" fill="var(--c4)">NOAA GOES-16 ABI (~2 km)</text>
-            <text x="260" y="64" text-anchor="start" font-size="10" fill="var(--mudo)">Monitoramento contínuo de alta recência (≤ 30 min)</text>
+              <circle cx="660" cy="155" r="8" fill="var(--c3)" opacity="0.9"/>
+              <text x="640" y="108" text-anchor="end" font-size="17" font-weight="700" fill="var(--c3)">NASA FIRMS MODIS (1 km)</text>
+              <text x="640" y="134" text-anchor="end" font-size="17" fill="var(--mudo)">Confirmação independente entre sensores</text>
 
-            <circle cx="145" cy="155" r="8" fill="var(--c2)" opacity="0.9"/>
-            <text x="162" y="152" text-anchor="start" font-size="11" font-weight="700" fill="var(--c2)">INPE Queimadas</text>
-            <text x="162" y="167" text-anchor="start" font-size="10" fill="var(--mudo)">Base nacional aberta e contingência (~10 min)</text>
-          </svg>
-          <div class="caption"><strong>Figura 2.</strong> Relação entre resolução espacial do pixel e latência de entrega dos dados de sensoriamento remoto no Pará.</div>
-        </div>
+              <circle cx="740" cy="221" r="10" fill="var(--c1)" opacity="0.9"/>
+              <text x="850" y="191" text-anchor="end" font-size="17" font-weight="700" fill="var(--c1)">NASA FIRMS VIIRS (375 m)</text>
+              <text x="722" y="235" text-anchor="end" font-size="17" fill="var(--mudo)">Detecção primária de alta resolução (&lt; 3 h)</text>
+            </svg>
+          </div>
+          <figcaption class="caption"><strong>Figura 2.</strong> Relação entre resolução espacial do pixel e latência de entrega dos dados de sensoriamento remoto no Pará.</figcaption>
+        </figure>
 
         <!-- SEÇÃO 4 -->
         <h2 id="sec-4">4. Metodologia de Fusão Espaço-Temporal</h2>
@@ -246,31 +251,34 @@
           Todas as leituras brutas permanecem intactas e vinculadas ao mesmo <code>grupo_id</code>. A concordância multi-fonte valida o evento e anula a suspeita de falso positivo.
         </p>
 
-        <div class="fig">
-          <svg viewBox="0 0 880 210" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="200" cy="105" r="72" fill="var(--c3)" fill-opacity="0.14" stroke="var(--c3)" stroke-width="1.6" stroke-dasharray="4,3"/>
-            <circle cx="200" cy="105" r="4" fill="var(--c3)"/>
-            <text x="200" y="25" text-anchor="middle" font-size="11" font-weight="700" fill="var(--c3)">Sensor A (MODIS, raio 1000 m)</text>
+        <figure class="fig">
+          <div class="fig-rolagem" role="region" aria-label="Figura 3: consolidação geométrica" tabindex="0">
+            <svg viewBox="0 0 880 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dois sensores com pixels sobrepostos e leituras na mesma janela de seis horas formam um evento único, preservando as leituras originais.">
+              <circle cx="200" cy="110" r="72" fill="var(--c3)" fill-opacity="0.14" stroke="var(--c3)" stroke-width="1.6" stroke-dasharray="4,3"/>
+              <circle cx="200" cy="110" r="4" fill="var(--c3)"/>
+              <text x="200" y="24" text-anchor="middle" font-size="17" font-weight="700" fill="var(--c3)">Sensor A (MODIS, raio 1000 m)</text>
 
-            <circle cx="255" cy="115" r="32" fill="var(--c1)" fill-opacity="0.22" stroke="var(--c1)" stroke-width="1.6"/>
-            <circle cx="255" cy="115" r="4" fill="var(--c1)"/>
-            <text x="285" y="165" text-anchor="start" font-size="11" font-weight="700" fill="var(--c1)">Sensor B (VIIRS, raio 375 m)</text>
+              <circle cx="255" cy="120" r="32" fill="var(--c1)" fill-opacity="0.22" stroke="var(--c1)" stroke-width="1.6"/>
+              <circle cx="255" cy="120" r="4" fill="var(--c1)"/>
+              <text x="255" y="218" text-anchor="middle" font-size="17" font-weight="700" fill="var(--c1)">Sensor B (VIIRS, raio 375 m)</text>
 
-            <line x1="200" y1="105" x2="255" y2="115" stroke="var(--texto)" stroke-width="1.5"/>
-            <text x="226" y="98" text-anchor="middle" font-size="10.5" fill="var(--texto)">d ≤ max(rA, rB)</text>
+              <line x1="200" y1="110" x2="255" y2="120" stroke="var(--texto)" stroke-width="1.5"/>
+              <text x="226" y="98" text-anchor="middle" font-size="17" fill="var(--texto)">d ≤ max(rA, rB)</text>
 
-            <line x1="360" y1="105" x2="455" y2="105" stroke="var(--mudo)" stroke-width="1.8" marker-end="url(#arr)"/>
-            <text x="407" y="93" text-anchor="middle" font-size="10.5" fill="var(--mudo)">|Δt| ≤ 6 h</text>
+              <line x1="360" y1="110" x2="455" y2="110" stroke="var(--mudo)" stroke-width="1.8" marker-end="url(#arr)"/>
+              <text x="407" y="98" text-anchor="middle" font-size="17" fill="var(--mudo)">|Δt| ≤ 6 h</text>
 
-            <rect x="465" y="42" width="390" height="126" rx="8" fill="var(--bg-elev)" stroke="var(--c2)" stroke-width="1.5"/>
-            <text x="660" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="var(--c2)">Resultado da Consolidação</text>
-            <text x="485" y="92" font-size="11.5" fill="var(--texto)">1. Leituras originais preservadas integralmente no banco.</text>
-            <text x="485" y="114" font-size="11.5" fill="var(--texto)">2. Evento único contabilizado para a Gerência Regional.</text>
-            <text x="485" y="136" font-size="11.5" fill="var(--texto)">3. Concordância entre sensores atesta a robustez do alerta.</text>
-            <text x="485" y="156" font-size="10.5" fill="var(--mudo)">O círculo visual exibe a incerteza posicional real (375 m a 2 km).</text>
-          </svg>
-          <div class="caption"><strong>Figura 3.</strong> Consolidação geométrica: detecções sobrepostas na janela orbital formam um alerta único sem perda de evidências.</div>
-        </div>
+              <rect x="465" y="38" width="405" height="174" rx="8" fill="var(--bg-elev)" stroke="var(--c2)" stroke-width="1.5"/>
+              <text x="668" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="var(--c2)">Resultado da Consolidação</text>
+              <text x="485" y="98" font-size="17" fill="var(--texto)">1. Leituras originais preservadas no banco.</text>
+              <text x="485" y="124" font-size="17" fill="var(--texto)">2. Evento único para a Gerência Regional.</text>
+              <text x="485" y="150" font-size="17" fill="var(--texto)">3. Concordância multi-sensor atesta a robustez.</text>
+              <text x="485" y="180" font-size="17" fill="var(--mudo)">O círculo exibe a incerteza posicional real</text>
+              <text x="485" y="206" font-size="17" fill="var(--mudo)">(375 m a 2 km).</text>
+            </svg>
+          </div>
+          <figcaption class="caption"><strong>Figura 3.</strong> Consolidação geométrica: detecções sobrepostas na janela orbital formam um alerta único sem perda de evidências.</figcaption>
+        </figure>
 
         <h3>4.2 Associação Territorial e Zoneamento</h3>
         <p>
@@ -291,31 +299,40 @@
           A base geográfica oficial abrange a totalidade das 29 Unidades de Conservação estaduais vinculadas às 9 Gerências Regionais da DGMUC. A Figura 5 ilustra a situação cadastral do zoneamento dos planos de manejo e a distribuição dos polígonos:
         </p>
 
-        <div class="fig">
-          <svg viewBox="0 0 880 200" xmlns="http://www.w3.org/2000/svg">
-            <!-- Barra 1: UCs -->
-            <text x="15" y="42" font-size="11.5" font-weight="700" fill="var(--texto)">UCs Estaduais (29)</text>
-            <rect x="220" y="25" width="414" height="24" rx="4" fill="var(--c2)"/>
-            <rect x="634" y="25" width="186" height="24" rx="4" fill="var(--c4)" opacity="0.9"/>
-            <text x="427" y="41" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">20 UCs com zoneamento aprovado (69%)</text>
-            <text x="727" y="41" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">9 sem zoneamento (31%)</text>
-
-            <!-- Barra 2: Zonas -->
-            <text x="15" y="96" font-size="11.5" font-weight="700" fill="var(--texto)">Polígonos de Zona (252)</text>
-            <rect x="220" y="79" width="578" height="24" rx="4" fill="var(--c1)"/>
-            <rect x="798" y="79" width="22" height="24" rx="4" fill="var(--c5)"/>
-            <text x="787" y="71" text-anchor="end" font-size="10.5" font-weight="800" fill="var(--c5)">9 (3,6%)</text>
-            <text x="509" y="95" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">243 zonas associadas às 20 UCs com plano de manejo (96,4%)</text>
-
-            <!-- Nota de Rodapé da Figura -->
-            <text x="220" y="132" font-size="11" fill="var(--mudo)">• <strong>243 zonas:</strong> polígonos que interceptam e qualificam perfeitamente as 20 UCs com zoneamento ativo.</text>
-            <text x="220" y="152" font-size="11" fill="var(--mudo)">• <strong>9 zonas em vermelho (3,6%):</strong> inconsistência cartográfica na malha vetorial de origem (polígonos fora do limite da UC ou sem geometria), registradas para saneamento técnico pela DGMUC.</text>
-            <text x="220" y="172" font-size="11" fill="var(--mudo)">• <strong>9 UCs sem zona:</strong> alertas continuam sendo emitidos normalmente, declarando a ausência de zoneamento.</text>
-          </svg>
-          <div class="caption">
-            <strong>Figura 5.</strong> Cobertura cartográfica dos planos de manejo sobre as 29 UCs estaduais. O segmento vermelho evidencia os 9 polígonos do cadastro original com divergência geográfica que aguardam revisão da DGMUC.
+        <figure class="fig">
+          <div class="cobertura">
+            <div class="cobertura-item">
+              <div class="cobertura-rotulo">UCs Estaduais (29)</div>
+              <div class="cobertura-trilho" role="img" aria-label="20 UCs com zoneamento aprovado (69%) e 9 sem zoneamento (31%).">
+                <span class="cobertura-parte parte-uc-com" style="flex: 69 1 0"></span>
+                <span class="cobertura-parte parte-uc-sem" style="flex: 31 1 0"></span>
+              </div>
+              <ul class="cobertura-legenda">
+                <li><span class="legenda-cor parte-uc-com"></span><span><strong>20 UCs</strong> com zoneamento aprovado (69%)</span></li>
+                <li><span class="legenda-cor parte-uc-sem"></span><span><strong>9 UCs</strong> sem zoneamento (31%)</span></li>
+              </ul>
+            </div>
+            <div class="cobertura-item">
+              <div class="cobertura-rotulo">Polígonos de Zona (252)</div>
+              <div class="cobertura-trilho" role="img" aria-label="243 zonas associadas às 20 UCs com plano de manejo (96,4%) e 9 zonas com divergência cartográfica (3,6%).">
+                <span class="cobertura-parte parte-zona-ok" style="flex: 96.4 1 0"></span>
+                <span class="cobertura-parte parte-zona-erro" style="flex: 3.6 1 0"></span>
+              </div>
+              <ul class="cobertura-legenda">
+                <li><span class="legenda-cor parte-zona-ok"></span><span><strong>243 zonas</strong> associadas às 20 UCs com plano de manejo (96,4%)</span></li>
+                <li><span class="legenda-cor parte-zona-erro"></span><span><strong>9 zonas (3,6%)</strong> com divergência cartográfica na malha de origem</span></li>
+              </ul>
+            </div>
           </div>
-        </div>
+          <ul class="fig-notas">
+            <li><strong>243 zonas:</strong> polígonos que interceptam e qualificam perfeitamente as 20 UCs com zoneamento ativo.</li>
+            <li><strong>9 zonas em vermelho (3,6%):</strong> inconsistência cartográfica na malha vetorial de origem (polígonos fora do limite da UC ou sem geometria), registradas para saneamento técnico pela DGMUC.</li>
+            <li><strong>9 UCs sem zona:</strong> alertas continuam sendo emitidos normalmente, declarando a ausência de zoneamento.</li>
+          </ul>
+          <figcaption class="caption">
+            <strong>Figura 5.</strong> Cobertura cartográfica dos planos de manejo sobre as 29 UCs estaduais. O segmento vermelho evidencia os 9 polígonos do cadastro original com divergência geográfica que aguardam revisão da DGMUC.
+          </figcaption>
+        </figure>
 
         <!-- SEÇÃO 6 -->
         <h2 id="sec-6">6. Leitura do Painel e Coordenadas de Campo</h2>
@@ -369,86 +386,128 @@
           </p>
         </div>
 
-        <!-- FIGURA 6: LOCAL BAR PLOT DO SHAP (COM FONTES OFICIAIS E ZERO SOBREPOSIÇÃO) -->
-        <div class="fig">
-          <svg viewBox="0 0 980 405" xmlns="http://www.w3.org/2000/svg">
-            <!-- Topo do Gráfico (Estilo SHAP Oficial com Nomes Acessíveis e Fontes) -->
-            <rect x="15" y="15" width="950" height="46" rx="6" fill="var(--bg-elev)" stroke="var(--borda)" stroke-width="1"/>
-            <text x="32" y="35" font-size="12" font-weight="800" fill="var(--texto)" letter-spacing="0.04em">FATORES EXPLICATIVOS DE RISCO (TreeSHAP) · APA TRIUNFO DO XINGU</text>
-            <text x="32" y="50" font-size="10.5" fill="var(--mudo)">Decomposição individual com fontes oficiais auditáveis · Modelo Frente A v1 (Base Agosto/2026)</text>
-            
-            <g transform="translate(710, 24)">
-              <rect x="0" y="0" width="120" height="27" rx="4" fill="rgba(244, 63, 94, 0.15)" stroke="var(--shap-pos)" stroke-width="1"/>
-              <text x="60" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="var(--shap-pos)">Risco f(x) = 0.038 ▲</text>
-            </g>
-            <g transform="translate(845, 24)">
-              <rect x="0" y="0" width="105" height="27" rx="4" fill="var(--bg)" stroke="var(--borda)" stroke-width="1"/>
-              <text x="52" y="18" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--mudo)">Base = 0.0037</text>
-            </g>
-
-            <!-- Linhas de Grade e Eixo Zero (Eixo zero em x=360; Coluna de texto ancorada à direita em x=240, folga de 50px para barras negativas) -->
-            <line x1="360" y1="78" x2="360" y2="330" stroke="var(--texto)" stroke-width="1.8" opacity="0.7"/>
-            <line x1="260" y1="78" x2="260" y2="330" stroke="var(--borda)" stroke-width="1" stroke-dasharray="3,3"/>
-            <line x1="460" y1="78" x2="460" y2="330" stroke="var(--borda)" stroke-width="1" stroke-dasharray="3,3"/>
-            <line x1="560" y1="78" x2="560" y2="330" stroke="var(--borda)" stroke-width="1" stroke-dasharray="3,3"/>
-
-            <!-- Item 1: Déficit de Chuva (+0.537) -->
-            <text x="240" y="104" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--texto)">Déficit de Chuva <tspan font-weight="400" fill="var(--mudo)" font-size="10.5">[CHIRPS] = 14 mm</tspan></text>
-            <rect x="360" y="89" width="179" height="22" rx="3" fill="var(--shap-pos)"/>
-            <text x="546" y="105" font-size="11" font-family="var(--font-mono)" font-weight="800" fill="var(--shap-pos)">+0.537</text>
-            <text x="605" y="104" font-size="11" fill="var(--mudo)">Déficit severo nos 30 dias (ressecamento de serrapilheira)</text>
-
-            <!-- Item 2: Proximidade de Concessões (+0.420) -->
-            <text x="240" y="144" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--texto)">Proximidade de Concessões <tspan font-weight="400" fill="var(--mudo)" font-size="10.5">[SEMAS] = 450 m</tspan></text>
-            <rect x="360" y="129" width="140" height="22" rx="3" fill="var(--shap-pos)"/>
-            <text x="507" y="145" font-size="11" font-family="var(--font-mono)" font-weight="800" fill="var(--shap-pos)">+0.420</text>
-            <text x="605" y="144" font-size="11" fill="var(--mudo)">Vias de acesso e histórico antrópico em contratos de manejo</text>
-
-            <!-- Item 3: Temperatura da Superfície (+0.380) -->
-            <text x="240" y="184" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--texto)">Temperatura da Superfície <tspan font-weight="400" fill="var(--mudo)" font-size="10.5">[MODIS] = 39.8 °C</tspan></text>
-            <rect x="360" y="169" width="127" height="22" rx="3" fill="var(--shap-pos)"/>
-            <text x="494" y="185" font-size="11" font-family="var(--font-mono)" font-weight="800" fill="var(--shap-pos)">+0.380</text>
-            <text x="605" y="184" font-size="11" fill="var(--mudo)">Estresse hídrico e pico térmico diurno das copas</text>
-
-            <!-- Item 4: Proximidade da Borda (+0.210) -->
-            <text x="240" y="224" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--texto)">Proximidade da Borda <tspan font-weight="400" fill="var(--mudo)" font-size="10.5">[DGMUC] = 620 m</tspan></text>
-            <rect x="360" y="209" width="70" height="22" rx="3" fill="var(--shap-pos)"/>
-            <text x="437" y="225" font-size="11" font-family="var(--font-mono)" font-weight="800" fill="var(--shap-pos)">+0.210</text>
-            <text x="605" y="224" font-size="11" fill="var(--mudo)">Pressão de queima externa oriunda da Zona de Amortecimento</text>
-
-            <!-- Item 5: Cobertura Florestal Nativa (-0.180, Atenuante / Barra Azul para a Esquerda SEM SOBREPOSIÇÃO) -->
-            <text x="240" y="264" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--texto)">Cobertura Florestal Nativa <tspan font-weight="400" fill="var(--mudo)" font-size="10.5">[MapBiomas] = 82%</tspan></text>
-            <rect x="300" y="249" width="60" height="22" rx="3" fill="var(--shap-neg)"/>
-            <text x="292" y="265" text-anchor="end" font-size="11" font-family="var(--font-mono)" font-weight="800" fill="var(--shap-neg)">-0.180</text>
-            <text x="605" y="264" font-size="11" fill="var(--shap-neg)">Dossel contínuo retém umidade (fator natural atenuante)</text>
-
-            <!-- Item 6: Secura do Ar / VPD (+0.165) -->
-            <text x="240" y="304" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--texto)">Secura do Ar (VPD) <tspan font-weight="400" fill="var(--mudo)" font-size="10.5">[ERA5-Land] = 3.2 kPa</tspan></text>
-            <rect x="360" y="289" width="55" height="22" rx="3" fill="var(--shap-pos)"/>
-            <text x="422" y="305" font-size="11" font-family="var(--font-mono)" font-weight="800" fill="var(--shap-pos)">+0.165</text>
-            <text x="605" y="304" font-size="11" fill="var(--mudo)">Déficit de pressão de vapor (ar seco desidratando o solo)</text>
-
-            <!-- Eixo Horizontal Inferior -->
-            <line x1="200" y1="332" x2="600" y2="332" stroke="var(--mudo)" stroke-width="1.2"/>
-            
-            <line x1="260" y1="332" x2="260" y2="338" stroke="var(--mudo)" stroke-width="1.2"/>
-            <text x="260" y="352" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--mudo)">-0.3</text>
-
-            <line x1="360" y1="332" x2="360" y2="340" stroke="var(--texto)" stroke-width="1.8"/>
-            <text x="360" y="352" text-anchor="middle" font-size="11" font-family="var(--font-mono)" font-weight="800" fill="var(--texto)">0.0</text>
-
-            <line x1="460" y1="332" x2="460" y2="338" stroke="var(--mudo)" stroke-width="1.2"/>
-            <text x="460" y="352" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--mudo)">+0.3</text>
-
-            <line x1="560" y1="332" x2="560" y2="338" stroke="var(--mudo)" stroke-width="1.2"/>
-            <text x="560" y="352" text-anchor="middle" font-size="10.5" font-family="var(--font-mono)" fill="var(--mudo)">+0.6</text>
-
-            <text x="380" y="376" text-anchor="middle" font-size="11" font-weight="700" fill="var(--texto)">← Reduz risco (atenuante) │ Impacto no risco de ignição (TreeSHAP) →</text>
-          </svg>
-          <div class="caption">
-            <strong>Figura 6.</strong> Decomposição aditiva individual (TreeSHAP) apresentada com indicadores territoriais auditáveis, fontes oficiais discriminadas e ordenação por magnitude (|&phi;<sub>i</sub>|). Barras em carmim expressam fatores que aumentam o risco de ignição; a barra em azul reflete a proteção do dossel florestal contínuo (MapBiomas) como fator atenuante.
+        <!-- FIGURA 6: LOCAL BAR PLOT DO SHAP  -  gráfico em HTML/CSS com eixo, barras e valores em 13 px -->
+        <figure class="fig">
+          <div class="shap-topo">
+            <div class="shap-titulos">
+              <p class="shap-titulo">FATORES EXPLICATIVOS DE RISCO (TreeSHAP) · APA TRIUNFO DO XINGU</p>
+              <p class="shap-subtitulo">Decomposição individual com fontes oficiais auditáveis · Modelo Frente A v1 (Base Agosto/2026)</p>
+            </div>
+            <div class="shap-badges">
+              <span class="shap-badge shap-badge-risco">Risco f(x) = 0.038 ▲</span>
+              <span class="shap-badge shap-badge-base">Base = 0.0037</span>
+            </div>
           </div>
-        </div>
+
+          <ol class="shap-linhas">
+            <li class="shap-linha">
+              <div class="shap-fator">Déficit de Chuva <span class="shap-fonte">[CHIRPS] = 14 mm</span></div>
+              <div class="shap-trilho">
+                <svg class="shap-svg" height="40" role="img" aria-label="Déficit de Chuva: contribuição de mais 0.537 no risco.">
+                  <line class="shap-grade" x1="15%" y1="0" x2="15%" y2="40"/>
+                  <line class="shap-grade shap-zero" x1="35%" y1="0" x2="35%" y2="40"/>
+                  <line class="shap-grade" x1="55%" y1="0" x2="55%" y2="40"/>
+                  <line class="shap-grade" x1="75%" y1="0" x2="75%" y2="40"/>
+                  <rect class="shap-barra shap-pos" x="35%" y="9" width="35.8%" height="22" rx="3"/>
+                  <text class="shap-valor shap-pos" x="72.2%" y="25" font-size="13">+0.537</text>
+                </svg>
+              </div>
+            </li>
+            <li class="shap-linha">
+              <div class="shap-fator">Proximidade de Concessões <span class="shap-fonte">[SEMAS] = 450 m</span></div>
+              <div class="shap-trilho">
+                <svg class="shap-svg" height="40" role="img" aria-label="Proximidade de Concessões: contribuição de mais 0.420 no risco.">
+                  <line class="shap-grade" x1="15%" y1="0" x2="15%" y2="40"/>
+                  <line class="shap-grade shap-zero" x1="35%" y1="0" x2="35%" y2="40"/>
+                  <line class="shap-grade" x1="55%" y1="0" x2="55%" y2="40"/>
+                  <line class="shap-grade" x1="75%" y1="0" x2="75%" y2="40"/>
+                  <rect class="shap-barra shap-pos" x="35%" y="9" width="28%" height="22" rx="3"/>
+                  <text class="shap-valor shap-pos" x="64.4%" y="25" font-size="13">+0.420</text>
+                </svg>
+              </div>
+            </li>
+            <li class="shap-linha">
+              <div class="shap-fator">Temperatura da Superfície <span class="shap-fonte">[MODIS] = 39.8 °C</span></div>
+              <div class="shap-trilho">
+                <svg class="shap-svg" height="40" role="img" aria-label="Temperatura da Superfície: contribuição de mais 0.380 no risco.">
+                  <line class="shap-grade" x1="15%" y1="0" x2="15%" y2="40"/>
+                  <line class="shap-grade shap-zero" x1="35%" y1="0" x2="35%" y2="40"/>
+                  <line class="shap-grade" x1="55%" y1="0" x2="55%" y2="40"/>
+                  <line class="shap-grade" x1="75%" y1="0" x2="75%" y2="40"/>
+                  <rect class="shap-barra shap-pos" x="35%" y="9" width="25.3%" height="22" rx="3"/>
+                  <text class="shap-valor shap-pos" x="61.7%" y="25" font-size="13">+0.380</text>
+                </svg>
+              </div>
+            </li>
+            <li class="shap-linha">
+              <div class="shap-fator">Proximidade da Borda <span class="shap-fonte">[DGMUC] = 620 m</span></div>
+              <div class="shap-trilho">
+                <svg class="shap-svg" height="40" role="img" aria-label="Proximidade da Borda: contribuição de mais 0.210 no risco.">
+                  <line class="shap-grade" x1="15%" y1="0" x2="15%" y2="40"/>
+                  <line class="shap-grade shap-zero" x1="35%" y1="0" x2="35%" y2="40"/>
+                  <line class="shap-grade" x1="55%" y1="0" x2="55%" y2="40"/>
+                  <line class="shap-grade" x1="75%" y1="0" x2="75%" y2="40"/>
+                  <rect class="shap-barra shap-pos" x="35%" y="9" width="14%" height="22" rx="3"/>
+                  <text class="shap-valor shap-pos" x="50.3%" y="25" font-size="13">+0.210</text>
+                </svg>
+              </div>
+            </li>
+            <li class="shap-linha">
+              <div class="shap-fator">Cobertura Florestal Nativa <span class="shap-fonte">[MapBiomas] = 82%</span></div>
+              <div class="shap-trilho">
+                <svg class="shap-svg" height="40" role="img" aria-label="Cobertura Florestal Nativa: contribuição de menos 0.180 no risco.">
+                  <line class="shap-grade" x1="15%" y1="0" x2="15%" y2="40"/>
+                  <line class="shap-grade shap-zero" x1="35%" y1="0" x2="35%" y2="40"/>
+                  <line class="shap-grade" x1="55%" y1="0" x2="55%" y2="40"/>
+                  <line class="shap-grade" x1="75%" y1="0" x2="75%" y2="40"/>
+                  <rect class="shap-barra shap-neg" x="23%" y="9" width="12%" height="22" rx="3"/>
+                  <text class="shap-valor shap-neg" x="21.6%" y="25" text-anchor="end" font-size="13">-0.180</text>
+                </svg>
+              </div>
+            </li>
+            <li class="shap-linha">
+              <div class="shap-fator">Secura do Ar (VPD) <span class="shap-fonte">[ERA5-Land] = 3.2 kPa</span></div>
+              <div class="shap-trilho">
+                <svg class="shap-svg" height="40" role="img" aria-label="Secura do Ar (VPD): contribuição de mais 0.165 no risco.">
+                  <line class="shap-grade" x1="15%" y1="0" x2="15%" y2="40"/>
+                  <line class="shap-grade shap-zero" x1="35%" y1="0" x2="35%" y2="40"/>
+                  <line class="shap-grade" x1="55%" y1="0" x2="55%" y2="40"/>
+                  <line class="shap-grade" x1="75%" y1="0" x2="75%" y2="40"/>
+                  <rect class="shap-barra shap-pos" x="35%" y="9" width="11%" height="22" rx="3"/>
+                  <text class="shap-valor shap-pos" x="47.3%" y="25" font-size="13">+0.165</text>
+                </svg>
+              </div>
+            </li>
+          </ol>
+
+          <div class="shap-eixo">
+            <svg class="shap-eixo-svg" height="36" aria-hidden="true" focusable="false">
+              <line class="shap-eixo-linha" x1="15%" y1="1" x2="75%" y2="1"/>
+              <line class="shap-eixo-tick" x1="15%" y1="1" x2="15%" y2="7"/>
+              <line class="shap-eixo-tick shap-eixo-zero" x1="35%" y1="1" x2="35%" y2="9"/>
+              <line class="shap-eixo-tick" x1="55%" y1="1" x2="55%" y2="7"/>
+              <line class="shap-eixo-tick" x1="75%" y1="1" x2="75%" y2="7"/>
+              <text class="shap-eixo-texto" x="15%" y="24" text-anchor="middle" font-size="13">-0.3</text>
+              <text class="shap-eixo-texto shap-eixo-zero-texto" x="35%" y="24" text-anchor="middle" font-size="13">0.0</text>
+              <text class="shap-eixo-texto" x="55%" y="24" text-anchor="middle" font-size="13">+0.3</text>
+              <text class="shap-eixo-texto" x="75%" y="24" text-anchor="middle" font-size="13">+0.6</text>
+            </svg>
+          </div>
+          <p class="shap-sentido">← Reduz risco (atenuante) │ Impacto no risco de ignição (TreeSHAP) →</p>
+
+          <ul class="shap-explicacoes">
+            <li><span class="shap-marcador shap-pos"></span><span><strong>Déficit de Chuva:</strong> Déficit severo nos 30 dias (ressecamento de serrapilheira)</span></li>
+            <li><span class="shap-marcador shap-pos"></span><span><strong>Proximidade de Concessões:</strong> Vias de acesso e histórico antrópico em contratos de manejo</span></li>
+            <li><span class="shap-marcador shap-pos"></span><span><strong>Temperatura da Superfície:</strong> Estresse hídrico e pico térmico diurno das copas</span></li>
+            <li><span class="shap-marcador shap-pos"></span><span><strong>Proximidade da Borda:</strong> Pressão de queima externa oriunda da Zona de Amortecimento</span></li>
+            <li><span class="shap-marcador shap-neg"></span><span><strong>Cobertura Florestal Nativa:</strong> Dossel contínuo retém umidade (fator natural atenuante)</span></li>
+            <li><span class="shap-marcador shap-pos"></span><span><strong>Secura do Ar (VPD):</strong> Déficit de pressão de vapor (ar seco desidratando o solo)</span></li>
+          </ul>
+
+          <figcaption class="caption">
+            <strong>Figura 6.</strong> Decomposição aditiva individual (TreeSHAP) apresentada com indicadores territoriais auditáveis, fontes oficiais discriminadas e ordenação por magnitude (|&phi;<sub>i</sub>|). Barras em carmim expressam fatores que aumentam o risco de ignição; a barra em azul reflete a proteção do dossel florestal contínuo (MapBiomas) como fator atenuante.
+          </figcaption>
+        </figure>
 
         <h3>Dicionário dos Indicadores Territoriais da Frente A</h3>
         <p style="margin-bottom: 12px; font-size: 13px; color: var(--mudo);">
@@ -632,7 +691,7 @@
 
     <footer class="rodape-doc">
       <span>NGEO · Núcleo de Geotecnologias · IDEFLOR-Bio</span>
-      <span>Nota metodológica · atualizada em 20/11/2026</span>
+      <span>Nota metodológica · atualizada em 22/11/2026</span>
     </footer>
 
     <!-- Script de Alternância de Tema e Destaque da Sidebar -->

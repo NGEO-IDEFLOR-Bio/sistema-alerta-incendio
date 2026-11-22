@@ -450,12 +450,33 @@ tbody tr:hover td {
   border-radius: var(--r-3);
   padding: var(--sp-4);
   margin: var(--sp-5) 0;
+  font-size: var(--fs-sm);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
 .fig svg {
   width: 100%;
   height: auto;
   display: block;
+}
+
+/* Figuras 1-3: SVG inteiro no desktop; rolagem controlada quando a coluna
+   fica estreita (o min-width garante texto >= 12 px na tela). */
+.fig-rolagem {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+
+.fig-rolagem svg {
+  min-width: 780px;
+}
+
+.fig-rolagem:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 3px;
 }
 
 .caption {
@@ -465,6 +486,322 @@ tbody tr:hover td {
   border-top: 1px dashed var(--borda);
   padding-top: 10px;
   line-height: 1.55;
+}
+
+/* ---------------------------------------------------------------------------
+   Figura 5  -  barras de cobertura em HTML/CSS (texto real, 13-14 px)
+   --------------------------------------------------------------------------- */
+
+.cobertura {
+  display: grid;
+  gap: var(--sp-5);
+  margin: var(--sp-2) 0 var(--sp-4);
+}
+
+.cobertura-rotulo {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--texto);
+  margin-bottom: var(--sp-2);
+}
+
+.cobertura-trilho {
+  display: flex;
+  width: 100%;
+  height: 30px;
+  border-radius: var(--r-1);
+  overflow: hidden;
+  background: var(--bg-elevated);
+  border: 1px solid var(--borda);
+}
+
+.cobertura-parte {
+  display: block;
+  height: 100%;
+  min-width: 8px;
+}
+
+.parte-uc-com {
+  background: var(--c2);
+}
+
+.parte-uc-sem {
+  background: var(--c4);
+}
+
+.parte-zona-ok {
+  background: var(--c1);
+}
+
+.parte-zona-erro {
+  background: var(--c5);
+}
+
+.cobertura-legenda {
+  list-style: none;
+  padding: 0;
+  margin: var(--sp-2) 0 0;
+  max-width: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--sp-4);
+  color: var(--texto-suave);
+}
+
+.cobertura-legenda li {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+
+.legenda-cor {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex: 0 0 auto;
+  margin-top: 4px;
+}
+
+/* Notas de rodapé da Figura 5 */
+.fig-notas {
+  list-style: none;
+  padding: 0;
+  margin: var(--sp-3) 0 0;
+  max-width: none;
+  display: grid;
+  gap: 6px;
+  color: var(--mudo);
+}
+
+.fig-notas li {
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.fig-notas strong {
+  color: var(--texto);
+}
+
+/* ---------------------------------------------------------------------------
+   Figura 6  -  TreeSHAP: rótulos e explicações em HTML; SVG apenas com
+   eixo, barras e valores (sem viewBox, para o texto não escalar para < 13 px)
+   --------------------------------------------------------------------------- */
+
+.shap-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--bg-elevated);
+  border: 1px solid var(--borda);
+  border-radius: var(--r-2);
+  margin-bottom: var(--sp-4);
+}
+
+.shap-titulo {
+  margin: 0;
+  max-width: none;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--texto);
+  line-height: 1.35;
+}
+
+.shap-subtitulo {
+  margin: 4px 0 0;
+  max-width: none;
+  font-size: var(--fs-xs);
+  color: var(--mudo);
+  line-height: 1.45;
+}
+
+.shap-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.shap-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: var(--r-1);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.shap-badge-risco {
+  color: var(--shap-pos);
+  background: color-mix(in srgb, var(--shap-pos) 14%, transparent);
+  border: 1px solid var(--shap-pos);
+}
+
+.shap-badge-base {
+  color: var(--mudo);
+  background: var(--bg);
+  border: 1px solid var(--borda);
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.shap-linhas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+}
+
+.shap-linha {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.95fr) minmax(0, 1.45fr);
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 40px;
+  margin: 0;
+}
+
+.shap-fator {
+  text-align: right;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--texto);
+  line-height: 1.3;
+}
+
+.shap-fonte {
+  display: block;
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  color: var(--mudo);
+}
+
+.shap-trilho {
+  min-width: 0;
+}
+
+.shap-svg {
+  display: block;
+  width: 100%;
+  height: 40px;
+  overflow: visible;
+}
+
+.shap-grade {
+  stroke: var(--borda);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.shap-grade.shap-zero {
+  stroke: var(--texto);
+  stroke-width: 1.6;
+  stroke-dasharray: none;
+  opacity: 0.7;
+}
+
+.shap-barra.shap-pos {
+  fill: var(--shap-pos);
+}
+
+.shap-barra.shap-neg {
+  fill: var(--shap-neg);
+}
+
+.shap-valor {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.shap-valor.shap-pos {
+  fill: var(--shap-pos);
+}
+
+.shap-valor.shap-neg {
+  fill: var(--shap-neg);
+}
+
+.shap-eixo-svg {
+  display: block;
+  width: 100%;
+  height: 36px;
+  overflow: visible;
+}
+
+.shap-eixo-linha,
+.shap-eixo-tick {
+  stroke: var(--mudo);
+  stroke-width: 1.2;
+}
+
+.shap-eixo-tick.shap-eixo-zero {
+  stroke: var(--texto);
+  stroke-width: 1.8;
+}
+
+.shap-eixo-texto {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  fill: var(--mudo);
+}
+
+.shap-eixo-texto.shap-eixo-zero-texto {
+  fill: var(--texto);
+  font-weight: 700;
+}
+
+.shap-sentido {
+  margin: var(--sp-2) 0 0;
+  max-width: none;
+  text-align: center;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--texto);
+}
+
+.shap-explicacoes {
+  list-style: none;
+  padding: 0;
+  margin: var(--sp-4) 0 0;
+  max-width: none;
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.shap-explicacoes li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--texto-suave);
+  line-height: 1.5;
+}
+
+.shap-marcador {
+  width: 10px;
+  height: 10px;
+  margin-top: 5px;
+  border-radius: 2px;
+  background: var(--shap-pos);
+}
+
+.shap-marcador.shap-neg {
+  background: var(--shap-neg);
+}
+
+.shap-explicacoes strong {
+  color: var(--texto);
 }
 
 .note {
@@ -603,6 +940,23 @@ tbody tr:hover td {
     display: block;
     overflow-x: auto;
   }
+  .fig {
+    padding: var(--sp-3);
+  }
+  .cobertura {
+    gap: var(--sp-4);
+  }
+  .shap-topo {
+    flex-direction: column;
+  }
+  .shap-linha {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 6px 0;
+  }
+  .shap-fator {
+    text-align: left;
+  }
 }
 
 /* Impressão: a nota é documento científico e precisa virar PDF sem perder figura */
@@ -680,6 +1034,21 @@ tbody tr:hover td {
 
   .fig {
     box-shadow: none;
+    break-inside: avoid;
+  }
+
+  /* A figura inteira cabe na largura da página; a rolagem só existe na tela. */
+  .fig-rolagem {
+    overflow: visible;
+  }
+
+  .fig-rolagem svg {
+    min-width: 0;
+  }
+
+  .shap-linha,
+  .shap-explicacoes li {
+    break-inside: avoid;
   }
 
   a {
