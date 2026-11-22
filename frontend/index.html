@@ -4,12 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NGEO - Alerta de Incendio Florestal</title>
+    <link rel="icon" type="image/svg+xml" href="/brand-simbolo.svg" />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <header class="barra">
       <div class="marca-wrap">
-        <img class="brand-logo" src="/brand-mark.svg" alt="NGEO / IDEFLOR-Bio" />
+        <picture class="brand-pic">
+          <source media="(max-width: 720px)" srcset="/brand-simbolo.svg" />
+          <img class="brand-logo" src="/brand-mark.svg" alt="NGEO / IDEFLOR-Bio" />
+        </picture>
         <div class="marca-titulos">
           <span class="marca-sigla">NGEO<span class="marca-inst"> · IDEFLOR-Bio</span></span>
           <span class="marca-sub">Alerta de Incêndio Florestal em UCs</span>
@@ -18,7 +22,9 @@
       <div class="acoes">
         <div class="acoes-grupo">
           <div class="camadas-wrap" id="camadas-wrap">
-            <button id="btn-camadas" class="btn-camadas" type="button" aria-expanded="false">camadas ▾</button>
+            <button id="btn-camadas" class="btn-camadas" type="button" aria-expanded="false" aria-label="Camadas">
+              <span data-icone="camadas"></span><span class="btn-camadas-txt">camadas</span><span data-icone="chevron-baixo"></span>
+            </button>
             <div class="camadas-barra" id="camadas-barra" aria-label="Camadas">
               <label><input type="checkbox" id="lyr-heat" checked /> heatmap</label>
               <label><input type="checkbox" id="lyr-focos" checked /> focos</label>
@@ -35,7 +41,7 @@
           </select>
         </div>
         <div class="acoes-grupo">
-          <a class="link-docs" href="/docs.html">documentação</a>
+          <a class="link-docs" href="/docs.html"><span class="link-docs-longo">documentação</span><span class="link-docs-curto" aria-hidden="true">nota</span></a>
           <div class="status" id="status" data-estado="carregando" role="status" aria-live="polite">api: -</div>
         </div>
         <div class="acoes-grupo">
@@ -49,7 +55,7 @@
       <aside class="painel painel-esq" id="fila">
         <div class="painel-topo">
           <div class="painel-titulo">Fila de alertas <span class="contagem" id="contagem-alertas">0</span></div>
-          <button class="btn-retrair" id="toggle-esq" type="button" title="Retrair fila">‹</button>
+          <button class="btn-retrair" id="toggle-esq" type="button" title="Retrair fila" aria-label="Retrair fila"><span data-icone="chevron-esq"></span></button>
         </div>
         <div class="busca-uc-wrap" id="busca-uc-wrap" role="search">
           <input
@@ -67,7 +73,7 @@
         <div class="filtros">
           <div class="filtros-topo">
             <select id="f-gerencia"><option value="">todas gerências</option></select>
-            <button id="btn-zerar-filtros" class="btn-zerar-filtros" type="button" title="Limpar todos os filtros">zerar ↺</button>
+            <button id="btn-zerar-filtros" class="btn-zerar-filtros" type="button" title="Limpar todos os filtros"><span data-icone="atualizar" data-tamanho="14"></span><span>zerar</span></button>
           </div>
           <div class="filtros-row">
             <select id="f-severidade">
@@ -78,7 +84,7 @@
               <option value="critica">◆ critica</option>
             </select>
             <select id="f-tipo">
-              <option value="">localização</option>
+              <option value="">abrangência</option>
               <option value="FOCO_EM_UC">Dentro da UC / ZA</option>
               <option value="FOCO_PROXIMO_UC">Entorno (≤ 5 km)</option>
             </select>
@@ -98,16 +104,21 @@
           </div>
         </div>
         <div class="resumo-sev" id="resumo-sev"></div>
-        <div class="painel-corpo" id="lista-alertas" aria-live="polite">sem dados</div>
+        <div class="painel-corpo" id="lista-alertas" aria-live="polite">
+          <div class="estado-lista">
+            <div class="estado-titulo">Carregando alertas</div>
+            <div class="estado-texto">aguardando resposta da API</div>
+          </div>
+        </div>
       </aside>
 
       <section class="mapa-wrap">
-        <button class="btn-expandir btn-expandir-esq" id="abrir-esq" type="button" title="Abrir fila" hidden>› <span class="btn-exp-txt" id="abrir-esq-txt">Alertas</span></button>
-        <button class="btn-expandir btn-expandir-dir" id="abrir-dir" type="button" title="Abrir painel UC" hidden><span class="btn-exp-txt">Detalhe</span> ‹</button>
+        <button class="btn-expandir btn-expandir-esq" id="abrir-esq" type="button" title="Abrir fila" aria-label="Abrir fila" hidden><span data-icone="chevron-dir"></span> <span class="btn-exp-txt" id="abrir-esq-txt">Alertas</span></button>
+        <button class="btn-expandir btn-expandir-dir" id="abrir-dir" type="button" title="Abrir painel UC" aria-label="Abrir painel UC" hidden><span class="btn-exp-txt">Detalhe</span> <span data-icone="chevron-esq"></span></button>
         <div id="map"></div>
         <div class="mapa-legenda" id="mapa-legenda">
           <button class="mapa-legenda-topo" id="mapa-legenda-btn" type="button" aria-expanded="true">
-            legenda <span class="mapa-legenda-seta" aria-hidden="true">−</span>
+            legenda <span class="mapa-legenda-seta" aria-hidden="true"></span>
           </button>
           <div class="mapa-legenda-corpo">
             <div class="leg-grupo">
@@ -127,8 +138,8 @@
 
       <aside class="painel painel-dir" id="uc">
         <div class="painel-topo">
-          <button class="btn-retrair" id="toggle-dir" type="button" title="Retrair painel">›</button>
-          <div class="painel-titulo">Unidade / Evento</div>
+          <button class="btn-retrair" id="toggle-dir" type="button" title="Retrair painel" aria-label="Retrair painel"><span data-icone="chevron-dir"></span></button>
+          <div class="painel-titulo">UC / evento</div>
         </div>
         <div class="painel-corpo" id="detalhe-uc">
           <div class="ocioso">
@@ -161,7 +172,7 @@
           ></svg>
         </div>
         <div class="scrubber">
-          <button id="play" type="button" aria-label="Reproduzir janela">▶</button>
+          <button id="play" type="button" aria-label="Reproduzir janela"><span data-icone="reproduzir"></span></button>
           <input type="range" id="tempo" min="6" max="168" step="6" value="168" />
           <span id="janela">168h</span>
         </div>
@@ -173,7 +184,7 @@
       <div class="modal-caixa">
         <div class="modal-topo">
           <h2 id="modal-cadastro-titulo">Receber alertas de foco</h2>
-          <button class="modal-fechar" id="fechar-cadastro" type="button" aria-label="Fechar">×</button>
+          <button class="modal-fechar" id="fechar-cadastro" type="button" aria-label="Fechar"><span data-icone="fechar"></span></button>
         </div>
 
         <form class="cadastro-form" id="form-cadastro">

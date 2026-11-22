@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Nota técnico-científica do Sistema de Alerta de Incêndio Florestal do NGEO/IDEFLOR-Bio: fusão multi-sensor, incerteza do pixel, zoneamento e TreeSHAP." />
+    <link rel="icon" type="image/svg+xml" href="/brand-simbolo.svg" />
     <link rel="stylesheet" href="/src/docs.css" />
     <title>NGEO · Nota Metodológica e Documentação Técnica</title>
   </head>
@@ -13,15 +14,18 @@
     <header class="topo-fixo">
       <div class="topo-container">
         <a class="marca-bloco" href="/">
-          <img class="marca-logo" src="/brand-mark.svg" alt="NGEO / IDEFLOR-Bio" />
+          <picture class="marca-pic">
+            <source media="(max-width: 720px)" srcset="/brand-simbolo.svg" />
+            <img class="marca-logo" src="/brand-mark.svg" alt="NGEO / IDEFLOR-Bio" />
+          </picture>
           <div class="marca-titulos">
             <span class="marca-sigla">NGEO · IDEFLOR-Bio</span>
             <span class="marca-sub">Alerta de Incêndio Florestal em UCs</span>
           </div>
         </a>
         <div class="topo-botoes">
-          <a class="btn btn-primary" href="/">Abrir painel ↗</a>
-          <button class="btn" id="tema" type="button" aria-label="Alternar tema">Tema</button>
+          <a class="btn btn-primary" href="/">Abrir painel <span data-icone="externo" data-tamanho="14"></span></a>
+          <button class="btn" id="tema" type="button" aria-label="Alternar tema">tema</button>
         </div>
       </div>
     </header>
@@ -278,7 +282,7 @@
           A severidade quantifica o porte do evento: 1 foco gera severidade <strong>média</strong>; de 2 a 4 focos, severidade <strong>alta</strong>; e 5 ou mais focos, severidade <strong>crítica</strong>. A simbologia geométrica (◇ baixa, ◈ média, ▲ alta, ◆ crítica) assegura distinção inequívoca em qualquer monitor ou impresso.
         </p>
         <p>
-          Um foco isolado diurno não é suprimido: ele gera alerta com a marcação <strong>baixa confirmação / sinal isolado</strong> (anel tracejado no mapa), dando autonomia para a regional verificar o contexto.
+          Um foco isolado diurno não é suprimido: ele gera alerta marcado como <strong>sinal isolado</strong> (anel tracejado no mapa), dando autonomia para a regional verificar o contexto.
         </p>
 
         <!-- SEÇÃO 5 -->
@@ -337,7 +341,7 @@
             </tr>
             <tr>
               <td><strong>Anel Tracejado</strong></td>
-              <td>Sinaliza evento de baixa confirmação (foco único diurno sem confirmação cruzada).</td>
+              <td>Sinaliza sinal isolado (foco único diurno sem confirmação cruzada).</td>
             </tr>
             <tr>
               <td><strong>Coordenadas Decimal e UTM</strong></td>
@@ -632,14 +636,15 @@
     </footer>
 
     <!-- Script de Alternância de Tema e Destaque da Sidebar -->
-    <script>
-      const temaBtn = document.getElementById("tema");
-      const ICON_SOL = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
-      const ICON_LUA = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    <script type="module">
+      import { icone, hidratarIcones } from "/src/icones.js";
 
+      hidratarIcones();
+
+      const temaBtn = document.getElementById("tema");
       const aplicarTema = (t) => {
         document.documentElement.dataset.theme = t;
-        temaBtn.innerHTML = (t === "light" ? ICON_LUA : ICON_SOL) + (t === "light" ? " Escuro" : " Claro");
+        temaBtn.innerHTML = icone(t === "light" ? "lua" : "sol", 14) + (t === "light" ? " Escuro" : " Claro");
         temaBtn.setAttribute("aria-label", `Alternar para tema ${t === "light" ? "escuro" : "claro"}`);
         localStorage.setItem("ngeo-tema", t);
       };

@@ -1,6 +1,10 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import * as maplibregl from "maplibre-gl";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import { icone, hidratarIcones } from "./icones.js";
+import { GLOSSARIO, ROTULOS } from "./glossario.js";
+
+hidratarIcones();
 
 // v6 é ESM-only: o worker é carregado por URL própria (setup oficial do Vite).
 // Sem isso o navegador procura o worker relativo ao pacote e o mapa não inicia.
@@ -269,7 +273,7 @@ function estadoLista({ titulo, texto, acao }) {
     <div class="estado-lista">
       <div class="estado-titulo">${titulo}</div>
       ${texto ? `<div class="estado-texto">${texto}</div>` : ""}
-      ${acao ? `<button class="btn-tentar" type="button" id="btn-recarregar">${acao}</button>` : ""}
+      ${acao ? `<button class="btn-tentar" type="button" id="btn-recarregar">${icone("atualizar", 14)}<span>${acao}</span></button>` : ""}
     </div>`;
 }
 
@@ -327,6 +331,10 @@ async function copiarTexto(texto) {
   }
 }
 
+function botaoCopiar(valor) {
+  return `<button class="btn-copiar" type="button" data-copiar="${valor}" aria-label="copiar coordenada" title="copiar">${icone("copiar", 14)}</button>`;
+}
+
 detalheEl.addEventListener("click", async (e) => {
   const botao = e.target.closest(".btn-copiar");
   if (!botao) return;
@@ -335,7 +343,9 @@ detalheEl.addEventListener("click", async (e) => {
   const ok = await copiarTexto(texto);
   botao.textContent = ok ? "copiado!" : "falha";
   window.setTimeout(() => {
-    if (botao.isConnected) botao.textContent = "copiar";
+    if (!botao.isConnected) return;
+    botao.innerHTML = icone("copiar", 14);
+    botao.setAttribute("aria-label", "copiar coordenada");
   }, 1500);
 });
 
@@ -903,7 +913,7 @@ function renderizarLinhaTemporal() {
     "aria-label",
     `Distribuição de focos nas últimas ${TIMELINE_HORAS} horas; janela ativa de ${janelaH} horas com ${focosJanela.length} focos de ${total}`
   );
-  timelineInfoEl.textContent = `${janelaH}h ativas · ${focosJanela.length} focos`;
+  timelineInfoEl.textContent = `${janelaH}h ativas · ${focosJanela.length} ${GLOSSARIO.foco.plural}`;
 }
 
 if (timelineSvg) {
@@ -1056,7 +1066,7 @@ function mostrarDetalheAlerta(a, opcoes = {}) {
   const zonaTexto = a.zona_disponivel === false
     ? "sem zoneamento cartografado"
     : `${a.zona_sigla ?? "-"} ${a.zona_texto ?? ""}`.trim();
-  const fpTag = a.possivel_falso_positivo ? `<span class="badge-fp">baixa confirmação</span>` : "";
+  const fpTag = a.possivel_falso_positivo ? `<span class="badge-fp">${ROTULOS.sinalIsolado}</span>` : "";
   const decimal = fmtDecimal(a.lat, a.lon);
   const utm = decimal ? toUTM(Number(a.lat), Number(a.lon)) : null;
 
@@ -1079,8 +1089,8 @@ function mostrarDetalheAlerta(a, opcoes = {}) {
     <div class="detalhe-linha"><span>Atribuição</span><strong>${atribuicoesFontes(a.fontes)}</strong></div>
     <div class="detalhe-linha"><span>Zona</span><strong>${zonaTexto}</strong></div>
     <div class="detalhe-linha"><span>Detectado em</span><strong>${fmtData(a.gerado_em)}</strong></div>
-    <div class="detalhe-linha"><span>Decimal</span><strong>${decimal ?? "-"}${decimal ? ` <button class="btn-copiar" type="button" data-copiar="${decimal}">copiar</button>` : ""}</strong></div>
-    <div class="detalhe-linha"><span>UTM</span><strong>${utm ?? "-"}${utm ? ` <button class="btn-copiar" type="button" data-copiar="${utm}">copiar</button>` : ""}</strong></div>
+    <div class="detalhe-linha"><span>Decimal</span><strong>${decimal ?? "-"}${decimal ? ` ${botaoCopiar(decimal)}` : ""}</strong></div>
+    <div class="detalhe-linha"><span>UTM</span><strong>${utm ?? "-"}${utm ? ` ${botaoCopiar(utm)}` : ""}</strong></div>
     ${miniSerieSVG(a.uc_id, a.uc_nome)}
     <div class="entregas-box" id="risco-shap-box">
       <div class="serie-titulo">Risco ignição (SHAP local)</div>
@@ -1312,8 +1322,8 @@ function mostrarDetalheFoco(f) {
     <div class="detalhe-linha"><span>Fonte</span><strong>${labelFonte(f.fonte)}</strong></div>
     <div class="detalhe-linha"><span>Confiança</span><strong>${labelConf(f.confianca)}</strong></div>
     <div class="detalhe-linha"><span>Data / Hora</span><strong>${fmtData(f.acquisition_time)}</strong></div>
-    <div class="detalhe-linha"><span>Decimal</span><strong>${decimal ?? "-"}${decimal ? ` <button class="btn-copiar" type="button" data-copiar="${decimal}">copiar</button>` : ""}</strong></div>
-    <div class="detalhe-linha"><span>UTM</span><strong>${utm ?? "-"}${utm ? ` <button class="btn-copiar" type="button" data-copiar="${utm}">copiar</button>` : ""}</strong></div>
+    <div class="detalhe-linha"><span>Decimal</span><strong>${decimal ?? "-"}${decimal ? ` ${botaoCopiar(decimal)}` : ""}</strong></div>
+    <div class="detalhe-linha"><span>UTM</span><strong>${utm ?? "-"}${utm ? ` ${botaoCopiar(utm)}` : ""}</strong></div>
   `;
 }
 
@@ -1408,7 +1418,7 @@ function renderLista() {
   listaEl.innerHTML = "";
   if (filtrados.length === 0) {
     const quando = atualizadoEm ? `atualizado ${horaCurta(atualizadoEm)}` : "aguardando resposta da API";
-    listaEl.innerHTML = estadoLista({ titulo: "Sem alertas no recorte", texto: `${filtrosAtuais().horas}h · ${quando}` });
+    listaEl.innerHTML = estadoLista({ titulo: ROTULOS.semAlertas, texto: `${filtrosAtuais().horas}h · ${quando}` });
     return;
   }
   filtrados.forEach((a) => {
@@ -1427,13 +1437,13 @@ function renderLista() {
         <span class="alerta-tags">
           ${recente ? `<span class="badge-recente">recente</span>` : ""}
           ${a.tipo === "PROPAGACAO" ? `<span class="badge-propagacao">avanço previsto</span>` : ""}
-          ${a.possivel_falso_positivo ? `<span class="badge-fp">sinal isolado</span>` : ""}
+          ${a.possivel_falso_positivo ? `<span class="badge-fp">${ROTULOS.sinalIsolado}</span>` : ""}
         </span>
       </div>
       <div class="alerta-uc">${a.uc_nome ?? "UC"}</div>
       <div class="alerta-meta">
         <span>${a.gerencia_id ?? "-"}</span>
-        <span>${a.n_focos ?? 0} focos</span>
+        <span>${a.n_focos ?? 0} ${GLOSSARIO.foco.plural}</span>
         <span>${labelTipo(a.tipo)}</span>
         <span>${fmtDataCurta(a.gerado_em)}</span>
       </div>
@@ -1485,7 +1495,7 @@ function carregarStatus() {
         ? " · " + frescor.map((f) => `${curto[f.fonte] || f.fonte}:${fmtIdade(f.ultima_aquisicao)}`).join(" ")
         : "";
       definirStatus(
-        `${d.status ?? "ok"} · ${d.contagens?.alertas ?? 0} alertas · ${d.contagens?.focos ?? 0} focos${fStr}`,
+        `${d.status ?? "ok"} · ${d.contagens?.alertas ?? 0} ${GLOSSARIO.alerta.plural} · ${d.contagens?.focos ?? 0} ${GLOSSARIO.foco.plural}${fStr}`,
         "ok",
       );
     })
@@ -1496,7 +1506,7 @@ function carregarStatus() {
 
 function carregarAlertas() {
   if (listaEl.querySelector(".estado-lista") === null) {
-    listaEl.innerHTML = estadoLista({ titulo: "Carregando alertas", texto: "aguardando resposta da API" });
+    listaEl.innerHTML = estadoLista({ titulo: ROTULOS.carregando, texto: "aguardando resposta da API" });
   }
   fetch(`${API}/alertas?horas=168`)
     .then((r) => r.json())
@@ -1598,17 +1608,20 @@ playBtn.addEventListener("click", () => {
   if (playTimer) {
     clearInterval(playTimer);
     playTimer = null;
-    playBtn.textContent = "▶";
+    playBtn.innerHTML = icone("reproduzir");
+    playBtn.setAttribute("aria-label", "Reproduzir janela");
     return;
   }
-  playBtn.textContent = "II";
+  playBtn.innerHTML = icone("pausar");
+  playBtn.setAttribute("aria-label", "Pausar reprodução");
   if (Number(tempoInput.value) >= 168) tempoInput.value = "6";
   playTimer = setInterval(() => {
     const prox = Number(tempoInput.value) + 6;
     if (prox > 168) {
       clearInterval(playTimer);
       playTimer = null;
-      playBtn.textContent = "▶";
+      playBtn.innerHTML = icone("reproduzir");
+      playBtn.setAttribute("aria-label", "Reproduzir janela");
       return;
     }
     tempoInput.value = String(prox);
@@ -2129,8 +2142,6 @@ document.addEventListener("click", (e) => {
 // Tema claro / escuro sincronizado com basemap
 const temaBtn = document.getElementById("tema");
 const basemapSel = document.getElementById("basemap");
-const ICON_SOL = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
-const ICON_LUA = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
 
 function atualizarBasemap() {
   if (!mapaPronto) return;
@@ -2145,7 +2156,7 @@ function atualizarBasemap() {
 function aplicarTema(t) {
   document.documentElement.dataset.theme = t;
   const rotulo = t === "light" ? "Escuro" : "Claro";
-  temaBtn.innerHTML = `${t === "light" ? ICON_LUA : ICON_SOL}<span class="tema-txt">${rotulo}</span>`;
+  temaBtn.innerHTML = `${icone(t === "light" ? "lua" : "sol", 14)}<span class="tema-txt">${rotulo}</span>`;
   temaBtn.setAttribute("aria-label", `Alternar para tema ${t === "light" ? "escuro" : "claro"}`);
   localStorage.setItem("ngeo-tema", t);
   atualizarBasemap();
@@ -2165,7 +2176,7 @@ if (legendaEl && legendaBtn) {
     legendaEl.dataset.aberta = String(aberta);
     legendaBtn.setAttribute("aria-expanded", String(aberta));
     const seta = legendaBtn.querySelector(".mapa-legenda-seta");
-    if (seta) seta.textContent = aberta ? "−" : "+";
+    if (seta) seta.innerHTML = icone(aberta ? "chevron-cima" : "chevron-baixo", 14);
   };
   setLegenda(sessionStorage.getItem("ngeo-legenda") !== "fechada");
   legendaBtn.addEventListener("click", () => {
