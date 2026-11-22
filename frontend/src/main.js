@@ -3,6 +3,18 @@ import * as maplibregl from "maplibre-gl";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import { icone, hidratarIcones } from "./icones.js";
 import { GLOSSARIO, ROTULOS } from "./glossario.js";
+import {
+  OPCOES_ABRANGENCIA,
+  OPCOES_FONTE,
+  OPCOES_ORDEM,
+  OPCOES_SEVERIDADE,
+  contarFacetas,
+  contarResumo,
+  filtrarAlertas,
+  filtrarFocos,
+  filtrosVazios,
+  gerenciasDisponiveis,
+} from "./filtros.js";
 
 hidratarIcones();
 
@@ -232,10 +244,16 @@ map.addControl(new maplibregl.NavigationControl(), "top-right");
 map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
 
 const statusEl = document.getElementById("status");
+const statusTextoEl = document.getElementById("status-texto");
 const listaEl = document.getElementById("lista-alertas");
 const contagemEl = document.getElementById("contagem-alertas");
 const abrirEsqTxtEl = document.getElementById("abrir-esq-txt");
-const resumoSevEl = document.getElementById("resumo-sev");
+const resumoRecorteEl = document.getElementById("resumo-recorte");
+const gerenciaBtn = document.getElementById("f-gerencia-btn");
+const gerenciaValorEl = document.getElementById("f-gerencia-valor");
+const gerenciaContagemEl = document.getElementById("f-gerencia-contagem");
+const gerenciaPopover = document.getElementById("f-gerencia-popover");
+const gerenciaLista = document.getElementById("f-gerencia-lista");
 const detalheEl = document.getElementById("detalhe-uc");
 const tempoInput = document.getElementById("tempo");
 const janelaEl = document.getElementById("janela");
@@ -257,6 +275,10 @@ let ucsBuscaCarregada = false;
 let sugestoesUc = [];
 let sugestaoAtiva = -1;
 let atualizadoEm = null;
+let dadosDisponiveis = false;
+let facetasAtuais = null;
+let gerenciasConhecidas = [];
+const estadoFiltros = filtrosVazios();
 const ucsGeometrias = new Map();
 const cacheFocosGerencia = new Map();
 
@@ -291,7 +313,7 @@ function detalheOcioso() {
 }
 
 function definirStatus(texto, estado) {
-  statusEl.textContent = texto;
+  if (statusTextoEl) statusTextoEl.textContent = texto;
   statusEl.dataset.estado = estado;
 }
 
@@ -350,55 +372,288 @@ detalheEl.addEventListener("click", async (e) => {
 });
 
 function filtrosAtuais() {
-  return {
-    gerencia: document.getElementById("f-gerencia").value,
-    severidade: document.getElementById("f-severidade").value,
-    tipo: document.getElementById("f-tipo").value,
-    fonte: document.getElementById("f-fonte").value,
-    ordem: document.getElementById("f-ordem").value,
-    horas: Number(tempoInput.value) || 168,
-  };
+  return { ...estadoFiltros, horas: Number(tempoInput.value) || 168 };
 }
 
-const SEV_PESO = { CRITICA: 4, ALTA: 3, MEDIA: 2, BAIXA: 1 };
+// ---------------------------------------------------------------------------
+// Filtros como controles de estado (T19)
+// Chips single-select (radiogroup) e gerência em listbox/popover com contagem
+// facetada. `src/filtros.js` define a semântica; aqui só há DOM.
+// ---------------------------------------------------------------------------
+const GRUPOS_CHIPS = [
+  { id: "f-severidade", dimensao: "severidade", opcoes: OPCOES_SEVERIDADE, contagem: true },
+  { id: "f-tipo", dimensao: "tipo", opcoes: OPCOES_ABRANGENCIA, contagem: true },
+  { id: "f-fonte", dimensao: "fonte", opcoes: OPCOES_FONTE, contagem: true },
+  { id: "f-ordem", dimensao: "ordem", opcoes: OPCOES_ORDEM, contagem: false },
+];
 
-function filtrarAlertas() {
-  const { gerencia, severidade, tipo, fonte, ordem, horas } = filtrosAtuais();
-  const corte = Date.now() - horas * 3600_000;
-  const lista = todosAlertas.filter((a) => {
-    if (gerencia && a.gerencia_id !== gerencia) return false;
-    if (severidade && String(a.severidade).toLowerCase() !== severidade) return false;
-    if (tipo && a.tipo !== tipo) return false;
-    if (fonte && !(a.fontes || []).includes(fonte)) return false;
-    if (a.gerado_em && horas < 168) {
-      const ts = new Date(a.gerado_em).getTime();
-      if (!Number.isNaN(ts) && ts < corte) return false;
-    }
-    return true;
+function montarChips() {
+  GRUPOS_CHIPS.forEach(({ id, dimensao, opcoes, contagem }) => {
+    const container = document.getElementById(id);
+    if (!container) return;
+    container.innerHTML = "";
+    const lista = opcoes === OPCOES_ORDEM ? opcoes : [{ valor: "", rotulo: "todas" }, ...opcoes];
+    lista.forEach((opcao) => {
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.className = "chip";
+      botao.dataset.dimensao = dimensao;
+      botao.dataset.valor = opcao.valor;
+      botao.dataset.rotulo = opcao.rotulo;
+      botao.setAttribute("role", "radio");
+      botao.setAttribute("aria-checked", "false");
+      botao.tabIndex = -1;
+      const simbolo = opcao.simbolo
+        ? `<span class="chip-simbolo" aria-hidden="true">${opcao.simbolo}</span>`
+        : "";
+      const contagemHtml = contagem ? '<span class="chip-contagem" data-contagem>—</span>' : "";
+      botao.innerHTML = `${simbolo}<span class="chip-rotulo">${opcao.rotulo}</span>${contagemHtml}`;
+      botao.addEventListener("click", () => selecionarOpcao(dimensao, opcao.valor));
+      botao.addEventListener("keydown", (evento) => tecladoChips(evento, container, dimensao));
+      container.appendChild(botao);
+    });
   });
-  if (ordem === "severidade") {
-    lista.sort((a, b) => {
-      const pa = SEV_PESO[String(a.severidade || "").toUpperCase()] || 0;
-      const pb = SEV_PESO[String(b.severidade || "").toUpperCase()] || 0;
-      if (pb !== pa) return pb - pa;
-      return (b.n_focos || 0) - (a.n_focos || 0);
+}
+
+function selecionarOpcao(dimensao, valor) {
+  const mudou = estadoFiltros[dimensao] !== valor;
+  estadoFiltros[dimensao] = valor;
+  atualizarControlesFiltros();
+  if (mudou) aplicarFiltros();
+}
+
+/**
+ * Setas mudam a opção, Home/End vão ao extremo e Enter/Espaço confirmam.
+ * A seleção acompanha o foco (padrão de radiogroup) e o tabindex é móvel.
+ */
+function tecladoChips(evento, container, dimensao) {
+  const botoes = [...container.querySelectorAll(".chip:not(:disabled)")];
+  if (botoes.length === 0) return;
+  const indice = botoes.indexOf(evento.currentTarget);
+  let alvo = null;
+  if (evento.key === "ArrowRight" || evento.key === "ArrowDown") {
+    alvo = botoes[(indice + 1) % botoes.length];
+  } else if (evento.key === "ArrowLeft" || evento.key === "ArrowUp") {
+    alvo = botoes[(indice - 1 + botoes.length) % botoes.length];
+  } else if (evento.key === "Home") {
+    alvo = botoes[0];
+  } else if (evento.key === "End") {
+    alvo = botoes[botoes.length - 1];
+  } else if (evento.key === "Enter" || evento.key === " ") {
+    evento.preventDefault();
+    selecionarOpcao(dimensao, evento.currentTarget.dataset.valor);
+    return;
+  } else {
+    return;
+  }
+  evento.preventDefault();
+  selecionarOpcao(dimensao, alvo.dataset.valor);
+  alvo.focus();
+}
+
+function contagemOuTraco(valor) {
+  return facetasAtuais ? String(valor ?? 0) : "—";
+}
+
+function atualizarControlesFiltros() {
+  facetasAtuais = dadosDisponiveis ? contarFacetas(todosAlertas, filtrosAtuais()) : null;
+
+  GRUPOS_CHIPS.forEach(({ id, dimensao, contagem }) => {
+    const container = document.getElementById(id);
+    if (!container) return;
+    const disponivel = dimensao === "ordem" || dadosDisponiveis;
+    container.querySelectorAll(".chip").forEach((botao) => {
+      const valor = botao.dataset.valor;
+      const ativo = estadoFiltros[dimensao] === valor;
+      botao.setAttribute("aria-checked", ativo ? "true" : "false");
+      botao.tabIndex = ativo ? 0 : -1;
+      botao.disabled = !disponivel;
+      if (!contagem) return;
+      const numero = facetasAtuais ? facetasAtuais[dimensao]?.[valor] ?? 0 : null;
+      const alvo = botao.querySelector("[data-contagem]");
+      if (alvo) alvo.textContent = facetasAtuais ? String(numero) : "—";
+      const texto = facetasAtuais
+        ? `${botao.dataset.rotulo}: ${numero} ${GLOSSARIO.alerta.plural}`
+        : `${botao.dataset.rotulo}: contagem indisponível`;
+      botao.setAttribute("aria-label", texto);
+    });
+  });
+
+  if (gerenciaBtn && gerenciaValorEl && gerenciaContagemEl) {
+    const ativa = estadoFiltros.gerencia;
+    gerenciaValorEl.textContent = ativa || "todas";
+    gerenciaBtn.disabled = !dadosDisponiveis;
+    const numero = facetasAtuais ? facetasAtuais.gerencia?.[ativa] ?? 0 : null;
+    gerenciaContagemEl.textContent = contagemOuTraco(numero);
+    gerenciaBtn.setAttribute(
+      "aria-label",
+      `gerência: ${ativa || "todas"}, ${
+        facetasAtuais ? `${numero} ${GLOSSARIO.alerta.plural}` : "contagem indisponível"
+      }`,
+    );
+  }
+
+  if (gerenciaLista) {
+    gerenciaLista.querySelectorAll(".filtro-opcao").forEach((botao) => {
+      const valor = botao.dataset.valor;
+      botao.setAttribute("aria-selected", estadoFiltros.gerencia === valor ? "true" : "false");
+      const numero = facetasAtuais ? facetasAtuais.gerencia?.[valor] ?? 0 : null;
+      const alvo = botao.querySelector(".filtro-opcao-contagem");
+      if (alvo) alvo.textContent = contagemOuTraco(numero);
+      botao.setAttribute(
+        "aria-label",
+        `${valor || "todas"}, ${
+          facetasAtuais ? `${numero} ${GLOSSARIO.alerta.plural}` : "contagem indisponível"
+        }`,
+      );
     });
   }
-  return lista;
+
+  if (resumoRecorteEl) {
+    if (!dadosDisponiveis) {
+      resumoRecorteEl.textContent = "— alertas · — focos no recorte";
+    } else {
+      const resumo = contarResumo(todosAlertas, filtrosAtuais());
+      const rotuloAlerta = resumo.alertas === 1 ? GLOSSARIO.alerta.rotulo : GLOSSARIO.alerta.plural;
+      const rotuloFoco = resumo.focos === 1 ? GLOSSARIO.foco.rotulo : GLOSSARIO.foco.plural;
+      resumoRecorteEl.textContent = `${resumo.alertas} ${rotuloAlerta} · ${resumo.focos} ${rotuloFoco} no recorte`;
+    }
+  }
 }
 
-function filtrarFocos() {
-  const { fonte, horas } = filtrosAtuais();
-  const corte = Date.now() - horas * 3600_000;
-  return todosFocos.filter((f) => {
-    if (fonte && f.fonte !== fonte) return false;
-    if (horas < 168 && f.acquisition_time) {
-      const ts = new Date(f.acquisition_time).getTime();
-      if (!Number.isNaN(ts) && ts < corte) return false;
-    }
-    return true;
+function renderizarListaGerencias() {
+  if (!gerenciaLista) return;
+  gerenciaLista.innerHTML = "";
+  const opcoes = [{ valor: "", rotulo: "todas" }, ...gerenciasConhecidas.map((g) => ({ valor: g, rotulo: g }))];
+  opcoes.forEach((opcao) => {
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "filtro-opcao";
+    botao.dataset.valor = opcao.valor;
+    botao.setAttribute("role", "option");
+    botao.setAttribute("aria-selected", estadoFiltros.gerencia === opcao.valor ? "true" : "false");
+    botao.tabIndex = -1;
+    const numero = facetasAtuais ? facetasAtuais.gerencia?.[opcao.valor] ?? 0 : null;
+    const nome = document.createElement("span");
+    nome.className = "filtro-opcao-nome";
+    nome.textContent = opcao.rotulo;
+    const contagem = document.createElement("span");
+    contagem.className = "filtro-opcao-contagem";
+    contagem.textContent = contagemOuTraco(numero);
+    botao.append(nome, contagem);
+    botao.setAttribute(
+      "aria-label",
+      `${opcao.rotulo}, ${
+        facetasAtuais ? `${numero} ${GLOSSARIO.alerta.plural}` : "contagem indisponível"
+      }`,
+    );
+    botao.addEventListener("click", () => escolherGerencia(opcao.valor));
+    botao.addEventListener("keydown", tecladoListaGerencia);
+    gerenciaLista.appendChild(botao);
   });
 }
+
+function abrirGerencia() {
+  if (!gerenciaBtn || !gerenciaPopover || gerenciaBtn.disabled) return;
+  renderizarListaGerencias();
+  gerenciaPopover.hidden = false;
+  gerenciaBtn.setAttribute("aria-expanded", "true");
+  const selecionado =
+    gerenciaLista?.querySelector('[aria-selected="true"]') || gerenciaLista?.querySelector(".filtro-opcao");
+  selecionado?.focus();
+}
+
+function fecharGerencia({ focar = false } = {}) {
+  if (!gerenciaPopover || gerenciaPopover.hidden) return;
+  gerenciaPopover.hidden = true;
+  gerenciaBtn?.setAttribute("aria-expanded", "false");
+  if (focar) gerenciaBtn?.focus();
+}
+
+function escolherGerencia(valor) {
+  fecharGerencia({ focar: true });
+  definirGerencia(valor, { zoom: true });
+}
+
+function tecladoListaGerencia(evento) {
+  const opcoes = [...(gerenciaLista?.querySelectorAll(".filtro-opcao") || [])];
+  if (opcoes.length === 0) return;
+  const indice = opcoes.indexOf(evento.currentTarget);
+  let alvo = null;
+  if (evento.key === "ArrowDown") {
+    alvo = opcoes[(indice + 1) % opcoes.length];
+  } else if (evento.key === "ArrowUp") {
+    alvo = opcoes[(indice - 1 + opcoes.length) % opcoes.length];
+  } else if (evento.key === "Home") {
+    alvo = opcoes[0];
+  } else if (evento.key === "End") {
+    alvo = opcoes[opcoes.length - 1];
+  } else if (evento.key === "Enter" || evento.key === " ") {
+    evento.preventDefault();
+    escolherGerencia(evento.currentTarget.dataset.valor);
+    return;
+  } else if (evento.key === "Escape") {
+    evento.preventDefault();
+    fecharGerencia({ focar: true });
+    return;
+  } else if (evento.key === "Tab") {
+    fecharGerencia();
+    return;
+  } else {
+    return;
+  }
+  evento.preventDefault();
+  alvo.focus();
+}
+
+function definirGerencia(valor, { zoom = true } = {}) {
+  if (estadoFiltros.gerencia === valor) {
+    atualizarControlesFiltros();
+    return;
+  }
+  estadoFiltros.gerencia = valor;
+  atualizarPlaceholderBusca();
+  if (zoom) zoomParaGerencia(valor);
+
+  if (ucSelecionadaId != null) {
+    const ucAtual = ucsBusca.find((u) => String(u.id) === String(ucSelecionadaId));
+    if (valor && ucAtual && ucAtual.gerencia_id !== valor) {
+      ucSelecionadaId = null;
+      if (map.getLayer("ucs-selecionada")) {
+        map.setFilter("ucs-selecionada", ["==", ["get", "id"], -1]);
+      }
+      detalheEl.innerHTML = detalheOcioso();
+    }
+  }
+  fecharSugestoes();
+  aplicarFiltros();
+}
+
+gerenciaBtn?.addEventListener("click", () => {
+  if (gerenciaPopover?.hidden) abrirGerencia();
+  else fecharGerencia({ focar: true });
+});
+
+gerenciaBtn?.addEventListener("keydown", (evento) => {
+  if (evento.key === "ArrowDown" || evento.key === "Enter" || evento.key === " ") {
+    evento.preventDefault();
+    abrirGerencia();
+  } else if (evento.key === "Escape") {
+    fecharGerencia({ focar: true });
+  }
+});
+
+document.addEventListener("pointerdown", (evento) => {
+  if (!gerenciaPopover || gerenciaPopover.hidden) return;
+  if (evento.target.closest("#filtro-gerencia")) return;
+  fecharGerencia();
+});
+
+document.addEventListener("keydown", (evento) => {
+  if (evento.key === "Escape") fecharGerencia({ focar: true });
+});
+
+montarChips();
 
 // ---------------------------------------------------------------------------
 // Busca de UC, geometria de referencia e navegacao por teclado
@@ -471,7 +726,7 @@ const ucsListaPromise = fetch(`${API}/ucs`)
       .slice()
       .sort((a, b) => String(a.nome).localeCompare(String(b.nome), "pt-BR"));
     cacheFocosGerencia.clear();
-    popularSelectGerencias();
+    popularGerencias();
     atualizarPlaceholderBusca();
     renderizarLinhaTemporal();
     return ucsBusca;
@@ -484,28 +739,18 @@ const ucsListaPromise = fetch(`${API}/ucs`)
     }
   });
 
-function popularSelectGerencias() {
-  const sel = document.getElementById("f-gerencia");
-  if (!sel) return;
-  const valorAtual = sel.value;
-  const gerenciasUcs = ucsBusca.map((u) => u.gerencia_id).filter(Boolean);
-  const gerenciasAlertas = todosAlertas.map((a) => a.gerencia_id).filter(Boolean);
-  const gerencias = [...new Set([...gerenciasUcs, ...gerenciasAlertas])].sort();
-  sel.innerHTML = '<option value="">todas gerências</option>';
-  gerencias.forEach((g) => {
-    const opt = document.createElement("option");
-    opt.value = g;
-    opt.textContent = g;
-    sel.appendChild(opt);
-  });
-  if (valorAtual && gerencias.includes(valorAtual)) {
-    sel.value = valorAtual;
+function popularGerencias() {
+  gerenciasConhecidas = gerenciasDisponiveis(todosAlertas, ucsBusca);
+  if (estadoFiltros.gerencia && !gerenciasConhecidas.includes(estadoFiltros.gerencia)) {
+    estadoFiltros.gerencia = "";
+    atualizarPlaceholderBusca();
   }
+  renderizarListaGerencias();
 }
 
 function atualizarPlaceholderBusca() {
   if (!buscaInput) return;
-  const g = document.getElementById("f-gerencia")?.value;
+  const g = estadoFiltros.gerencia;
   buscaInput.placeholder = g
     ? `buscar UC em ${g}...`
     : "buscar UC (ex: Utinga, Combu)...";
@@ -554,7 +799,7 @@ async function zoomParaGerencia(gerencia) {
 
 function renderizarSugestoes(termo) {
   if (!sugestoesEl || !buscaInput) return;
-  const gerenciaAtiva = document.getElementById("f-gerencia")?.value || "";
+  const gerenciaAtiva = estadoFiltros.gerencia || "";
   const listaBase = gerenciaAtiva
     ? ucsBusca.filter((uc) => uc.gerencia_id === gerenciaAtiva)
     : ucsBusca;
@@ -668,11 +913,8 @@ function escolherSugestao(ucId) {
   fecharSugestoes();
   buscaInput?.blur();
 
-  const selGerencia = document.getElementById("f-gerencia");
-  if (selGerencia && uc.gerencia_id && selGerencia.value !== uc.gerencia_id) {
-    selGerencia.value = uc.gerencia_id;
-    atualizarPlaceholderBusca();
-    aplicarFiltros();
+  if (uc.gerencia_id && estadoFiltros.gerencia !== uc.gerencia_id) {
+    definirGerencia(uc.gerencia_id, { zoom: false });
   }
 
   selecionarUc(uc);
@@ -699,7 +941,7 @@ function emCampoDigitavel(alvo) {
 }
 
 function navegarFila(direcao) {
-  const filtrados = filtrarAlertas();
+  const filtrados = filtrarAlertas(todosAlertas, filtrosAtuais());
   if (filtrados.length === 0) return;
   const indice = filtrados.findIndex((a) => String(a.id) === String(alertaAtivoId));
   let alvo;
@@ -1401,19 +1643,9 @@ function mostrarDetalheUc({ id, nome, gerencia }) {
 }
 
 function renderLista() {
-  const filtrados = filtrarAlertas();
+  const filtrados = filtrarAlertas(todosAlertas, filtrosAtuais());
   contagemEl.textContent = String(filtrados.length);
   if (abrirEsqTxtEl) abrirEsqTxtEl.textContent = `Alertas (${filtrados.length})`;
-  const cnt = { CRITICA: 0, ALTA: 0, MEDIA: 0, BAIXA: 0 };
-  filtrados.forEach((a) => {
-    const k = String(a.severidade || "").toUpperCase();
-    if (cnt[k] !== undefined) cnt[k] += 1;
-  });
-  resumoSevEl.innerHTML =
-    `<span style="color:${SEV_META.CRITICA.cor}">◆ ${cnt.CRITICA}</span>` +
-    `<span style="color:${SEV_META.ALTA.cor}">▲ ${cnt.ALTA}</span>` +
-    `<span style="color:${SEV_META.MEDIA.cor}">◈ ${cnt.MEDIA}</span>` +
-    `<span style="color:${SEV_META.BAIXA.cor}">◇ ${cnt.BAIXA}</span>`;
 
   listaEl.innerHTML = "";
   if (filtrados.length === 0) {
@@ -1457,14 +1689,15 @@ function atualizarMapaDados() {
   if (!mapaPronto) return;
   const srcAlertas = map.getSource("alertas");
   const srcFocos = map.getSource("focos");
-  if (srcAlertas) srcAlertas.setData(alertasToGeoJSON(filtrarAlertas()));
-  if (srcFocos) srcFocos.setData(focosToGeoJSON(filtrarFocos()));
+  if (srcAlertas) srcAlertas.setData(alertasToGeoJSON(filtrarAlertas(todosAlertas, filtrosAtuais())));
+  if (srcFocos) srcFocos.setData(focosToGeoJSON(filtrarFocos(todosFocos, filtrosAtuais())));
 }
 
 function aplicarFiltros() {
   renderLista();
   atualizarMapaDados();
   renderizarLinhaTemporal();
+  atualizarControlesFiltros();
 }
 
 function fmtIdade(iso) {
@@ -1508,15 +1741,21 @@ function carregarAlertas() {
   if (listaEl.querySelector(".estado-lista") === null) {
     listaEl.innerHTML = estadoLista({ titulo: ROTULOS.carregando, texto: "aguardando resposta da API" });
   }
+  dadosDisponiveis = false;
+  atualizarControlesFiltros();
   fetch(`${API}/alertas?horas=168`)
     .then((r) => r.json())
     .then((alertas) => {
       todosAlertas = Array.isArray(alertas) ? alertas : [];
       atualizadoEm = new Date();
-      popularSelectGerencias();
+      dadosDisponiveis = true;
+      popularGerencias();
       aplicarFiltros();
     })
     .catch(() => {
+      dadosDisponiveis = false;
+      facetasAtuais = null;
+      atualizarControlesFiltros();
       listaEl.innerHTML = estadoLista({
         titulo: "Fila indisponível",
         texto: `sem resposta da API · ${horaCurta()}`,
@@ -1545,42 +1784,10 @@ fetch(`${API}/focos?limite=10000&horas=168`)
   })
   .catch(() => {});
 
-const selGerenciaFiltro = document.getElementById("f-gerencia");
-selGerenciaFiltro?.addEventListener("change", (e) => {
-  const g = e.target.value;
-  atualizarPlaceholderBusca();
-  zoomParaGerencia(g);
-
-  if (ucSelecionadaId != null) {
-    const ucAtual = ucsBusca.find((u) => String(u.id) === String(ucSelecionadaId));
-    if (g && ucAtual && ucAtual.gerencia_id !== g) {
-      ucSelecionadaId = null;
-      if (map.getLayer("ucs-selecionada")) {
-        map.setFilter("ucs-selecionada", ["==", ["get", "id"], -1]);
-      }
-      detalheEl.innerHTML = detalheOcioso();
-    }
-  }
-  fecharSugestoes();
-  aplicarFiltros();
-});
-
-["f-severidade", "f-tipo", "f-fonte", "f-ordem"].forEach((id) => {
-  document.getElementById(id)?.addEventListener("change", aplicarFiltros);
-});
-
 const btnZerarFiltros = document.getElementById("btn-zerar-filtros");
 btnZerarFiltros?.addEventListener("click", () => {
-  const gEl = document.getElementById("f-gerencia");
-  const sEl = document.getElementById("f-severidade");
-  const tEl = document.getElementById("f-tipo");
-  const foEl = document.getElementById("f-fonte");
-  const oEl = document.getElementById("f-ordem");
-  if (gEl) gEl.value = "";
-  if (sEl) sEl.value = "";
-  if (tEl) tEl.value = "";
-  if (foEl) foEl.value = "";
-  if (oEl) oEl.value = "recentes";
+  Object.assign(estadoFiltros, filtrosVazios());
+  fecharGerencia();
   if (buscaInput) buscaInput.value = "";
   fecharSugestoes();
   atualizarPlaceholderBusca();
