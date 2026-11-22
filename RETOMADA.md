@@ -1,7 +1,7 @@
 # RETOMADA  -  estado atual e próximos passos
 
 > Entrada para retomar. Leia: `AGENTS.md` → este arquivo → `ISSUES.md` → `TAREFAS.md` → `BUILD.md`.
-> Atualizado: 20/11/2026 (T16 — fundação de identidade visual: fontes, tokens únicos, HUD e nota).
+> Atualizado: 22/11/2026 (T17 — símbolo simplificado, conjunto único de ícones e glossário do HUD).
 
 ## Estado atual
 
@@ -292,7 +292,18 @@
 - [x] Nota pronta para impressão A4 clara, com metadados, "como citar" e quebra por seção
 - [x] Figuras SVG religadas aos tokens (`--bg-elev`, `--borda-fina`, `--c1..--c5`, `--shap-pos/neg`), corrigindo caixas pretas e séries invisíveis no tema claro/escuro
 - [x] Verificação: `npm run lint` e `npm run build` OK; captura visual em 1600/1100/390 px, temas claro/escuro e impressão
-- [ ] Pendente: símbolo simplificado 16-24 px, conjunto único de ícones SVG, texto das figuras em 12 px, teste com gestor regional e regressão visual automatizada
+- [ ] Pendente: texto das figuras em 12 px, substituir os `<select>` por controles com contagem, teste com gestor regional e regressão visual automatizada
+
+### T17 - Símbolo simplificado, ícones SVG e glossário do HUD (22/11/2026) - concluído
+- [x] `frontend/public/brand-simbolo.svg`: símbolo de 1 caminho (lente + trevo) para 16-24 px; detalhado (`brand-mark.svg`, 5 caminhos) só a partir de 32 px
+- [x] Favicon e logo responsivo com `<picture>` (≤ 720 px usa o simplificado) no HUD e na nota
+- [x] `frontend/src/icones.js`: conjunto único (traço 1,5, 24×24, 14/16/20 px) + `hidratarIcones()` para HTML estático
+- [x] Removidos os glifos soltos `‹ › ↺ ▾ ▶ ×` do chrome; play/pause, chevrons, atualizar, copiar, fechar e tema usam SVG; símbolos de severidade seguem como dado
+- [x] `frontend/src/glossario.js`: foco / evento / alerta / sinal isolado / incerteza / severidade / confiança / abrangência, com `ROTULOS` compostos consumidos pelo HUD
+- [x] Drift corrigido: "baixa confirmação" → "sinal isolado", "Unidade / Evento" → "UC / evento", filtro "localização" → "abrangência", placeholder "sem dados" → estado desenhado
+- [x] Header móvel: rótulo `nota` e 11 px saem do CSS para o HTML em 12 px; camadas vira ícone com `aria-label`; primário volta a caber em 390 px
+- [x] `tests/test_glossario_hud.py` (11 testes) + `npm run lint` valida `main.js`, `icones.js` e `glossario.js`
+- [x] Verificação: `pytest` 121/121, `ruff` limpo, `npm run build` OK; captura headless 1600 px, 390 px (iframe) e nota
 
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)

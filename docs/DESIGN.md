@@ -17,10 +17,14 @@ o gestor, prometer precisão que o pixel não tem.
 
 ## 2. Marca
 
-- Símbolo: `frontend/public/brand-mark.svg` (verde institucional).
+- Símbolo detalhado: `frontend/public/brand-mark.svg` (5 caminhos, verde institucional)  -
+  uso a partir de **32 px**.
+- Símbolo simplificado: `frontend/public/brand-simbolo.svg` (1 caminho, mesma silhueta
+  lente + trevo)  -  uso em **16-24 px**: favicon e logo responsivo (≤ 720 px). Em 32 px
+  o detalhado volta; abaixo disso o desenho interno do detalhado vira borrão.
 - Lockup no HUD: símbolo + **NGEO** + `· IDEFLOR-Bio`; subtítulo "Alerta de Incêndio Florestal em UCs".
 - Lockup na nota: mesmo símbolo + **NGEO · IDEFLOR-Bio**; subtítulo institucional.
-- Área de respiro: altura do símbolo. Tamanho mínimo: 32 px (símbolo) / 24 px (símbolo simplificado, pendente).
+- Área de respiro: altura do símbolo. Tamanho mínimo: 32 px (símbolo) / 24 px (símbolo simplificado).
 - Proibido: recolorir o símbolo, aplicar sombra, esticar, usar sobre mapa sem container de contraste.
 
 ## 3. Cor  -  papéis, não preferência
@@ -69,25 +73,43 @@ Contraste: texto normal ≥ 4,5:1; metadados ≥ 4,5:1. O piso problemático nã
 
 ## 6. Iconografia
 
-- Um conjunto, traço 1,5, 16/20 px. Não misturar glifo Unicode, SVG e texto no mesmo nível.
-- Símbolos de severidade são **dados**, não ícones de navegação: ◇ ◈ ▲ ◆ sempre com rótulo.
-- Tema, camadas, retrair e copiar usam SVG inline de 14-16 px.
+- Um conjunto único, traço **1,5**, caixa 24×24, uso em 14/16/20 px: `frontend/src/icones.js`.
+  Nomes disponíveis: `camadas`, `sol`, `lua`, `reproduzir`, `pausar`, `atualizar`, `copiar`,
+  `fechar`, `externo`, `buscar`, `chevron-esq`, `chevron-dir`, `chevron-baixo`,
+  `chevron-cima`, `mais`, `menos`.
+- HTML estático declara `<span data-icone="nome" data-tamanho="16">`; `hidratarIcones()`
+  injeta o SVG no HUD e na nota. Markup gerado em JS usa `icone(nome, tamanho)`.
+- Botão só de ícone exige `aria-label`; o SVG é sempre `aria-hidden` e `focusable="false"`.
+- Símbolos de severidade são **dados**, não ícones de navegação: ◇ ◈ ▲ ◆ continuam em texto,
+  sempre com rótulo, e não entram no conjunto de ícones.
+- Proibido: glifo Unicode solto no chrome (‹ › ↺ ▾ ▶ ×), misturar SVG com texto no mesmo
+  nível, ou inventar um segundo conjunto de traço.
+- Contrato verificado por `tests/test_glossario_hud.py` (nomes usados existem no conjunto;
+  nenhum glifo solto no HUD, `main.js` e nota).
 
-## 7. Voz
+## 7. Voz e glossário
 
 **Registro HUD:** telegráfico, factual, minúsculo por escolha (`fila de alertas`, `tentar novamente`).
 **Registro nota:** técnico-científico, frases completas, sem adjetivo de propaganda.
 
-Vocabulário vinculante:
+Vocabulário vinculante  -  implementado em `frontend/src/glossario.js` e verificado por
+`tests/test_glossario_hud.py`:
 
-| Termo | Significado |
-| :--- | :--- |
-| **foco** | leitura bruta de um sensor |
-| **evento** | focos consolidados por espaço/tempo (grupo) |
-| **alerta** | notificação emitida à Gerência Regional |
-| **sinal isolado** | foco único diurno sem confirmação cruzada |
-| **incerteza** | raio real do pixel (375 m a 2 km) |
-| **severidade** | porte do evento (baixa/média/alta/crítica) |
+| Termo | Rótulo na tela | Significado |
+| :--- | :--- | :--- |
+| **foco** | `foco` / `focos` | leitura bruta de um sensor |
+| **evento** | `evento` / `UC / evento` | focos consolidados por espaço/tempo (grupo) |
+| **alerta** | `alerta` / `fila de alertas` | notificação emitida à Gerência Regional |
+| **sinal isolado** | `sinal isolado` | foco único diurno sem confirmação cruzada |
+| **incerteza** | `incerteza` | raio real do pixel (375 m a 2 km) |
+| **severidade** | `severidade` | porte do evento (baixa/média/alta/crítica) |
+| **confiança** | `confiança` | concordância entre sensores |
+| **abrangência** | `abrangência` | relação com a UC: dentro ou entorno |
+
+Sinônimos aposentados (não voltam): `baixa confirmação` (usar **sinal isolado**),
+`Unidade / Evento` (usar **UC / evento**), `sem dados` (usar o estado desenhado
+`carregando` / `sem alertas` / `fila indisponível`), `ocorrência` no HUD (usar **evento**).
+O rótulo `nota` no header móvel é o nome curto da documentação e fica no HTML, não em CSS.
 
 Proibido: "bem-vindo", "clique aqui", "saiba mais", "não perca", "em tempo real" como slogan,
 qualquer texto que ensine o gestor a fazer o trabalho dele.
@@ -117,4 +139,6 @@ qualquer texto que ensine o gestor a fazer o trabalho dele.
 - [ ] `:focus-visible` em 100% dos controles.
 - [ ] Mapa legível sem API (contorno + rótulo do Pará).
 - [ ] Nota imprime em A4 claro, sem sidebar/botões, figuras inteiras.
-- [ ] Glossário aplicado: foco ≠ evento ≠ alerta.
+- [ ] Glossário aplicado: foco ≠ evento ≠ alerta (`pytest tests/test_glossario_hud.py`).
+- [ ] Símbolo simplificado em 16-24 px; detalhado só a partir de 32 px.
+- [ ] Chrome sem glifo Unicode solto; todo ícone vem de `src/icones.js`.

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "lint": "node --check src/main.js",
+    "lint": "node --check src/main.js && node --check src/icones.js && node --check src/glossario.js",
     "build": "vite build",
     "preview": "vite preview"
   },

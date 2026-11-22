@@ -47,7 +47,7 @@
 | **#10** | Escala semântica de severidade + rampa de calor perceptual |  feito | Aplicada no frontend (`tokens.css` + Inferno no heatmap + ícone/rótulo/cor sem verde-amarelo-vermelho) |
 | **#11** | Repo `ngeo-ds` (tokens, componentes, fontes, logos) |  descartado | D-005 revisada (15/11/2026): tokens e `brand-mark.svg` mantidos localmente |
 | **#12** | Canonicalizar nomes de assets (`logo_ngeo.png` vs `logo-ngeo.png`) |  descartado | D-005 revisada (15/11/2026) |
-| **#53** | Identidade visual: símbolo simplificado, conjunto de ícones e texto das figuras | **parcial** (20/11/2026) | T16 entregou fontes self-hosted, tokens únicos, nota no build Vite, HUD com piso de 12 px, lockup, estados, legenda e contorno offline. Pendente: símbolo 16-24 px, ícones SVG únicos, texto das figuras em 12 px, teste com gestor e regressão visual. Ver `docs/AUDITORIA_DESIGN.md` e `docs/DESIGN.md` |
+| **#53** | Identidade visual: símbolo simplificado, conjunto de ícones e texto das figuras | **parcial** (22/11/2026) | T16 entregou fontes self-hosted, tokens únicos, nota no build Vite, HUD com piso de 12 px, lockup, estados, legenda e contorno offline. T17 entregou o símbolo simplificado 16-24 px (`brand-simbolo.svg`, favicon e logo responsivo), o conjunto único de ícones (`src/icones.js`, traço 1,5) e o glossário vinculante do HUD (`src/glossario.js` + `tests/test_glossario_hud.py`). Pendente: texto das figuras em 12 px, substituir os `<select>` por controles com contagem, teste com gestor e regressão visual Playwright. Ver `docs/AUDITORIA_DESIGN.md` e `docs/DESIGN.md` |
 
 ## Dados e fontes
 

@@ -69,6 +69,10 @@ npm run build
 > Fontes self-hosted em `frontend/public/fonts/` (Rawline e JetBrains Mono, OFL)  -
 > não dependem de fonte instalada na máquina nem de CDN. Tokens únicos em
 > `frontend/src/tokens.css`; sistema em `docs/DESIGN.md`.
+> `npm run lint` valida `main.js`, `icones.js` e `glossario.js`. O contrato de conteúdo
+> do HUD (glossário, ícones, símbolo) roda no pytest: `tests/test_glossario_hud.py`.
+> Marca: `frontend/public/brand-mark.svg` (≥ 32 px) e `brand-simbolo.svg` (16-24 px,
+> favicon e logo responsivo ≤ 720 px).
 
 ## Rodar o sistema
 

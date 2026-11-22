@@ -198,15 +198,15 @@ Hoje o ciano faz os três papéis.
 
 ## Critério de "potencial máximo" (design QA)
 
-- [ ] Uma única fonte de tokens entre HUD e nota; zero `:root` duplicado.
-- [ ] Rawline e JetBrains Mono efetivamente carregadas (verificar network, não só CSS).
-- [ ] Nenhum texto de interface < 12 px; corpo da nota 16 px e 60-75 ch.
-- [ ] Um botão primário por tela; verde/ciano/severidade com papéis distintos.
-- [ ] Estados `loading / vazio / erro / offline` desenhados e com retry.
-- [ ] Mapa legível sem backend (contorno do Pará empacotado).
-- [ ] Nota imprime em A4 claro, com metadados e figuras inteiras.
-- [ ] `:focus-visible` visível em 100% dos controles.
-- [ ] Glossário aplicado: foco, evento e alerta nunca se confundem.
+- [x] Uma única fonte de tokens entre HUD e nota; zero `:root` duplicado.
+- [x] Rawline e JetBrains Mono efetivamente carregadas (verificar network, não só CSS).
+- [x] Nenhum texto de interface < 12 px; corpo da nota 16 px e 60-75 ch.
+- [x] Um botão primário por tela; verde/ciano/severidade com papéis distintos.
+- [x] Estados `loading / vazio / erro / offline` desenhados e com retry.
+- [x] Mapa legível sem backend (contorno do Pará empacotado).
+- [x] Nota imprime em A4 claro, com metadados e figuras inteiras.
+- [x] `:focus-visible` visível em 100% dos controles.
+- [x] Glossário aplicado: foco, evento e alerta nunca se confundem.
 
 ---
 
@@ -247,9 +247,30 @@ Primeira sessão da identidade completa. Feito:
 
 Pendente (próximas sessões):
 
-- [ ] Símbolo simplificado para 16-24 px (o detalhado perde o desenho interno).
-- [ ] Conjunto único de ícones SVG (hoje convivem glifos, SVG e texto).
 - [ ] Texto das figuras SVG em 12 px (hoje 10-11,5 px; precisa recompor as figuras 2, 5 e 6).
 - [ ] Substituir o `<select>` de filtros por controles com contagem e estado ativo.
 - [ ] Teste de usabilidade com gestor regional (projetor e notebook de campo).
 - [ ] Automação de regressão visual (Playwright) para HUD e nota, claro/escuro/mobile/print.
+
+---
+
+## Status de implementação (22/11/2026)  -  T17
+
+Segunda sessão: símbolo simplificado, conjunto único de ícones e glossário do HUD.
+
+- [x] Símbolo simplificado `frontend/public/brand-simbolo.svg` (1 caminho em vez de 5) para
+      16-24 px, usado como favicon e no logo responsivo (≤ 720 px) do HUD e da nota.
+- [x] Conjunto único de ícones em `frontend/src/icones.js` (traço 1,5, 24×24, 14/16/20 px):
+      camadas, tema, play/pause, chevrons, atualizar, copiar, fechar, externo, buscar, mais/menos.
+      Removidos os glifos soltos ‹ › ↺ ▾ ▶ × do chrome; símbolos de severidade seguem como dado.
+- [x] Glossário vinculante em `frontend/src/glossario.js` + `docs/DESIGN.md` §7: foco, evento,
+      alerta, sinal isolado, incerteza, severidade, confiança, abrangência.
+      Corrigidos "baixa confirmação" → "sinal isolado", "Unidade / Evento" → "UC / evento",
+      "localização" → "abrangência" e o placeholder "sem dados" → estado desenhado.
+- [x] Header móvel: texto gerado por CSS (`nota`, 11 px) movido para o HTML em 12 px;
+      botão de camadas vira ícone com `aria-label`; o primário volta a caber em 390 px.
+- [x] Contrato de conteúdo em `tests/test_glossario_hud.py` (11 testes): glossário, sinônimos
+      aposentados, `data-icone` válido, chrome sem glifo solto, símbolo de 1 caminho e favicon.
+- [x] `npm run lint` valida `main.js`, `icones.js` e `glossario.js`.
+- [x] Verificação: `pytest` 121/121, `ruff` limpo, `npm run build` OK e captura headless
+      em 1600 px, 390 px (iframe, porque o Chrome headless não desce de 500 px) e nota.
