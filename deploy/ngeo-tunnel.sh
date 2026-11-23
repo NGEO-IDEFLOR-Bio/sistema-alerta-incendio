@@ -28,9 +28,9 @@ for _ in $(seq 1 90); do
 done
 
 if [ -n "$URL" ]; then
-    echo "ngeo tunnel: $URL"
+    echo "alerta-fogo tunnel: $URL"
     if [ -x "$SCRIPT_KV" ] || [ -f "$SCRIPT_KV" ]; then
-        bash "$SCRIPT_KV" "" "" "" "ngeo=$URL" || echo "aviso: falha ao sincronizar o KV"
+        bash "$SCRIPT_KV" "" "" "" "alerta-fogo=$URL" || echo "aviso: falha ao sincronizar o KV"
     fi
 else
     echo "aviso: URL do tunel nao publicada (veja $LOG)"

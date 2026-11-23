@@ -445,13 +445,14 @@ O compose já publica 5433/6379 só em loopback; o ufw é a segunda barreira.
 ## 11.1 Túnel público com link fixo (opcional)
 
 O painel pode sair pela mesma infraestrutura dos outros apps (`subir-dockers-ngrok`):
-Cloudflare Quick Tunnel → Worker `router-apps` → `/ngeo`.
+Cloudflare Quick Tunnel → Worker `router-apps` → `/alerta-fogo`. A chave no KV é
+**`alerta-fogo`** (não `ngeo`, que é o nome do núcleo de geotecnologias).
 
 O unit [`deploy/ngeo-tunnel.service`](deploy/ngeo-tunnel.service) executa
 `/usr/local/bin/ngeo-tunnel.sh`, que:
 
 1. sobe `cloudflared tunnel --url http://localhost:80`;
-2. captura a URL `*.trycloudflare.com` e grava a chave `ngeo` no KV pelo
+2. captura a URL `*.trycloudflare.com` e grava a chave `alerta-fogo` no KV pelo
    `scripts/atualizar_kv.sh` do repo vizinho (`POST /sync`);
 3. fica em primeiro plano, então o systemd reinicia o túnel se o `cloudflared` cair e o
    script re-sincroniza a URL nova (`Restart=always`, `StartLimitIntervalSec=0`).
@@ -461,13 +462,13 @@ sudo install -o root -g root -m 755 /srv/ngeo/app/deploy/ngeo-tunnel.sh /usr/loc
 sudo install -o root -g root -m 644 /srv/ngeo/app/deploy/ngeo-tunnel.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now ngeo-tunnel
-curl -sI https://router-apps.samuelsantosambiental.workers.dev/ngeo | head -1   # 307
+curl -sI https://router-apps.samuelsantosambiental.workers.dev/alerta-fogo | head -1   # 307
 ```
 
 Por que não colocar a porta 80 no `subir_tuneis_cloudflare.sh`: aquele script faz
 `killall cloudflared` e sobe os túneis sem supervisor. Um unit systemd próprio mantém o
 link do NGEO de pé entre reinícios e não interfere nos outros apps. O hub em `/` e o
-portal em `/portal/ngeo` aparecem sozinhos, porque o Worker lista as chaves do KV.
+portal em `/portal/alerta-fogo` aparecem sozinhos, porque o Worker lista as chaves do KV.
 
 **Segurança:** túnel público + painel sem autenticação = qualquer pessoa com o link entra.
 Use só em demonstração; desligue com `systemctl disable --now ngeo-tunnel` fora dela.
@@ -594,7 +595,7 @@ nesses apps.
 | API | `ngeo-api.service` → `127.0.0.1:8020` |
 | Web | `nginx` na `:80` (LAN e túnel), `dist/` em `/srv/ngeo/app/frontend/dist` |
 | Pipeline | `ngeo-pipeline.timer` (de hora em hora) |
-| Túnel | `ngeo-tunnel.service` → `https://router-apps.samuelsantosambiental.workers.dev/ngeo` e `/portal/ngeo` |
+| Túnel | `ngeo-tunnel.service` → `https://router-apps.samuelsantosambiental.workers.dev/alerta-fogo` e `/portal/alerta-fogo` (`ngeo` é o núcleo, não o app) |
 | Backup | `/srv/ngeo/backups/alerta_fogo.dump` (cópia do banco de trabalho) |
 
 Serviços habilitados no boot: `nginx`, `ngeo-api`, `ngeo-tunnel`, `ngeo-pipeline.timer`;
@@ -609,5 +610,5 @@ Verificação rápida depois de qualquer reboot:
 systemctl is-active nginx ngeo-api ngeo-tunnel ngeo-pipeline.timer
 docker ps --filter name=ngeo- --format '{{.Names}} {{.Status}}'
 curl -s http://127.0.0.1:8020/api/health | head -c 200
-curl -sI https://router-apps.samuelsantosambiental.workers.dev/ngeo | head -1
+curl -sI https://router-apps.samuelsantosambiental.workers.dev/alerta-fogo | head -1
 ```

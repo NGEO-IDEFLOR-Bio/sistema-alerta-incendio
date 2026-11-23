@@ -401,8 +401,9 @@
 reais coletados. Ver `DEPLOY.md` §17 para o mapa do que está instalado.
 
 - Painel na LAN: `http://172.16.0.58/` · nota em `/docs.html` · API em `127.0.0.1:8020`.
-- Link fixo externo: `https://router-apps.samuelsantosambiental.workers.dev/ngeo`
-  (portal em `/portal/ngeo`), via `ngeo-tunnel.service`.
+- Link fixo externo: `https://router-apps.samuelsantosambiental.workers.dev/alerta-fogo`
+  (portal em `/portal/alerta-fogo`), via `ngeo-tunnel.service`. `ngeo` é o **núcleo de
+  geotecnologias**, não o nome do app  -  por isso a rota pública não é `/ngeo`.
 - No boot sobem sozinhos: `nginx`, `ngeo-api`, `ngeo-tunnel`, `ngeo-pipeline.timer` e os
   containers `ngeo-postgis`/`ngeo-redis` (`restart: unless-stopped`). Todos com
   `Restart=always` + `StartLimitIntervalSec=0`; queda de processo já foi testada (`SIGKILL`
@@ -439,8 +440,9 @@ reais coletados. Ver `DEPLOY.md` §17 para o mapa do que está instalado.
       `ngeo-pipeline.service`/`.timer` (de hora em hora, `Persistent=true`), `nginx-ngeo.conf`.
 - [x] `npm ci && npm run build` no servidor (Node 22); nginx servindo `dist/` na `:80` com
       `/api/` → 8020; `ufw allow 80/tcp`.
-- [x] Túnel com link fixo: chave `ngeo` no KV do `router-apps` (sincronizada pelo
-      `atualizar_kv.sh` do repo vizinho), `/ngeo` e `/portal/ngeo` respondendo 200.
+- [x] Túnel com link fixo: chave **`alerta-fogo`** no KV do `router-apps` (sincronizada pelo
+      `atualizar_kv.sh` do repo vizinho), `/alerta-fogo` e `/portal/alerta-fogo` respondendo 200;
+      a chave provisória `ngeo` foi removida do KV (`DELETE` na API do Cloudflare).
 - [x] Pipeline real rodado duas vezes: 1ª carga 31.493 focos / 1.027 eventos / 1.034 alertas;
       2ª rodada em **50 s** com apenas 5 leituras novas e **0 alertas duplicados** (idempotência
       do `_filtrar_novos` confirmada).
