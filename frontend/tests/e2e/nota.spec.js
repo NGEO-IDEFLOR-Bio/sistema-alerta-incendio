@@ -93,8 +93,8 @@ test("figura 6 em HTML preserva valores e explicações do TreeSHAP", async ({ p
   await expect(fig).toContainText("Base = 0.0037");
 });
 
-test("figuras 1-3 mantêm aria-label descritivo no SVG", async ({ page }) => {
-  for (const numero of [1, 2, 3]) {
+test("figuras 1-4 mantêm aria-label descritivo no SVG", async ({ page }) => {
+  for (const numero of [1, 2, 3, 4]) {
     const regiao = page.locator(`.fig-rolagem[aria-label^="Figura ${numero}"]`);
     await expect(regiao).toHaveCount(1);
     const svg = regiao.locator('svg[role="img"]');
@@ -102,6 +102,39 @@ test("figuras 1-3 mantêm aria-label descritivo no SVG", async ({ page }) => {
     expect(rotulo, `aria-label da figura ${numero}`).toBeTruthy();
     expect(rotulo.length).toBeGreaterThan(40);
   }
+});
+
+test("simbologia separa leitura, evento e alerta com os mesmos glifos do HUD", async ({ page }) => {
+  await expect(page.locator("h2#sec-6")).toContainText("Simbologia");
+
+  const niveis = page.locator("h2#sec-6 ~ table").first();
+  for (const termo of ["Leitura / foco", "Grupo", "Evento", "Alerta", "Entrega", "Sinal isolado"]) {
+    await expect(niveis).toContainText(termo);
+  }
+
+  const glifos = { critica: "◆", alta: "▲", media: "◈", baixa: "◇" };
+  for (const [nome, glifo] of Object.entries(glifos)) {
+    await expect(page.locator(`.simbolo-${nome}`)).toHaveText(glifo);
+  }
+  await expect(page.locator(".anel-simbolo")).toBeVisible();
+  await expect(page.locator(".circulo-simbolo")).toBeVisible();
+  await expect(page.locator(".etiqueta-simbolo").first()).toHaveText("recente");
+  await expect(page.locator("main#conteudo")).toContainText("possivel_falso_positivo");
+});
+
+test("fontes declaram o papel de cada provedor", async ({ page }) => {
+  await expect(page.locator("h2#sec-3")).toContainText("Fontes Orbitais");
+  await expect(page.getByRole("heading", { name: "3.1 Papel de cada fonte no sistema" })).toBeVisible();
+
+  const tabela = page.locator("h2#sec-3 ~ table").first();
+  for (const fonte of ["FIRMS VIIRS", "FIRMS MODIS", "GOES-16 ABI", "INPE Queimadas"]) {
+    await expect(tabela).toContainText(fonte);
+  }
+  await expect(tabela).toContainText("Detecção primária");
+  await expect(tabela).toContainText("Confirmação de persistência");
+  await expect(tabela).toContainText("Recência");
+  await expect(tabela).toContainText("Salvaguarda independente");
+  await expect(page.locator("main#conteudo")).toContainText("não é 100% independente");
 });
 
 test("impressão: chrome oculto, conteúdo visível e figuras inteiras", async ({ page }, testInfo) => {

@@ -444,6 +444,98 @@ tbody tr:hover td {
   background: color-mix(in srgb, var(--texto) 3%, transparent);
 }
 
+/* Em 390 px a tabela rola dentro do próprio quadro: nenhuma coluna é cortada.
+   `display: block` só no recorte estreito; no papel volta a ser tabela. */
+@media (max-width: 720px) {
+  table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Simbologia da nota (T23): o símbolo é dado, não enfeite. */
+.celula-simbolo {
+  width: 3.4rem;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.simbolo {
+  display: inline-block;
+  font-size: 20px;
+  line-height: 1;
+  vertical-align: -0.1em;
+}
+
+.simbolo-critica {
+  color: var(--sev-critica);
+}
+
+.simbolo-alta {
+  color: var(--sev-alta);
+}
+
+.simbolo-media {
+  color: var(--sev-media);
+}
+
+.simbolo-baixa {
+  color: var(--sev-baixa);
+}
+
+.anel-simbolo,
+.circulo-simbolo,
+.heat-simbolo,
+.uc-simbolo {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+
+.anel-simbolo {
+  border: 2px dashed var(--texto);
+  border-radius: 50%;
+}
+
+.circulo-simbolo {
+  border: 1.5px solid var(--mudo);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sev-media) 28%, transparent);
+}
+
+.heat-simbolo {
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--sev-critica) 0%,
+    var(--sev-media) 45%,
+    transparent 72%
+  );
+}
+
+.uc-simbolo {
+  width: 20px;
+  height: 16px;
+  border: 1.5px dashed var(--mapa-zona);
+  border-radius: 4px;
+}
+
+.etiqueta-simbolo {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid var(--borda-forte);
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  color: var(--mudo);
+  white-space: nowrap;
+}
+
+.fonte-meta {
+  color: var(--mudo);
+  font-size: var(--fs-xs);
+}
+
 .fig {
   background: var(--painel);
   border: 1px solid var(--borda);
@@ -1044,6 +1136,12 @@ tbody tr:hover td {
 
   .fig-rolagem svg {
     min-width: 0;
+  }
+
+  /* No papel a tabela volta a ser tabela (o recorte estreito usa display: block). */
+  table {
+    display: table;
+    overflow: visible;
   }
 
   .shap-linha,

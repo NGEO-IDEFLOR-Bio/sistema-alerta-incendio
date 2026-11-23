@@ -34,10 +34,10 @@
       <summary>Índice da nota</summary>
       <a href="#sec-1">1. Diferencial operacional</a>
       <a href="#sec-2">2. Objetivos</a>
-      <a href="#sec-3">3. Sensores e latência</a>
+      <a href="#sec-3">3. Fontes e latência</a>
       <a href="#sec-4">4. Metodologia de fusão</a>
       <a href="#sec-5">5. Cobertura e zonas</a>
-      <a href="#sec-6">6. Leitura e coordenadas</a>
+      <a href="#sec-6">6. Simbologia e leitura do painel</a>
       <a href="#sec-7">7. Interpretabilidade TreeSHAP</a>
       <a href="#sec-8">8. Reprodutibilidade e governança</a>
       <a href="#sec-9">9. Fontes e referências</a>
@@ -49,10 +49,10 @@
         <div class="sidebar-titulo">Índice da Nota</div>
         <a class="sidebar-link" href="#sec-1">1. Diferencial operacional</a>
         <a class="sidebar-link" href="#sec-2">2. Objetivos</a>
-        <a class="sidebar-link" href="#sec-3">3. Sensores e latência</a>
+        <a class="sidebar-link" href="#sec-3">3. Fontes e latência</a>
         <a class="sidebar-link" href="#sec-4">4. Metodologia de fusão</a>
         <a class="sidebar-link" href="#sec-5">5. Cobertura e zonas</a>
-        <a class="sidebar-link" href="#sec-6">6. Leitura e coordenadas</a>
+        <a class="sidebar-link" href="#sec-6">6. Simbologia e leitura do painel</a>
         <a class="sidebar-link" href="#sec-7">7. Interpretabilidade TreeSHAP</a>
         <a class="sidebar-link" href="#sec-8">8. Reprodutibilidade e governança</a>
         <a class="sidebar-link" href="#sec-9">9. Fontes e referências</a>
@@ -69,7 +69,7 @@
           <div class="doc-meta">
             <span>NGEO · Núcleo de Geotecnologias</span>
             <span>IDEFLOR-Bio · DGMUC</span>
-            <span>atualizada em 22/11/2026</span>
+            <span>atualizada em 23/11/2026</span>
           </div>
         </header>
 
@@ -238,6 +238,84 @@
           <figcaption class="caption"><strong>Figura 2.</strong> Relação entre resolução espacial do pixel e latência de entrega dos dados de sensoriamento remoto no Pará.</figcaption>
         </figure>
 
+        <h3>3.1 Papel de cada fonte no sistema</h3>
+        <p>
+          As fontes não competem entre si: cada uma responde a uma pergunta diferente. A coleta é
+          <strong>sempre conjunta</strong> — o pipeline consulta todas no mesmo ciclo e isola a falha
+          de cada coletor, de modo que a indisponibilidade de um provedor não interrompe a emissão
+          de alertas nem silencia as demais fontes (D-012, D-010). O papel de cada uma está fixado
+          na decisão D-012 e é o que segue:
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Fonte</th>
+              <th>Papel no sistema</th>
+              <th>Pergunta que responde</th>
+              <th>O que entra no alerta</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <strong>FIRMS VIIRS</strong><br />
+                <span class="fonte-meta">NOAA-20 · 375 m · &lt; 3 h</span>
+              </td>
+              <td><strong>Detecção primária</strong></td>
+              <td>Onde há fogo, com precisão suficiente para decidir se está dentro da UC?</td>
+              <td>A posição do evento, o raio de incerteza de 375 m e a fonte mais frequente em
+                <code>fontes_concordantes</code>.</td>
+            </tr>
+            <tr>
+              <td>
+                <strong>FIRMS MODIS</strong><br />
+                <span class="fonte-meta">Aqua/Terra · 1 km · &lt; 3 h</span>
+              </td>
+              <td><strong>Confirmação de persistência</strong></td>
+              <td>O calor continua no mesmo lugar na passagem seguinte?</td>
+              <td>Segunda fonte no mesmo grupo; quando concorda, remove a marca de possível falso
+                positivo e eleva a confiança do alerta.</td>
+            </tr>
+            <tr>
+              <td>
+                <strong>GOES-16 ABI (FDC)</strong><br />
+                <span class="fonte-meta">geoestacionário · ~2 km · 10 min</span>
+              </td>
+              <td><strong>Recência</strong></td>
+              <td>O fogo ainda está ali, minutos atrás?</td>
+              <td>A leitura mais recente do grupo; é o único caminho para recência inferior a
+                30 minutos.</td>
+            </tr>
+            <tr>
+              <td>
+                <strong>INPE Queimadas</strong><br />
+                <span class="fonte-meta">BDQueimadas · sem chave · 10 min</span>
+              </td>
+              <td><strong>Salvaguarda independente</strong></td>
+              <td>O que existe quando a chave do FIRMS falha ou a cota esgota?</td>
+              <td>Leituras próprias de 10 satélites, com atribuição institucional obrigatória na
+                ficha.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="note">
+          <strong>Independência parcial, declarada.</strong> O BDQueimadas não é 100% independente
+          do FIRMS: o INPE também incorpora cobertura FIRMS na sua consolidação. Ele funciona como
+          fallback de <em>formato</em> e de <em>sensor</em>, não como uma cadeia de processamento
+          distinta (D-012). O mesmo vale para a comparação entre VIIRS e MODIS, que compartilham
+          origem NASA — a concordância entre eles reduz falsos positivos por pixel, mas não
+          substitui uma segunda cadeia de detecção.
+        </div>
+
+        <p>
+          O cadastro de fontes é público pela API (<code>GET /api/fontes</code>: resolução nominal e
+          latência declarada) e a frescura de cada uma aparece no rodapé do painel
+          (<code>GET /api/frescor</code>). Nenhuma fonte é usada como critério de descarte: uma
+          leitura de qualquer origem que toque a unidade gera alerta, com a procedência declarada.
+        </p>
+
         <!-- SEÇÃO 4 -->
         <h2 id="sec-4">4. Metodologia de Fusão Espaço-Temporal</h2>
         <h3>4.1 Fusão Multi-Sensor e Deduplicação</h3>
@@ -335,7 +413,213 @@
         </figure>
 
         <!-- SEÇÃO 6 -->
-        <h2 id="sec-6">6. Leitura do Painel e Coordenadas de Campo</h2>
+        <h2 id="sec-6">6. Simbologia: foco, evento e alerta</h2>
+        <p>
+          O painel usa palavras que não são sinônimos. A distinção é contratual — está em
+          <code>frontend/src/glossario.js</code> e vale para a fila, o mapa e a ficha exportada — e
+          separa três coisas de naturezas diferentes: o que o sensor mediu, o que o sistema
+          consolidou e o que a Gerência Regional recebe.
+        </p>
+
+        <h3>6.1 Leitura, foco, grupo, evento, alerta e entrega</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Termo</th>
+              <th>O que é</th>
+              <th>Onde aparece</th>
+              <th>O que não é</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Leitura / foco</strong></td>
+              <td>Registro bruto de uma passagem de sensor: um pixel, um instante, uma posição e um
+                raio de incerteza. Uma leitura nunca é editada nem apagada.</td>
+              <td>Tabela <code>focos</code>; círculo no mapa; soma de focos no resumo do recorte.</td>
+              <td>Não é um incêndio confirmado, nem uma área queimada, nem uma ocorrência
+                administrativa.</td>
+            </tr>
+            <tr>
+              <td><strong>Grupo</strong></td>
+              <td>Conjunto de leituras do mesmo fogo: diferença de horário de até 6 h <em>e</em>
+                distância menor ou igual ao raio do pixel maior. Cada leitura guarda o
+                <code>grupo_id</code>.</td>
+              <td>Tabela <code>focos_grupos</code>; sustenta a concordância entre sensores.</td>
+              <td>Não é um alerta: agrupar não remove nenhuma evidência (D-010).</td>
+            </tr>
+            <tr>
+              <td><strong>Evento</strong></td>
+              <td>Grupo que intersecta a UC, a Zona de Amortecimento ou está a até 5 km do limite.
+                Recebe o cruzamento com a zona do plano de manejo.</td>
+              <td>Tabela <code>eventos_fogo</code>; painel “UC / evento”.</td>
+              <td>Não é a notificação e não existe para grupo fora do buffer — mas as leituras
+                seguem guardadas.</td>
+            </tr>
+            <tr>
+              <td><strong>Alerta</strong></td>
+              <td>Notificação emitida à Gerência Regional: severidade, confiança, possível falso
+                positivo, zona verbatim e coordenadas decimal e UTM.</td>
+              <td>Tabela <code>alertas</code>; fila de alertas; ficha <code>.txt</code> e
+                GeoJSON.</td>
+              <td>Não tem estado, prazo nem atendimento: o sistema termina na notificação (D-003).</td>
+            </tr>
+            <tr>
+              <td><strong>Entrega</strong></td>
+              <td>Registro append-only de cada envio, por canal e destinatário, com status e erro.
+              </td>
+              <td>Tabela <code>entregas</code>; box de entregas no painel do alerta.</td>
+              <td>Não atesta leitura nem providência do destinatário.</td>
+            </tr>
+            <tr>
+              <td><strong>Sinal isolado</strong></td>
+              <td>Foco único diurno sem segunda fonte no grupo. O alerta é emitido igual, marcado
+                com <code>possivel_falso_positivo</code> e anel tracejado.</td>
+              <td>Anel no mapa; texto da ficha.</td>
+              <td>Não é descarte por baixa confiança: a incerteza é declarada, não suprimida.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <figure class="fig">
+          <div class="fig-rolagem" role="region" aria-label="Figura 4: da leitura bruta ao alerta" tabindex="0">
+            <svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cadeia em três níveis: leituras brutas de quatro sensores formam um grupo pelo critério de 6 horas e raio do pixel; o grupo que toca a unidade vira evento e o evento vira alerta entregue à Gerência Regional.">
+              <text x="440" y="24" text-anchor="middle" font-size="18" font-weight="700" fill="var(--c2)">Da leitura bruta ao alerta</text>
+
+              <rect x="12" y="48" width="250" height="206" rx="8" fill="var(--bg-elev)" stroke="var(--c1)" stroke-width="1.5"/>
+              <text x="137" y="76" text-anchor="middle" font-size="17" font-weight="700" fill="var(--c1)">Leituras (focos)</text>
+              <text x="137" y="102" text-anchor="middle" font-size="17" fill="var(--texto)">registro bruto de 1 sensor</text>
+              <text x="137" y="126" text-anchor="middle" font-size="17" fill="var(--mudo)">1 passagem · 1 pixel</text>
+              <circle cx="62" cy="160" r="7" fill="var(--c1)"/>
+              <circle cx="104" cy="176" r="7" fill="var(--c1)"/>
+              <circle cx="150" cy="158" r="7" fill="var(--c1)"/>
+              <circle cx="196" cy="180" r="7" fill="var(--c1)"/>
+              <circle cx="128" cy="205" r="7" fill="var(--c1)"/>
+              <text x="137" y="234" text-anchor="middle" font-size="17" fill="var(--mudo)">4 fontes em paralelo</text>
+
+              <line x1="270" y1="151" x2="300" y2="151" stroke="var(--mudo)" stroke-width="1.8"/>
+              <path d="M300 151 l-9 -5 l0 10 z" fill="var(--mudo)"/>
+
+              <rect x="308" y="48" width="258" height="206" rx="8" fill="var(--bg-elev)" stroke="var(--c3)" stroke-width="1.5"/>
+              <text x="437" y="76" text-anchor="middle" font-size="17" font-weight="700" fill="var(--c3)">Grupo (mesmo fogo)</text>
+              <text x="437" y="104" text-anchor="middle" font-size="17" fill="var(--texto)">Δt ≤ 6 h</text>
+              <text x="437" y="128" text-anchor="middle" font-size="17" fill="var(--texto)">d ≤ raio do pixel</text>
+              <text x="437" y="160" text-anchor="middle" font-size="17" fill="var(--mudo)">1 grupo_id por leitura</text>
+              <text x="437" y="192" text-anchor="middle" font-size="17" fill="var(--mudo)">concordância entre</text>
+              <text x="437" y="214" text-anchor="middle" font-size="17" fill="var(--mudo)">sensores eleva a confiança</text>
+
+              <line x1="574" y1="151" x2="604" y2="151" stroke="var(--mudo)" stroke-width="1.8"/>
+              <path d="M604 151 l-9 -5 l0 10 z" fill="var(--mudo)"/>
+
+              <rect x="612" y="48" width="256" height="206" rx="8" fill="var(--bg-elev)" stroke="var(--c2)" stroke-width="1.5"/>
+              <text x="740" y="76" text-anchor="middle" font-size="17" font-weight="700" fill="var(--c2)">Evento → alerta</text>
+              <text x="740" y="104" text-anchor="middle" font-size="17" fill="var(--texto)">toca UC ou ZA (≤ 5 km)</text>
+              <text x="740" y="128" text-anchor="middle" font-size="17" fill="var(--texto)">severidade + confiança</text>
+              <text x="740" y="152" text-anchor="middle" font-size="17" fill="var(--texto)">zona verbatim do plano</text>
+              <text x="740" y="184" text-anchor="middle" font-size="17" fill="var(--mudo)">fila da Gerência Regional</text>
+              <text x="740" y="206" text-anchor="middle" font-size="17" fill="var(--mudo)">entrega registrada em log</text>
+
+              <text x="440" y="292" text-anchor="middle" font-size="17" fill="var(--mudo)">Cada nível guarda o elo com o anterior: nenhuma leitura é reescrita ou descartada.</text>
+            </svg>
+          </div>
+          <figcaption class="caption"><strong>Figura 4.</strong> Os três níveis que a fila e o mapa distinguem: leituras brutas, grupo consolidado e alerta entregue à Gerência Regional.</figcaption>
+        </figure>
+
+        <h3>6.2 Simbologia do mapa e da fila</h3>
+        <p>
+          Os símbolos são <strong>dado</strong>, não enfeite: cada um reporta um atributo que o
+          sistema mediu ou declarou. A mesma marca aparece no mapa, na legenda recolhível e na fila.
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Símbolo</th>
+              <th>Nome</th>
+              <th>Significado factual</th>
+              <th>Onde ver</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="celula-simbolo"><span class="simbolo simbolo-critica">◆</span></td>
+              <td><strong>severidade crítica</strong></td>
+              <td>Evento com 5 ou mais focos consolidados.</td>
+              <td>Fila, mapa e ficha.</td>
+            </tr>
+            <tr>
+              <td class="celula-simbolo"><span class="simbolo simbolo-alta">▲</span></td>
+              <td><strong>severidade alta</strong></td>
+              <td>Evento com 2 a 4 focos consolidados.</td>
+              <td>Fila, mapa e ficha.</td>
+            </tr>
+            <tr>
+              <td class="celula-simbolo"><span class="simbolo simbolo-media">◈</span></td>
+              <td><strong>severidade média</strong></td>
+              <td>Evento com 1 foco consolidado.</td>
+              <td>Fila, mapa e ficha.</td>
+            </tr>
+            <tr>
+              <td class="celula-simbolo"><span class="simbolo simbolo-baixa">◇</span></td>
+              <td><strong>severidade baixa</strong></td>
+              <td>Reservado a evento sem foco associado; não é usado para rebaixar detecção
+                existente.</td>
+              <td>Legenda e filtros.</td>
+            </tr>
+            <tr>
+              <td class="celula-simbolo"><span class="simbolo anel-simbolo"></span></td>
+              <td><strong>sinal isolado</strong></td>
+              <td>Anel tracejado: foco único diurno sem segunda fonte; o alerta declara
+                <code>possivel_falso_positivo</code>.</td>
+              <td>Mapa, sobre o marcador.</td>
+            </tr>
+            <tr>
+              <td class="celula-simbolo"><span class="simbolo circulo-simbolo"></span></td>
+              <td><strong>incerteza do pixel</strong></td>
+              <td>Raio real da leitura: 375 m (VIIRS), 1 km (MODIS) ou ~2 km (GOES). Cresce com o zoom
+                para não sugerir precisão de ponto.</td>
+              <td>Mapa, camada de focos e halo do alerta.</td>
+            </tr>
+            <tr>
+              <td class="celula-simbolo"><span class="simbolo heat-simbolo"></span></td>
+              <td><strong>densidade de calor</strong></td>
+              <td>Heatmap ponderado pela potência radiativa (FRP, em MW): aglomerado de focos
+                intensos, não mancha de área queimada.</td>
+              <td>Mapa, camada de densidade.</td>
+            </tr>
+            <tr>
+              <td class="celula-simbolo"><span class="simbolo uc-simbolo"></span></td>
+              <td><strong>limite de UC e zona</strong></td>
+              <td>Contorno tracejado = Unidade de Conservação; preenchimento = zona do plano de
+                manejo, com sigla verbatim ao clicar.</td>
+              <td>Mapa e painel lateral.</td>
+            </tr>
+            <tr>
+              <td class="celula-simbolo"><span class="simbolo etiqueta-simbolo">recente</span></td>
+              <td><strong>recência ≤ 3 h</strong></td>
+              <td>A aquisição do foco mais novo do evento ocorreu há 3 horas ou menos.</td>
+              <td>Item da fila.</td>
+            </tr>
+            <tr>
+              <td class="celula-simbolo"><span class="simbolo etiqueta-simbolo">avanço previsto</span></td>
+              <td><strong>nowcast de propagação</strong></td>
+              <td>Alerta do tipo <code>PROPAGACAO</code>: vento local projeta a pluma na direção da
+                unidade, com tempo de impacto estimado.</td>
+              <td>Item da fila e camada de pluma.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <ul class="fig-notas">
+          <li><strong>O marcador não é a área queimada.</strong> Ele indica onde foi detectada
+            anomalia térmica; a extensão do dano é medida à parte, por dNBR sob demanda.</li>
+          <li><strong>O anel não é filtro.</strong> Ele significa que faltou confirmação cruzada —
+            nunca que o foco foi desconsiderado.</li>
+          <li><strong>A cor não substitui a forma.</strong> Os quatro símbolos de severidade se
+            distinguem em impresso preto e branco e em escala de cinza.</li>
+        </ul>
+
+        <h3>6.3 Leitura do painel e coordenadas de campo</h3>
         <table>
           <thead>
             <tr>
@@ -359,6 +643,11 @@
             <tr>
               <td><strong>Anel Tracejado</strong></td>
               <td>Sinaliza sinal isolado (foco único diurno sem confirmação cruzada).</td>
+            </tr>
+            <tr>
+              <td><strong>Fila de alertas</strong></td>
+              <td>Recorte por gerência, severidade, abrangência, fonte e janela de horas; cada item
+                traz UC, tipo, severidade e hora do foco mais novo.</td>
             </tr>
             <tr>
               <td><strong>Coordenadas Decimal e UTM</strong></td>
@@ -691,7 +980,7 @@
 
     <footer class="rodape-doc">
       <span>NGEO · Núcleo de Geotecnologias · IDEFLOR-Bio</span>
-      <span>Nota metodológica · atualizada em 22/11/2026</span>
+      <span>Nota metodológica · atualizada em 23/11/2026</span>
     </footer>
 
     <!-- Script de Alternância de Tema e Destaque da Sidebar -->
