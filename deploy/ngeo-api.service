@@ -1,0 +1,28 @@
+[Unit]
+Description=NGEO API (FastAPI) - Sistema de Alerta de Incendio Florestal
+Documentation=file:/srv/ngeo/app/DEPLOY.md
+After=network-online.target docker.service
+Wants=network-online.target docker.service
+# Nunca desiste de subir (queda de energia, banco ainda inicializando).
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=ngeo
+Group=ngeo
+WorkingDirectory=/srv/ngeo/app
+EnvironmentFile=-/srv/ngeo/app/.env
+# Avisa no journal se caminhos/.env estiverem errados, mas nao impede a subida.
+ExecStartPre=-/srv/ngeo/app/.venv/bin/python scripts/preparar_servidor.py --check
+ExecStart=/srv/ngeo/app/.venv/bin/uvicorn ngeo.main:app --host 127.0.0.1 --port 8020 --workers 1
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+# 8000 pertence ao Ver-o-CAR no servidor; o NGEO usa 8020 em loopback.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

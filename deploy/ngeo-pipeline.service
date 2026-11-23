@@ -1,0 +1,18 @@
+[Unit]
+Description=NGEO - coleta de focos, regras e alertas (pipeline)
+Documentation=file:/srv/ngeo/app/DEPLOY.md
+After=network-online.target ngeo-api.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ngeo
+Group=ngeo
+WorkingDirectory=/srv/ngeo/app
+EnvironmentFile=-/srv/ngeo/app/.env
+ExecStart=/srv/ngeo/app/.venv/bin/python scripts/run_pipeline.py
+# Coleta externa: nao compete com a API nem com os outros apps do servidor.
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+TimeoutStartSec=30min

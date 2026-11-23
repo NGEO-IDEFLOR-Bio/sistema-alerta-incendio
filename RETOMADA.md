@@ -1,7 +1,7 @@
 # RETOMADA  -  estado atual e próximos passos
 
 > Entrada para retomar. Leia: `AGENTS.md` → este arquivo → `ISSUES.md` → `TAREFAS.md` → `BUILD.md`.
-> Atualizado: 23/11/2026 (T21  -  guia de deploy Linux e preflight de caminhos/ambiente).
+> Atualizado: 23/11/2026 (T22  -  deploy executado no servidor Linux 172.16.0.58).
 
 ## Estado atual
 
@@ -397,14 +397,59 @@
 - [ ] Pendente (na máquina): copiar assets, ajustar `.env`, migrar o dump 5432 → 5433, rodar pipeline
       e demo.
 
-**Onde paramos (23/11/2026):** código e documentação prontos e pushados; **nada foi executado no
-servidor ainda**. Ordem para retomar:
+**Onde paramos (23/11/2026):** sistema **no ar** no servidor `172.16.0.58` (T22), com dados
+reais coletados. Ver `DEPLOY.md` §17 para o mapa do que está instalado.
 
-1. criar `/srv/ngeo/{app,assets,backups}` e copiar a lista de `DEPLOY.md` §5.1;
-2. `.env.linux` → `/srv/ngeo/app/.env`, `chmod 600` e `python scripts/preparar_servidor.py --check`;
-3. `docker compose -f docker-compose.yml -f deploy/docker-compose.server.yml up -d db redis`
-   e restaurar o dump (§7.2);
-4. API em systemd (§9), `npm run build` e nginx (§10); rodar o pipeline na manhã da demo (§8).
+- Painel na LAN: `http://172.16.0.58/` · nota em `/docs.html` · API em `127.0.0.1:8020`.
+- Link fixo externo: `https://router-apps.samuelsantosambiental.workers.dev/ngeo`
+  (portal em `/portal/ngeo`), via `ngeo-tunnel.service`.
+- No boot sobem sozinhos: `nginx`, `ngeo-api`, `ngeo-tunnel`, `ngeo-pipeline.timer` e os
+  containers `ngeo-postgis`/`ngeo-redis` (`restart: unless-stopped`). Todos com
+  `Restart=always` + `StartLimitIntervalSec=0`; queda de processo já foi testada (`SIGKILL`
+  em uvicorn e cloudflared → PID novo, health 200 e URL nova sincronizada no KV).
+- Banco restaurado do dump do PG18 de trabalho (9 gerências, 29 UCs, 252 zonas, 11.998
+  focos, 279 alertas, alembic `20261117_0002`) e depois atualizado pelo pipeline real:
+  31.493 focos / 1.027 eventos / 1.034 alertas.
+- Ordem para retomar (1 sessão = 1 tarefa):
+  1. **Reboot de prova** no servidor (não executado: derruba LT500/Ver-o-CAR/SINFAM por
+     ~2 min) e conferir o checklist do `DEPLOY.md` §17;
+  2. #28 autenticação do dashboard (**obrigatória** antes de manter o túnel público ligado);
+  3. #55 dedup O(n²) no lote novo (a 1ª carga do dia leva ~60 min; as seguintes, ~50 s);
+  4. #53 teste de usabilidade com gestor regional (única pendência aberta da #53).
+
+### T22 - Deploy executado no servidor Linux 172.16.0.58 (23/11/2026) - concluído
+- [x] Acesso: chave `id_ed25519_samuel` autorizada para `ideflorngeo`; alias `ngeo-srv` no
+      `~/.ssh/config` do Windows (o servidor só aceitava senha).
+- [x] Host reaproveitado sem tocar nos apps existentes (LT500 `:5000`, Ver-o-CAR `:8000`/`:8080`,
+      SINFAM `:8001`, admin `:9090`). Instalados **nginx** (`:80`) e **Node 22** (nenhum existia);
+      Python 3.12.3 e Docker 29.10/compose v5.8 já presentes.
+- [x] **Correção de porta:** a API não pode usar `127.0.0.1:8000` (Ver-o-CAR). Foi para **8020**
+      em loopback; o `DEPLOY.md` §9 e os units foram ajustados.
+- [x] **Correção do PostGIS 18:** `postgis/postgis:18-3.6` aborta com o volume do compose base
+      (`/var/lib/postgresql/data`); o override passou a usar `volumes: !override` em
+      `/var/lib/postgresql`. Sem isso o container entrava em `Restarting (1)`.
+- [x] Layout `/srv/ngeo/{app,assets,backups,secrets}` com usuário de serviço `ngeo`; 4 GeoJSON
+      copiados; `.env` gerado com senha aleatória do Postgres (não exibida) e `chmod 600`;
+      `secrets/gee_credentials.json` e `secrets/firms_api_key.txt` instalados.
+- [x] Banco: containers `ngeo-postgis` (18-3.6, `127.0.0.1:5433`) e `ngeo-redis`
+      (`127.0.0.1:6379`), healthy; dump do PG18 local restaurado com as mesmas contagens
+      (9/29/252/11.998/279, alembic `20261117_0002`); `preparar_servidor.py --check --require-db` OK.
+- [x] Units **versionados** em `deploy/`: `ngeo-api.service` (8020, `Restart=always`,
+      `ExecStartPre=-...--check`), `ngeo-tunnel.service` + `ngeo-tunnel.sh`,
+      `ngeo-pipeline.service`/`.timer` (de hora em hora, `Persistent=true`), `nginx-ngeo.conf`.
+- [x] `npm ci && npm run build` no servidor (Node 22); nginx servindo `dist/` na `:80` com
+      `/api/` → 8020; `ufw allow 80/tcp`.
+- [x] Túnel com link fixo: chave `ngeo` no KV do `router-apps` (sincronizada pelo
+      `atualizar_kv.sh` do repo vizinho), `/ngeo` e `/portal/ngeo` respondendo 200.
+- [x] Pipeline real rodado duas vezes: 1ª carga 31.493 focos / 1.027 eventos / 1.034 alertas;
+      2ª rodada em **50 s** com apenas 5 leituras novas e **0 alertas duplicados** (idempotência
+      do `_filtrar_novos` confirmada).
+- [x] Resiliência testada sem reboot: `SIGKILL` no uvicorn → PID novo e `health 200`;
+      `SIGKILL` no cloudflared → túnel novo e KV re-sincronizado.
+- [x] **Repo privado com deploy keys bloqueadas pela organização** (`HTTP 422 Deploy keys are
+      disabled`): a atualização do servidor passou a ser por `git bundle` (`DEPLOY.md` §12.1).
+- [ ] Reboot de prova completo (adiado: derruba os outros três apps por ~2 min).
+- [ ] #28 autenticação antes de deixar o túnel público ligado de forma permanente.
 
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)

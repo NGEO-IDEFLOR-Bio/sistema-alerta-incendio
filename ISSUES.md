@@ -105,6 +105,14 @@
 | :--- | :--- | :--- | :--- |
 | **#52** | Nowcast de propagação determinístico e alerta de avanço (F7) | **feito** (20/11/2026) | Modelo elíptico clássico (Huygens/Alexander) em SIRGAS 2000 (EPSG:5880) suportando UCs MultiPolygon/Polygon; avaliação automática no pipeline de ingestão para focos externos com vento apontando para a UC (tempo de impacto ≤6h crítica, ≤12h alta, ≤24h média); endpoints `POST /api/propagacao/simular`, `GET /api/alertas/{id}/propagacao` e `GET /api/propagacao/ativas`; badge `.badge-propagacao` e renderização de pluma/seta no MapLibre GL JS |
 
+## Deploy no servidor (23/11/2026)
+
+| # | Issue | Status | Nota |
+| :--- | :--- | :--- | :--- |
+| **#54** | Conflitos reais do `DEPLOY.md` ao entrar no servidor que já roda LT500/Ver-o-CAR/SINFAM | **resolvido** (23/11/2026) | (a) `127.0.0.1:8000` pertence ao `verocar-api` → API do NGEO em **8020** (units, nginx e doc ajustados); (b) `postgis/postgis:18-3.6` aborta com o volume do compose base (`/var/lib/postgresql/data`) → override com `volumes: !override` em `/var/lib/postgresql`; (c) nginx e Node não existiam no host (instalados nginx `:80` e Node 22) |
+| **#55** | Pipeline O(n²) no lote novo atrasa a primeira coleta do dia | **aberto** | `agrupar_focos` compara todos os pares do lote (`dedup.py`) com filtro de Δt de 6 h. Com ~19,5 mil leituras novas (FIRMS 2 d + INPE do dia) a 1ª execução do dia levou **~60 min**; as seguintes caíram para **50 s** porque `_filtrar_novos` deixa passar só o delta (5 leituras). O timer horário não sobrepõe execuções, mas a manhã da demo pode ficar lenta. Correção sugerida: indexar por célula de ~0,02° e só comparar vizinhos 3×3, mantendo o critério de D-013 e validando contra o algoritmo bruto em teste |
+| **#56** | Atualização do servidor sem `git pull` | **resolvido** (23/11/2026) | Repo privado e a organização bloqueia deploy keys (`HTTP 422`). Update por `git bundle` + `fetch`/`reset --hard` (`DEPLOY.md` §12.1); o `.env` e `secrets/` ficam intocados |
+
 ## Descartado
 
 | # | Item | Status | Nota |

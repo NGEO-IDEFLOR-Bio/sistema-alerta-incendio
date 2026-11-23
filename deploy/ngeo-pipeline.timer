@@ -1,0 +1,12 @@
+[Unit]
+Description=NGEO - dispara o pipeline de focos de hora em hora
+Documentation=file:/srv/ngeo/app/DEPLOY.md
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=120
+Persistent=true
+Unit=ngeo-pipeline.service
+
+[Install]
+WantedBy=timers.target

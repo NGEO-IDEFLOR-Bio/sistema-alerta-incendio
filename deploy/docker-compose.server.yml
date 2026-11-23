@@ -13,3 +13,9 @@
 services:
   db:
     image: postgis/postgis:18-3.6
+    # PostgreSQL 18 mudou o layout oficial de dados: o volume passa a ser
+    # montado em /var/lib/postgresql (o cluster fica em 18/docker). Montar em
+    # /var/lib/postgresql/data, como no compose base, faz o entrypoint 18+
+    # abortar. `!override` substitui a lista de volumes em vez de somar.
+    volumes: !override
+      - pgdata:/var/lib/postgresql

@@ -1,0 +1,18 @@
+[Unit]
+Description=Tunel Cloudflare do NGEO (localhost:80 -> /ngeo no roteador)
+Documentation=file:/srv/ngeo/app/DEPLOY.md
+After=network-online.target nginx.service ngeo-api.service
+Wants=network-online.target nginx.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=ideflorngeo
+Group=ideflorngeo
+ExecStart=/usr/local/bin/ngeo-tunnel.sh
+Restart=always
+RestartSec=5
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

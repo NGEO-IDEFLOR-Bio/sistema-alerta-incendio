@@ -14,7 +14,7 @@ navegador (LAN)
    nginx  ── /            → /srv/ngeo/app/frontend/dist
       │    └─ /api/       → 127.0.0.1:8000 (uvicorn)
       │
-      ├── API FastAPI (host, systemd)
+      ├── API FastAPI (host, systemd) em 127.0.0.1:8020
       │        │
       │        └── 127.0.0.1:5433 → PostGIS   (Docker)
       │
@@ -228,6 +228,13 @@ sudo -u ngeo docker compose ps
 
 O compose publica as portas **só em 127.0.0.1**. Não altere para `0.0.0.0`.
 
+> **PostgreSQL 18 mudou o layout do volume.** A imagem `postgis/postgis:18-3.6` aborta se
+> o volume for montado em `/var/lib/postgresql/data` (como no compose base, feito para a
+> 16). O override já corrige com `volumes: !override` apontando para
+> `/var/lib/postgresql` — o cluster fica em `18/docker`. Se você subir a 18 **sem** o
+> override e o volume nascer vazio, remova o volume antes de repetir:
+> `docker compose ... down && docker volume rm ngeo-alerta_pgdata`.
+
 > No servidor, use **sempre** as duas flags (`-f docker-compose.yml -f deploy/docker-compose.server.yml`),
 > senão um `up` futuro volta para a imagem 16 e pode conflitar com o volume 18. Um alias ajuda:
 > `alias ngeo-compose='docker compose -f docker-compose.yml -f deploy/docker-compose.server.yml'`.
@@ -321,40 +328,47 @@ sudo -u ngeo .venv/bin/python scripts/run_pipeline.py
 
 ## 9. API com systemd
 
-`/etc/systemd/system/ngeo-api.service`:
-
-```ini
-[Unit]
-Description=NGEO API (FastAPI)
-After=network-online.target docker.service
-Wants=network-online.target
-
-[Service]
-User=ngeo
-Group=ngeo
-WorkingDirectory=/srv/ngeo/app
-EnvironmentFile=-/srv/ngeo/app/.env
-ExecStart=/srv/ngeo/app/.venv/bin/uvicorn ngeo.main:app --host 127.0.0.1 --port 8000 --workers 1
-Restart=always
-RestartSec=3
-TimeoutStopSec=20
-NoNewPrivileges=true
-PrivateTmp=true
-ProtectHome=true
-
-[Install]
-WantedBy=multi-user.target
-```
+O unit já está versionado em [`deploy/ngeo-api.service`](deploy/ngeo-api.service). Ele
+escuta **127.0.0.1:8020**: a porta 8000 do servidor pertence ao Ver-o-CAR
+(`verocar-api`). Não é visível na LAN nem no túnel; quem expõe é o nginx.
 
 ```bash
+sudo install -o root -g root -m 644 /srv/ngeo/app/deploy/ngeo-api.service \
+  /etc/systemd/system/ngeo-api.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now ngeo-api
 sudo systemctl status ngeo-api --no-pager
-curl -s http://127.0.0.1:8000/api/health
+curl -s http://127.0.0.1:8020/api/health
 ```
+
+O unit usa `Restart=always`, `RestartSec=3` e `StartLimitIntervalSec=0` (nunca desiste),
+com `After=docker.service` para esperar o PostGIS. O `ExecStartPre` roda
+`preparar_servidor.py --check` com `-` na frente: registra problema no journal sem
+impedir a subida.
 
 Um worker é suficiente para o MVP. Múltiplos workers não compartilham cache em memória;
 não é necessário e só aumenta consumo.
+
+### 9.1 Pipeline de focos agendado
+
+```bash
+sudo install -o root -g root -m 644 /srv/ngeo/app/deploy/ngeo-pipeline.{service,timer} \
+  /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now ngeo-pipeline.timer
+systemd-analyze calendar hourly   # confere a agenda
+sudo systemctl start ngeo-pipeline   # roda uma vez agora
+journalctl -u ngeo-pipeline -f
+```
+
+`deploy/ngeo-pipeline.timer` dispara o `scripts/run_pipeline.py` **de hora em hora**
+(`Persistent=true` recupera execução perdida após queda de energia; `Nice=10` evita
+disputa com a API e com os outros apps). Uma execução completa leva ~6-10 min
+(INPE traz ~8 mil leituras por rodada).
+
+Alternativa: o worker Celery com Beat de 5 min (`ngeo.workers.celery_app`) existe e usa
+o Redis. Não foi ativado porque uma coleta leva mais que 5 min: com `concurrency=1` a
+fila cresce sem parar. Se quiser Celery, use `--concurrency=2` e agenda ≥ 15 min.
 
 ## 10. Frontend e nginx
 
@@ -365,21 +379,31 @@ sudo -u ngeo npm run build          # gera dist/
 sudo chmod -R a+rX /srv/ngeo/app/frontend/dist
 ```
 
-`/etc/nginx/conf.d/ngeo.conf`:
+`/etc/nginx/conf.d/ngeo.conf` (versionado em [`deploy/nginx-ngeo.conf`](deploy/nginx-ngeo.conf)):
+
+```bash
+sudo install -o root -g root -m 644 /srv/ngeo/app/deploy/nginx-ngeo.conf /etc/nginx/conf.d/ngeo.conf
+sudo rm -f /etc/nginx/sites-enabled/default    # senão dois default_server na 80
+sudo nginx -t && sudo systemctl restart nginx
+```
+
+O arquivo publicado:
 
 ```nginx
 server {
     listen 80 default_server;
+    listen [::]:80 default_server;
     server_name _;
 
     root /srv/ngeo/app/frontend/dist;
     index index.html;
 
     gzip on;
+    gzip_min_length 1024;
     gzip_types text/css application/javascript application/json image/svg+xml;
 
     location /api/ {
-        proxy_pass http://127.0.0.1:8000;
+        proxy_pass http://127.0.0.1:8020;    # API do NGEO (8000 é do Ver-o-CAR)
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -388,11 +412,9 @@ server {
         proxy_read_timeout 60s;
     }
 
-    location / {
-        try_files $uri $uri/ =404;
-    }
+    location / { try_files $uri $uri/ =404; }
 
-    location ~* \.(?:js|css|woff2|svg|png|webp)$ {
+    location ~* \.(?:js|css|woff2|woff|svg|png|webp)$ {
         expires 7d;
         add_header Cache-Control "public, max-age=604800";
         try_files $uri =404;
@@ -400,13 +422,8 @@ server {
 }
 ```
 
-```bash
-sudo rm -f /etc/nginx/sites-enabled/default
-sudo nginx -t
-sudo systemctl reload nginx
-```
-
-Acesse `http://IP_DO_SERVIDOR/` e `http://IP_DO_SERVIDOR/docs.html`.
+O nginx roda como `www-data`: `/srv/ngeo` é 755 e o `dist/` recebe `chmod -R a+rX`
+(§10). Acesse `http://IP_DO_SERVIDOR/` e `http://IP_DO_SERVIDOR/docs.html`.
 
 **CORS:** com nginx, frontend e `/api` são a mesma origem; a lista de origens da API
 (`localhost:5173/5174`) não entra no caminho. Se abrir o Vite dev de outra máquina,
@@ -424,6 +441,36 @@ sudo ufw enable
 
 O compose já publica 5433/6379 só em loopback; o ufw é a segunda barreira.
 **Não exponha este painel à internet**: não há autenticação (#28).
+
+## 11.1 Túnel público com link fixo (opcional)
+
+O painel pode sair pela mesma infraestrutura dos outros apps (`subir-dockers-ngrok`):
+Cloudflare Quick Tunnel → Worker `router-apps` → `/ngeo`.
+
+O unit [`deploy/ngeo-tunnel.service`](deploy/ngeo-tunnel.service) executa
+`/usr/local/bin/ngeo-tunnel.sh`, que:
+
+1. sobe `cloudflared tunnel --url http://localhost:80`;
+2. captura a URL `*.trycloudflare.com` e grava a chave `ngeo` no KV pelo
+   `scripts/atualizar_kv.sh` do repo vizinho (`POST /sync`);
+3. fica em primeiro plano, então o systemd reinicia o túnel se o `cloudflared` cair e o
+   script re-sincroniza a URL nova (`Restart=always`, `StartLimitIntervalSec=0`).
+
+```bash
+sudo install -o root -g root -m 755 /srv/ngeo/app/deploy/ngeo-tunnel.sh /usr/local/bin/ngeo-tunnel.sh
+sudo install -o root -g root -m 644 /srv/ngeo/app/deploy/ngeo-tunnel.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now ngeo-tunnel
+curl -sI https://router-apps.samuelsantosambiental.workers.dev/ngeo | head -1   # 307
+```
+
+Por que não colocar a porta 80 no `subir_tuneis_cloudflare.sh`: aquele script faz
+`killall cloudflared` e sobe os túneis sem supervisor. Um unit systemd próprio mantém o
+link do NGEO de pé entre reinícios e não interfere nos outros apps. O hub em `/` e o
+portal em `/portal/ngeo` aparecem sozinhos, porque o Worker lista as chaves do KV.
+
+**Segurança:** túnel público + painel sem autenticação = qualquer pessoa com o link entra.
+Use só em demonstração; desligue com `systemctl disable --now ngeo-tunnel` fora dela.
 
 ## 12. Atualização depois de `git pull`
 
@@ -450,6 +497,32 @@ O `.env` não é versionado, então o pull **não** altera caminhos. Se um novo 
 adicionado ao projeto, copie-o para `/srv/ngeo/assets` e rode `--fix` de novo. Se uma
 chave nova aparecer no `.env.example`, o `--check` avisa.
 
+### 12.1 Atualizar sem `git pull` (repo privado, deploy keys desabilitadas)
+
+O servidor não tem credencial do GitHub: o repositório é privado e a organização
+**bloqueia deploy keys** (`Deploy keys are disabled for this repository`). O caminho que
+funciona é levar um *bundle* do repo de desenvolvimento:
+
+```powershell
+# no Windows, na raiz do repo (após commit/push)
+git bundle create "$env:TEMP\ngeo.bundle" --all
+scp "$env:TEMP\ngeo.bundle" ngeo-srv:/tmp/ngeo.bundle
+```
+
+```bash
+# no servidor
+sudo chown ngeo:ngeo /tmp/ngeo.bundle
+sudo -u ngeo git -C /srv/ngeo/app fetch /tmp/ngeo.bundle 'refs/heads/*:refs/remotes/origin/*'
+sudo -u ngeo git -C /srv/ngeo/app reset --hard origin/main
+```
+
+O `.env` e o `secrets/` ficam intocados (gitignored). Depois disso, rode a verificação de
+§12 (`pip install -e .`, `alembic upgrade head`, `preparar_servidor.py --check`,
+`npm run build` e `systemctl restart ngeo-api`).
+
+Se um dia a organização liberar deploy keys, `ssh-keygen` no servidor +
+`gh repo deploy-key add` devolve o `git pull` normal.
+
 Pipeline e seed **não** rodam sozinhos no pull; execute quando precisar de dados novos.
 
 ## 13. Backup e operação
@@ -473,7 +546,8 @@ Para parar sem perder: `docker compose down` (sem `-v`).
 | Sintoma | Causa provável | Correção |
 | :--- | :--- | :--- |
 | `/api/health` 503 | PostGIS fora ou porta divergente | `docker compose ps`; alinhe `DATABASE_URL` e `POSTGRES_PORT` |
-| 502 no nginx | API parada ou em outra porta | `systemctl status ngeo-api`; `curl 127.0.0.1:8000/api/health` |
+| 502 no nginx | API parada ou em outra porta | `systemctl status ngeo-api`; `curl 127.0.0.1:8020/api/health` |
+| PostGIS em `Restarting (1)` | volume 18 montado em `/var/lib/postgresql/data` | usar o override; `volumes: !override` em `/var/lib/postgresql` |
 | `seed_all` "arquivo não encontrado" | `REFERENCIA_*` com caminho Windows/ausente | `preparar_servidor.py --fix --assets /srv/ngeo/assets` |
 | Mapa sem tiles | navegador do cliente sem internet | testar em máquina com rede; fallback é o contorno do Pará |
 | Fila vazia | pipeline não rodou, ou servidor subiu só com seed | restaurar o dump da 5432 ou rodar `run_pipeline.py`; conferir `horas` no HUD |
@@ -502,3 +576,38 @@ Para parar sem perder: `docker compose down` (sem `-v`).
 - Um host, sem HA nem monitoramento; suficiente para o MVP.
 - `docker-compose.yml` é infra local de desenvolvimento; o desenho acima é o mínimo
   para a apresentação, não um deploy de produção.
+
+## 17. Estado do servidor `172.16.0.58` (implantado em 23/11/2026)
+
+Servidor Ubuntu 24.04.5 (4 vCPU, 7,8 GB, 221 GB livres) que já hospeda LT500 (`:5000`),
+Ver-o-CAR (`:8000`, Evolution `:8080`) e SINFAM (`:8001`). O NGEO entrou **sem tocar**
+nesses apps.
+
+| Item | Valor |
+| :--- | :--- |
+| SSH | `ssh ngeo-srv` (alias no `~/.ssh/config` do Windows → `ideflorngeo@172.16.0.58`, chave `id_ed25519_samuel`) |
+| Código | `/srv/ngeo/app` (usuário de serviço `ngeo`, clone de bundle; ver §12.1) |
+| Assets | `/srv/ngeo/assets/` (4 GeoJSON) |
+| Segredos | `/srv/ngeo/secrets/gee_credentials.json`, `/srv/ngeo/app/secrets/firms_api_key.txt`, `/srv/ngeo/app/.env` (600) |
+| Banco | container `ngeo-postgis` (`postgis:18-3.6`) em `127.0.0.1:5433`, dados restaurados do dump local |
+| Redis | container `ngeo-redis` em `127.0.0.1:6379` |
+| API | `ngeo-api.service` → `127.0.0.1:8020` |
+| Web | `nginx` na `:80` (LAN e túnel), `dist/` em `/srv/ngeo/app/frontend/dist` |
+| Pipeline | `ngeo-pipeline.timer` (de hora em hora) |
+| Túnel | `ngeo-tunnel.service` → `https://router-apps.samuelsantosambiental.workers.dev/ngeo` e `/portal/ngeo` |
+| Backup | `/srv/ngeo/backups/alerta_fogo.dump` (cópia do banco de trabalho) |
+
+Serviços habilitados no boot: `nginx`, `ngeo-api`, `ngeo-tunnel`, `ngeo-pipeline.timer`;
+os containers `ngeo-postgis`/`ngeo-redis` usam `restart: unless-stopped` (o Docker os
+sobe junto com a máquina). A ordem é garantida por `After=`/`Wants=` nos units, e todos
+usam `Restart=always` + `StartLimitIntervalSec=0`: queda de processo ou de energia não
+exige intervenção.
+
+Verificação rápida depois de qualquer reboot:
+
+```bash
+systemctl is-active nginx ngeo-api ngeo-tunnel ngeo-pipeline.timer
+docker ps --filter name=ngeo- --format '{{.Names}} {{.Status}}'
+curl -s http://127.0.0.1:8020/api/health | head -c 200
+curl -sI https://router-apps.samuelsantosambiental.workers.dev/ngeo | head -1
+```
