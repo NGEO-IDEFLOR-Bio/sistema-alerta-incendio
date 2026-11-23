@@ -1,7 +1,7 @@
 # RETOMADA  -  estado atual e próximos passos
 
 > Entrada para retomar. Leia: `AGENTS.md` → este arquivo → `ISSUES.md` → `TAREFAS.md` → `BUILD.md`.
-> Atualizado: 23/11/2026 (T20  -  regressão funcional e visual com Playwright).
+> Atualizado: 23/11/2026 (T21  -  guia de deploy Linux e preflight de caminhos/ambiente).
 
 ## Estado atual
 
@@ -372,6 +372,19 @@
       (e2e obrigatório em tarefa de UI).
 - [x] Verificação: `npm run lint`, `npm test`, `npm run test:e2e` (duas execuções
       consecutivas, 60 passed / 9 skipped), `npm run build`, `pytest` e `ruff`.
+
+### T21 - Deploy em servidor Linux: guia e preflight de caminhos (23/11/2026) - concluído
+- [x] `DEPLOY.md`: desenho (Docker só para PostGIS/Redis; API em systemd; nginx para o `dist/`),
+      pré-requisitos, layout `/srv/ngeo`, cópia dos 4 GeoJSON, `.env`, migrations, seed, pipeline,
+      firewall, atualização após pull, backup, troubleshooting e checklist de demo.
+- [x] `scripts/preparar_servidor.py`: valida `REFERENCIA_*` absolutos, model card, formato/porta da
+      `DATABASE_URL`, permissão do `.env` e chaves obrigatórias novas; `--fix` faz backup e corrige
+      caminhos/porta; `--check --require-db` valida o PostGIS e a versão do Alembic.
+      Senha nunca é impressa.
+- [x] Diagnóstico do `.env` atual: `REFERENCIA_UCS` ausente e `DATABASE_URL:5432` divergindo de
+      `POSTGRES_PORT=5433`  -  o script já detecta os dois.
+- [x] `README.md`, `BUILD.md` e `.env.example` apontam para o deploy e para caminhos absolutos Linux.
+- [ ] Pendente (na máquina): copiar assets, ajustar `.env`, subir containers, rodar pipeline e demo.
 
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)

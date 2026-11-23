@@ -4,6 +4,9 @@
 > + pipeline multi-fonte (FIRMS, INPE, GOES) + regras espaciais + entregas multicanal (Email, Telegram, WhatsApp)
 > + frontend MapLibre GL JS + risco de ignição Frente A (ML/SHAP) + nowcast de propagação Frente B (Huygens)
 > + confirmação dNBR sob demanda (Sentinel-2 / GEE).
+>
+> **Deploy em servidor Linux:** ver [`DEPLOY.md`](DEPLOY.md)  -  Docker para PostGIS/Redis,
+> API em systemd, nginx, pipeline e correção dos caminhos `REFERENCIA_*`.
 
 ## Ambiente
 
