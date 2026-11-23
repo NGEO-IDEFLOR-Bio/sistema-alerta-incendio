@@ -1,0 +1,15 @@
+# Override SOMENTE para o servidor de apresentação.
+#
+# O compose padrão usa postgis/postgis:16-3.6 (bom para volumes locais já
+# criados). O banco de trabalho local é PostgreSQL 18.4 + PostGIS 3.6; para
+# restaurar um dump desse banco sem downgrade de major, suba o servidor com
+# a mesma major:
+#
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.server.yml up -d db redis
+#
+# Em um host novo (volume vazio), isso é seguro. Não use este override sobre um
+# volume pgdata criado com PostgreSQL 16.
+
+services:
+  db:
+    image: postgis/postgis:18-3.6

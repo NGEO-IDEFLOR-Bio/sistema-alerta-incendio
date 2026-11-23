@@ -133,11 +133,20 @@ PUBLIC_BASE_URL=http://IP_OU_NOME_DO_SERVIDOR
 ```
 
 > **Pegadinha real do `.env` atual:** no Windows, `DATABASE_URL` aponta para `:5432`
-> enquanto `POSTGRES_PORT=5433`. O health mostra a porta errada e a API não conecta.
-> Os dois precisam ser iguais; no compose, quem manda é `POSTGRES_PORT`.
+> enquanto `POSTGRES_PORT=5433`. Isso não é um problema do banco  -  é o **banco de
+> trabalho** (PostgreSQL 18 nativo, com dados) convivendo com a **porta do compose**
+> (5433), que é outro banco, hoje parado/vazio. No servidor, isso vira dois bancos
+> diferentes se você não migrar os dados (seção 7.1). O `preparar_servidor.py` acusa a
+> divergência justamente para você decidir qual é qual.
+>
+> O health agora lê host/porta/banco da própria `DATABASE_URL`, então ele não mente mais
+> quando `POSTGRES_PORT` diverge.
 
-> **Caminhos absolutos Linux.** `H:\Meu Drive\...` não existe no servidor. O `seed_all.py`
-> falha com "arquivo não encontrado" antes de qualquer escrita.
+> **Caminhos absolutos Linux.** `H:\Meu Drive\...` e `data/` não existem no clone do
+> servidor (são gitignored). O `seed_all.py` falha com "arquivo não encontrado" antes de
+> qualquer escrita. A origem é conhecida: `data/shapes_de_todas_as_unidades_com_gerencia.geojson`
+> (29 UCs) e os três arquivos do `visualizador/data/`. Copie e aponte `REFERENCIA_*` para
+> `/srv/ngeo/assets/` (seção 5).
 
 ### 6.1 O script de caminhos
 
@@ -172,12 +181,17 @@ pull. Se quiser falhar cedo, use `ExecStartPre=... --check` na unit.
 
 ```bash
 cd /srv/ngeo/app
-sudo -u ngeo docker compose up -d db redis
+# no servidor, use a mesma major do banco de trabalho (PostgreSQL 18)
+sudo -u ngeo docker compose -f docker-compose.yml -f deploy/docker-compose.server.yml up -d db redis
 sudo -u ngeo docker compose ps
 # aguarde db (healthy)
 ```
 
 O compose publica as portas **só em 127.0.0.1**. Não altere para `0.0.0.0`.
+
+> No servidor, use **sempre** as duas flags (`-f docker-compose.yml -f deploy/docker-compose.server.yml`),
+> senão um `up` futuro volta para a imagem 16 e pode conflitar com o volume 18. Um alias ajuda:
+> `alias ngeo-compose='docker compose -f docker-compose.yml -f deploy/docker-compose.server.yml'`.
 
 > Defina `POSTGRES_PASSWORD` **antes** do primeiro `up`. Se mudar depois, o volume
 > `pgdata` mantém a senha antiga; será preciso `ALTER USER postgres PASSWORD ...`
@@ -197,6 +211,62 @@ divergentes (#38) entram com `uc_id` nulo por desenho.
 ```bash
 curl -s http://127.0.0.1:8000/api/health   # só depois de subir a API (passo 9)
 ```
+
+### 7.1 Seu banco de trabalho vs banco do compose
+
+O banco em que você trabalha hoje é o **PostgreSQL 18 nativo na 5432**, não o container.
+Na máquina de desenvolvimento ele tem:
+
+```text
+gerencias_regionais 9 · ucs 29 · ucs_zonas 252
+focos 11.998 · eventos_fogo 272 · alertas 279
+alembic 20261117_0002
+```
+
+O compose publica outro banco em **5433** (`POSTGRES_PORT`), com volume próprio. Ele
+está parado/vazio. Se no servidor você subir o compose e rodar só `seed_all.py`, terá
+as 29 UCs e 252 zonas, mas **nenhum foco e nenhum alerta**  -  a fila da demo nasce vazia.
+
+### 7.2 Migrar os dados (recomendado para a demo)
+
+O dump precisa sair do PostgreSQL 18 e entrar em um PostgreSQL 18 (por isso o override
+`deploy/docker-compose.server.yml` usa `postgis/postgis:18-3.6`; o compose padrão é 16).
+
+No Windows:
+
+```powershell
+$env:PGPASSWORD = "SUA_SENHA"
+& "C:\Program Files\PostgreSQL\18\bin\pg_dump.exe" `
+  -h 127.0.0.1 -p 5432 -U postgres -d alerta_fogo `
+  -Fc --no-owner --no-privileges -f alerta_fogo.dump
+
+scp alerta_fogo.dump ngeo@SERVIDOR:/srv/ngeo/backups/
+```
+
+No servidor, com o container já healthy:
+
+```bash
+docker cp /srv/ngeo/backups/alerta_fogo.dump ngeo-postgis:/tmp/alerta_fogo.dump
+docker exec -i ngeo-postgis pg_restore \
+  -U postgres -d alerta_fogo --no-owner --no-privileges /tmp/alerta_fogo.dump
+
+# confira os mesmos números
+docker exec -it ngeo-postgis psql -U postgres -d alerta_fogo -c "
+  select
+    (select count(*) from ucs) as ucs,
+    (select count(*) from ucs_zonas) as zonas,
+    (select count(*) from focos) as focos,
+    (select count(*) from alertas) as alertas,
+    (select version_num from alembic_version) as alembic;"
+```
+
+Depois do restore, **não rode `seed_all.py` de novo** (a carga já veio no dump). Rode
+`alembic upgrade head` apenas para confirmar que está no head. Se o restore reclamar de
+extensão `postgis` já existente, o dump continua; valide as contagens acima.
+
+Se preferir não migrar, o caminho é subir o PostGIS nativo 18 no Linux e restaurar nele;
+o resto do guia (API, nginx, systemd) não muda.
+
 
 ## 8. Pipeline de focos
 
@@ -367,7 +437,7 @@ Para parar sem perder: `docker compose down` (sem `-v`).
 | 502 no nginx | API parada ou em outra porta | `systemctl status ngeo-api`; `curl 127.0.0.1:8000/api/health` |
 | `seed_all` "arquivo não encontrado" | `REFERENCIA_*` com caminho Windows/ausente | `preparar_servidor.py --fix --assets /srv/ngeo/assets` |
 | Mapa sem tiles | navegador do cliente sem internet | testar em máquina com rede; fallback é o contorno do Pará |
-| Fila vazia | pipeline não rodou ou sem focos no recorte | rodar `run_pipeline.py`; conferir `horas` no HUD |
+| Fila vazia | pipeline não rodou, ou servidor subiu só com seed | restaurar o dump da 5432 ou rodar `run_pipeline.py`; conferir `horas` no HUD |
 | CORS no console | abriu o Vite dev de outra máquina | usar nginx em `:80` |
 | SHAP vazio em uma UC | model card sem `local_por_uc` | conferir `backend/artifacts/frente_a_model_card.json` |
 | `docker compose` não sobe | porta 5433/6379 ocupada | mudar `POSTGRES_PORT`/`REDIS_PORT` e alinhar o `.env` |
@@ -375,7 +445,8 @@ Para parar sem perder: `docker compose down` (sem `-v`).
 ## 15. Checklist da apresentação
 
 - [ ] `docker compose ps` com `db` e `redis` healthy.
-- [ ] `alembic_version` no head e `seed_all` com 9/29/252.
+- [ ] `alembic_version` no head; carga com 9 gerências, 29 UCs e 252 zonas.
+- [ ] Se for demo com dados: dump da 5432 restaurado no container 18 (focos 11.998, alertas 279).
 - [ ] `run_pipeline.py` rodado na manhã; fila com alertas e badges recentes.
 - [ ] `/api/health` com `status: ok` e contagens > 0.
 - [ ] HUD aberto por `http://IP/`: fila, filtros, mapa, legenda, timeline.

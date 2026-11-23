@@ -383,8 +383,16 @@
       Senha nunca é impressa.
 - [x] Diagnóstico do `.env` atual: `REFERENCIA_UCS` ausente e `DATABASE_URL:5432` divergindo de
       `POSTGRES_PORT=5433`  -  o script já detecta os dois.
+- [x] Descoberta: o banco de trabalho é o **PostgreSQL 18 nativo na 5432** (9/29/252, 11.998 focos,
+      272 eventos, 279 alertas, alembic `20261117_0002`); o compose em 5433 é outro banco, parado.
+      `DEPLOY.md` §7.1/§7.2 documenta a migração por dump e o override
+      `deploy/docker-compose.server.yml` (PostGIS 18-3.6, mesma major).
+- [x] `Settings.database_target` passou a ler host/porta/banco da `DATABASE_URL` (com fallback para
+      `POSTGRES_PORT`/`POSTGRES_DB`), para o health não mentir quando os dois divergem;
+      `tests/test_config.py` cobre URL válida e inválida.
 - [x] `README.md`, `BUILD.md` e `.env.example` apontam para o deploy e para caminhos absolutos Linux.
-- [ ] Pendente (na máquina): copiar assets, ajustar `.env`, subir containers, rodar pipeline e demo.
+- [ ] Pendente (na máquina): copiar assets, ajustar `.env`, migrar o dump 5432 → 5433, rodar pipeline
+      e demo.
 
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)
