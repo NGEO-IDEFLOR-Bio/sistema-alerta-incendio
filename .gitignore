@@ -1,6 +1,7 @@
 # ===== SEGREDOS: NUNCA versionar =====
 .env
 .env.local
+.env.linux
 .env.*.local
 !.env.example
 secrets/

@@ -390,6 +390,9 @@
 - [x] `Settings.database_target` passou a ler host/porta/banco da `DATABASE_URL` (com fallback para
       `POSTGRES_PORT`/`POSTGRES_DB`), para o health não mentir quando os dois divergem;
       `tests/test_config.py` cobre URL válida e inválida.
+- [x] `.env.linux` (gitignored) gerado a partir do `.env` atual, com caminhos Linux,
+      `DATABASE_URL:5433`, `DEBUG=false` e `REFERENCIA_UCS` explícito; lista de cópia
+      via `scp` em `DEPLOY.md` §5.1.
 - [x] `README.md`, `BUILD.md` e `.env.example` apontam para o deploy e para caminhos absolutos Linux.
 - [ ] Pendente (na máquina): copiar assets, ajustar `.env`, migrar o dump 5432 → 5433, rodar pipeline
       e demo.

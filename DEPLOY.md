@@ -107,7 +107,46 @@ O `backend/artifacts/frente_a_model_card.json` é **versionado** e já vem no cl
 O `backend/artifacts/model_v2.joblib` existe apenas na sua máquina de pesquisa; a API
 **não o consome** (o risco/SHAP vem do model card). Não precisa copiar.
 
+### 5.1 Lista única de cópia via SSH
+
+| Arquivo local | Destino no servidor | Observação |
+| :--- | :--- | :--- |
+| `.env.linux` | `/srv/ngeo/app/.env` | já em formato Linux; contém segredos, **gitignored** |
+| `data/shapes_de_todas_as_unidades_com_gerencia.geojson` | `/srv/ngeo/assets/` | 6,9 MB |
+| `zoneamentos_ucs_estaduais.geojson` | `/srv/ngeo/assets/` | 23,6 MB |
+| `estado.geojson` | `/srv/ngeo/assets/` | 0,85 MB |
+| `municipios.geojson` | `/srv/ngeo/assets/` | 7,7 MB |
+| `alerta_fogo.dump` | `/srv/ngeo/backups/` | gerado em §7.2; opcional se for semear do zero |
+| `secrets/` | `/srv/ngeo/secrets/` | só se usar GEE/Sentinel |
+
+```powershell
+# no Windows, na raiz do repo
+$S = "ngeo@IP_DO_SERVIDOR"
+
+scp .env.linux "${S}:/srv/ngeo/app/.env"
+
+scp data\shapes_de_todas_as_unidades_com_gerencia.geojson "${S}:/srv/ngeo/assets/"
+scp "H:\Meu Drive\DEV\visualizador\data\zoneamentos_ucs_estaduais.geojson" "${S}:/srv/ngeo/assets/"
+scp "H:\Meu Drive\DEV\visualizador\data\estado.geojson" "${S}:/srv/ngeo/assets/"
+scp "H:\Meu Drive\DEV\visualizador\data\municipios.geojson" "${S}:/srv/ngeo/assets/"
+
+# depois de gerar o dump (seção 7.2)
+scp alerta_fogo.dump "${S}:/srv/ngeo/backups/"
+```
+
+No servidor:
+
+```bash
+chmod 600 /srv/ngeo/app/.env
+```
+
+O `.env.linux` é ignorado pelo git (`.env.linux` no `.gitignore`). Ele já está com
+`DATABASE_URL` em `:5433`, `REFERENCIA_*` em `/srv/ngeo/assets/` e `DEBUG=false`.
+Só ajuste `PUBLIC_BASE_URL` para o IP/nome real depois do scp.
+
 ## 6. `.env`
+
+O `.env` do servidor é o `.env.linux` copiado acima. Se preferir criar do zero:
 
 ```bash
 cd /srv/ngeo/app
