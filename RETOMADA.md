@@ -397,6 +397,15 @@
 - [ ] Pendente (na máquina): copiar assets, ajustar `.env`, migrar o dump 5432 → 5433, rodar pipeline
       e demo.
 
+**Onde paramos (23/11/2026):** código e documentação prontos e pushados; **nada foi executado no
+servidor ainda**. Ordem para retomar:
+
+1. criar `/srv/ngeo/{app,assets,backups}` e copiar a lista de `DEPLOY.md` §5.1;
+2. `.env.linux` → `/srv/ngeo/app/.env`, `chmod 600` e `python scripts/preparar_servidor.py --check`;
+3. `docker compose -f docker-compose.yml -f deploy/docker-compose.server.yml up -d db redis`
+   e restaurar o dump (§7.2);
+4. API em systemd (§9), `npm run build` e nginx (§10); rodar o pipeline na manhã da demo (§8).
+
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)
 - [x] #27  -  contrato do alerta sem texto instrutivo e sem `ref_plano` validado
