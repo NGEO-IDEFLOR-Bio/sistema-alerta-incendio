@@ -10,6 +10,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
 
 #: Raiz do repo: .../sistema_alerta_incendio
 #: (config.py -> core -> ngeo -> src -> backend -> repo)
@@ -80,11 +81,20 @@ class Settings(BaseSettings):
 
     @property
     def database_target(self) -> dict[str, object]:
-        """Alvo do banco **sem senha**  -  para logs e para o ``/api/health``."""
+        """Alvo do banco **sem senha**  -  para logs e para o ``/api/health``.
+
+        A fonte da verdade é a ``DATABASE_URL`` (é ela que o SQLAlchemy usa).
+        ``POSTGRES_PORT``/``POSTGRES_DB`` são apenas fallback para quando a URL
+        não traz a informação  -  evita o health mentir quando os dois divergem.
+        """
+        try:
+            url = make_url(self.database_url)
+        except Exception:  # noqa: BLE001 - health não pode quebrar por URL inválida
+            url = None
         return {
-            "host": self.database_url.split("@")[-1].split(":")[0] or "localhost",
-            "porta": self.postgres_port,
-            "banco": self.postgres_db,
+            "host": (url.host if url and url.host else "localhost"),
+            "porta": (url.port if url and url.port else self.postgres_port),
+            "banco": (url.database if url and url.database else self.postgres_db),
         }
 
 
