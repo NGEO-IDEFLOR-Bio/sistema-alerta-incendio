@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "versao_schema": "20261117_0002",
+  "banco": { "ok": true, "postgis": "3.6.0" },
+  "contagens": {
+    "ucs": 6,
+    "gerencias": 3,
+    "zonas": 12,
+    "fontes": 4,
+    "alertas": 6,
+    "focos": 17,
+    "inscricoes": 0,
+    "zonas_sem_uc": 0
+  }
+}

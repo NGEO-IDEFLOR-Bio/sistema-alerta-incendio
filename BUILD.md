@@ -62,8 +62,13 @@ referência (`data/`, `../visualizador/data/`) **não** são montados no contain
 cd frontend
 npm run lint
 npm test
+npm run test:e2e
 npm run build
 ```
+
+> Na primeira máquina (ou após atualizar `@playwright/test`), instalar o Chromium uma vez:
+> `cd frontend; npx playwright install chromium`. Os browsers ficam no cache do usuário
+> (`%LOCALAPPDATA%\ms-playwright`) e **não** são versionados.
 
 > A nota metodológica é a **segunda entrada** do Vite (`frontend/docs.html`).
 > Em dev: `http://127.0.0.1:5174/docs.html`; no build: `dist/docs.html`.
@@ -76,6 +81,37 @@ npm run build
 > `tests/test_glossario_hud.py` e `tests/test_filtros_hud.py`.
 > Marca: `frontend/public/brand-mark.svg` (≥ 32 px) e `brand-simbolo.svg` (16-24 px,
 > favicon e logo responsivo ≤ 720 px).
+
+## Regressão E2E (Playwright)  -  T20
+
+O HUD e a nota têm regressão funcional e visual sem DB, sem API real e sem rede externa.
+
+```powershell
+cd frontend
+npx playwright install chromium   # uma vez por máquina
+npm run test:e2e                  # 69 testes / 60 executados / 9 skips por projeto
+npm run test:e2e:update           # regrava baselines DEPOIS de revisar as imagens
+```
+
+- **Fixtures:** `tests/e2e/fixtures/*.json` respondem a `/api/health`, `/frescor`, `/fontes`,
+  `/alertas`, `/focos`, `/ucs`, `/ucs/geojson`, `/estado/geojson`, `/municipios/geojson`,
+  `/zonas/geojson` e `/risco/ucs/{id}`. Rota `/api/**` sem fixture **aborta e reprova** o teste.
+- **Rede:** tiles de ArcGIS/OpenStreetMap são bloqueados (PNG transparente) e glyphs do
+  OpenFreeMap são abortados; nada sai para a internet. O contorno do Pará continua local em
+  `/geo/para-uf.geojson` quando `/api/estado/geojson` falha.
+- **Relógio:** `page.clock.setFixedTime(2026-11-20T15:00:00Z)` congela `Date` sem parar
+  `requestAnimationFrame`; recência, timeline, status e o selo `recente` ficam determinísticos.
+- **Projetos:** `desktop-escuro` 1600×900, `desktop-claro` 1600×900 e `mobile-escuro` 390×844.
+  Chromium apenas, `locale pt-BR`, `timezone America/Belem`, `reducedMotion: reduce`.
+- **Baselines:** 8 PNGs em `frontend/tests/e2e/__screenshots__/` (versionados). O `#map` é
+  mascarado no desktop; no mobile ele é escondido por CSS para o painel da fila aparecer.
+  `maxDiffPixelRatio` = 0,01. Relatórios (`playwright-report/`, `test-results/`, `blob-report/`)
+  são ignorados pelo git.
+- **Atualizar baseline só com revisão visual:** rode `npm run test:e2e:update`, abra as imagens,
+  confirme que a mudança é intencional e commite o PNG no mesmo commit da mudança de UI.
+- **Servidor:** `playwright.config.js` sobe `npm run dev` em `http://127.0.0.1:5174`
+  (`reuseExistingServer: true`). `vite.config.js` fixa `server.host = "127.0.0.1"` porque
+  `localhost` pode resolver apenas em IPv6 e o health check do Playwright usa IPv4.
 
 ## Rodar o sistema
 

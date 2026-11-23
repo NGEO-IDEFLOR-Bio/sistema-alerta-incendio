@@ -1,0 +1,38 @@
+[
+  {
+    "fonte": "FIRMS_VIIRS",
+    "nome": "NASA FIRMS VIIRS NOAA-20 NRT",
+    "resolucao_m": 375,
+    "latencia_horas": 3.0,
+    "atribuicao_requerida": "NASA LANCE FIRMS (https://earthdata.nasa.gov/firms)",
+    "licenca": "NASA Open Data",
+    "url": "https://firms.modaps.eosdis.nasa.gov/"
+  },
+  {
+    "fonte": "FIRMS_MODIS",
+    "nome": "NASA FIRMS MODIS NRT",
+    "resolucao_m": 1000,
+    "latencia_horas": 2.0,
+    "atribuicao_requerida": "NASA LANCE FIRMS (https://earthdata.nasa.gov/firms)",
+    "licenca": "NASA Open Data",
+    "url": "https://firms.modaps.eosdis.nasa.gov/"
+  },
+  {
+    "fonte": "INPE_QUEIMADAS",
+    "nome": "INPE Programa Queimadas",
+    "resolucao_m": 750,
+    "latencia_horas": 0.2,
+    "atribuicao_requerida": "INPE Programa Queimadas / BDQueimadas",
+    "licenca": "Dados abertos com atribuição institucional",
+    "url": "https://queimadas.dgi.inpe.br/"
+  },
+  {
+    "fonte": "GOES_ABI",
+    "nome": "NOAA GOES-16 ABI L2 FDC",
+    "resolucao_m": 2000,
+    "latencia_horas": 0.2,
+    "atribuicao_requerida": "NOAA GOES-R Series ABI L2 FDC",
+    "licenca": "Domínio público (NOAA)",
+    "url": "https://www.goes-r.gov/"
+  }
+]

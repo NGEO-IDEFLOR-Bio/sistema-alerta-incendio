@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "id_oficial": "PA-UC-001",
+    "nome": "Floresta Estadual do Paru",
+    "categoria": "Floresta Estadual",
+    "gerencia_id": "GRCN-I",
+    "area_ha": 3610000
+  },
+  {
+    "id": 2,
+    "id_oficial": "PA-UC-002",
+    "nome": "Reserva Biológica do Maicuru",
+    "categoria": "Reserva Biológica",
+    "gerencia_id": "GRCN-I",
+    "area_ha": 1140000
+  },
+  {
+    "id": 3,
+    "id_oficial": "PA-UC-003",
+    "nome": "Estação Ecológica do Grão-Pará",
+    "categoria": "Estação Ecológica",
+    "gerencia_id": "GRCN-I",
+    "area_ha": 4240000
+  },
+  {
+    "id": 4,
+    "id_oficial": "PA-UC-004",
+    "nome": "Área de Proteção Ambiental do Combu",
+    "categoria": "Área de Proteção Ambiental",
+    "gerencia_id": "GRB",
+    "area_ha": 1500
+  },
+  {
+    "id": 5,
+    "id_oficial": "PA-UC-005",
+    "nome": "Parque Estadual do Utinga",
+    "categoria": "Parque Estadual",
+    "gerencia_id": "GRB",
+    "area_ha": 1400
+  },
+  {
+    "id": 6,
+    "id_oficial": "PA-UC-006",
+    "nome": "Reserva Extrativista Marinha Mãe Grande de Curuçá",
+    "categoria": "Reserva Extrativista",
+    "gerencia_id": "GRA",
+    "area_ha": 37800
+  }
+]

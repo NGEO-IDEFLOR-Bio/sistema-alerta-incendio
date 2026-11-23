@@ -44,8 +44,13 @@ python -m pytest -q
 ruff check . && ruff format --check .
 
 # frontend
-cd frontend && npm run lint && npm test && npm run build
+cd frontend && npm run lint && npm test && npm run test:e2e && npm run build
 ```
+
+> `npm run test:e2e` (Playwright, Chromium) é obrigatório quando a tarefa toca UI
+> (HUD, nota, tokens, figuras). Primeira execução na máquina: `npx playwright install chromium`.
+> Baselines em `frontend/tests/e2e/__screenshots__/`; só regrave com
+> `npm run test:e2e:update` depois de revisar as imagens.
 
 Se um comando ainda não existe: registre em `ISSUES.md` e **não** declare pronto.
 

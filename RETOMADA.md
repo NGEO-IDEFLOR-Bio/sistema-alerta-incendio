@@ -1,7 +1,7 @@
 # RETOMADA  -  estado atual e próximos passos
 
 > Entrada para retomar. Leia: `AGENTS.md` → este arquivo → `ISSUES.md` → `TAREFAS.md` → `BUILD.md`.
-> Atualizado: 22/11/2026 (T19  -  filtros do HUD com contagem facetada e estado ativo).
+> Atualizado: 23/11/2026 (T20  -  regressão funcional e visual com Playwright).
 
 ## Estado atual
 
@@ -292,7 +292,7 @@
 - [x] Nota pronta para impressão A4 clara, com metadados, "como citar" e quebra por seção
 - [x] Figuras SVG religadas aos tokens (`--bg-elev`, `--borda-fina`, `--c1..--c5`, `--shap-pos/neg`), corrigindo caixas pretas e séries invisíveis no tema claro/escuro
 - [x] Verificação: `npm run lint` e `npm run build` OK; captura visual em 1600/1100/390 px, temas claro/escuro e impressão
-- [x] Pendente: substituir os `<select>` por controles com contagem  -  concluído na T19; teste com gestor regional e regressão visual automatizada seguem pendentes
+- [x] Substituir os `<select>` por controles com contagem  -  concluído na T19; regressão visual automatizada  -  concluída na T20. Teste com gestor regional segue pendente.
 
 ### T17 - Símbolo simplificado, ícones SVG e glossário do HUD (22/11/2026) - concluído
 - [x] `frontend/public/brand-simbolo.svg`: símbolo de 1 caminho (lente + trevo) para 16-24 px; detalhado (`brand-mark.svg`, 5 caminhos) só a partir de 32 px
@@ -344,10 +344,34 @@
       (7 testes de contrato); `npm test` no `package.json` e no `BUILD.md`.
 - [x] `docs/DESIGN.md` §8 (filtros e contagem facetada), `docs/AUDITORIA_DESIGN.md` (T19) e
       `ISSUES.md` #53 atualizados.
-- [ ] Restante da #53: teste de usabilidade com gestor regional e automação Playwright.
+- [ ] Restante da #53: teste de usabilidade com gestor regional (a automação Playwright foi feita na T20).
 - [x] Verificação: `npm run lint`, `node --test tests` (14/14), `npm run build`, `pytest` 137/137 e
       `ruff check/format`; captura headless em 1600/1100/390 px nos temas claro/escuro, com
       fixture local (API/DB offline nesta sessão).
+
+### T20 - Regressão funcional e visual com Playwright (23/11/2026) - concluído
+- [x] `@playwright/test` 1.65.1 + `frontend/playwright.config.js`: Chromium, `pt-BR`,
+      `America/Belem`, `reducedMotion: reduce`, `webServer` em `127.0.0.1:5174` com
+      `reuseExistingServer`; `vite.config.js` fixa `server.host = "127.0.0.1"`.
+- [x] Fixtures determinísticas em `frontend/tests/e2e/fixtures/*.json` para health, frescor,
+      fontes, alertas, focos, UCs, UCs/GeoJSON, estado, municípios, zonas e risco por UC.
+      `/api/**` sem fixture aborta e reprova; tiles externos (ArcGIS/OSM/OpenFreeMap) bloqueados.
+- [x] Relógio fixo com `page.clock.setFixedTime(2026-11-20T15:00:00Z)`; timeline, status,
+      recência e selo `recente` determinísticos.
+- [x] HUD: contagem total e `N alertas · M focos`; filtros de severidade, abrangência, fonte,
+      ordem e gerência (listbox); scrubber; `zerar`; vazio real e offline (`—`, `disabled`,
+      retry); teclado de chips/listbox; tema em `localStorage` e troca de base do mapa.
+- [x] Nota: índice sticky e link ativo, TOC móvel, figuras 5/6 em HTML com valores obrigatórios,
+      figuras 1-3 com `aria-label` e impressão (chrome oculto, conteúdo visível,
+      `break-inside: avoid`), sem comparação pixel a pixel de PDF.
+- [x] 8 baselines em `frontend/tests/e2e/__screenshots__/` (1600×900 escuro/claro e 390×844
+      escuro), `maxDiffPixelRatio` 0,01, `#map` mascarado no desktop e escondido por CSS no
+      mobile; relatórios no `.gitignore`.
+- [x] Correção de estado: `#contagem-alertas` mostra `—` quando `/api/alertas` falha.
+- [x] `BUILD.md` (instalar Chromium e atualizar baselines com revisão) e `AGENTS.md`
+      (e2e obrigatório em tarefa de UI).
+- [x] Verificação: `npm run lint`, `npm test`, `npm run test:e2e` (duas execuções
+      consecutivas, 60 passed / 9 skipped), `npm run build`, `pytest` e `ruff`.
 
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)

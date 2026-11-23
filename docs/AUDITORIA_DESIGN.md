@@ -251,7 +251,7 @@ Pendente (próximas sessões):
       figuras 5-6 migradas para HTML/CSS em 13-14 px.
 - [x] Substituir o `<select>` de filtros por controles com contagem e estado ativo  -  concluído na T19.
 - [ ] Teste de usabilidade com gestor regional (projetor e notebook de campo).
-- [ ] Automação de regressão visual (Playwright) para HUD e nota, claro/escuro/mobile/print.
+- [x] Automação de regressão visual (Playwright) para HUD e nota, claro/escuro/mobile/print  -  T20 (23/11/2026).
 
 ---
 
@@ -307,7 +307,7 @@ Restava na #53 ao fim da T18:
 
 - [x] Substituir os `<select>` de filtros do HUD por controles com contagem e estado ativo  -  T19.
 - [ ] Teste de usabilidade com gestor regional (projetor e notebook de campo).
-- [ ] Automação de regressão visual (Playwright) para HUD e nota, claro/escuro/mobile/print.
+- [x] Automação de regressão visual (Playwright) para HUD e nota, claro/escuro/mobile/print  -  T20 (23/11/2026).
 
 ---
 
@@ -346,4 +346,40 @@ Quarta sessão: filtros do HUD como controles de estado, com contagem facetada.
 Resta na #53:
 
 - [ ] Teste de usabilidade com gestor regional (projetor e notebook de campo).
-- [ ] Automação de regressão visual (Playwright) para HUD e nota, claro/escuro/mobile/print.
+
+---
+
+## Status de implementação (23/11/2026)  -  T20
+
+Quinta sessão: o comportamento visual e funcional da T16-T19 foi congelado com Playwright.
+
+- [x] **Infra:** `@playwright/test` + `frontend/playwright.config.js`; Chromium apenas,
+      `locale pt-BR`, `timezone America/Belem`, `reducedMotion: reduce`. `webServer` sobe
+      `npm run dev` em `http://127.0.0.1:5174` com `reuseExistingServer`; `vite.config.js`
+      fixa `server.host = "127.0.0.1"` (o `localhost` desta máquina resolvia só IPv6).
+- [x] **Dados sem DB:** `tests/e2e/fixtures/*.json` para `/api/health`, `/frescor`, `/fontes`,
+      `/alertas`, `/focos`, `/ucs`, `/ucs/geojson`, `/estado/geojson`, `/municipios/geojson`,
+      `/zonas/geojson` e `/risco/ucs/{id}`. Rota `/api/**` sem fixture aborta e reprova o teste.
+- [x] **Rede externa bloqueada:** tiles ArcGIS/OSM recebem PNG transparente; glyphs do
+      OpenFreeMap são abortados. Fallback local do contorno do Pará (`/geo/para-uf.geojson`)
+      coberto por teste quando `/api/estado/geojson` falha.
+- [x] **Relógio fixo:** `page.clock.setFixedTime(2026-11-20T15:00:00Z)`; recência, timeline,
+      status e `recente` determinísticos sem travar o `requestAnimationFrame` do MapLibre.
+- [x] **HUD funcional:** contagem total e `N alertas · M focos`; facetas de severidade,
+      abrangência, fonte, ordem e gerência; scrubber de 24 h; `zerar`; vazio real (`0`) e
+      offline (`—`, grupos `disabled`, fila indisponível + retry); teclado completo dos chips
+      e do listbox (`Tab`, setas, `Home`/`End`, `Enter`/`Espaço`, `Esc` devolvendo foco);
+      tema claro/escuro persistindo em `localStorage` e trocando a base do mapa.
+- [x] **Nota funcional:** índice sticky com link ativo, TOC móvel, figuras 5/6 em HTML com
+      os valores obrigatórios, figuras 1-3 com `aria-label`; impressão com topo/sidebar/
+      botões/TOC ocultos, conteúdo visível e `break-inside: avoid` em todas as figuras.
+      Nenhum PDF é comparado pixel a pixel.
+- [x] **Baselines:** 8 PNGs em `frontend/tests/e2e/__screenshots__/` (1600×900 escuro,
+      1600×900 claro e 390×844 escuro). `#map` mascarado no desktop; no mobile o mapa é
+      escondido por CSS para não apagar o painel da fila. `maxDiffPixelRatio` = 0,01,
+      animações desligadas.
+- [x] **Correção de estado:** a contagem do título (`#contagem-alertas`) passa a `—` quando
+      `/api/alertas` falha, coerente com a regra "0 só aparece como resultado real" da T19.
+- [x] **Docs:** `BUILD.md` (instalar Chromium, rodar/atualizar baselines, onde ficam os PNGs) e
+      `AGENTS.md` (e2e obrigatório em tarefa de UI). `playwright-report/`, `test-results/` e
+      `blob-report/` no `.gitignore`.

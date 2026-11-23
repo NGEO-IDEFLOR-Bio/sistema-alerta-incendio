@@ -1,0 +1,52 @@
+[
+  {
+    "id": "f1",
+    "fonte": "FIRMS_VIIRS",
+    "lat": -2.0,
+    "lon": -55.0,
+    "acquisition_time": "2026-11-20T14:30:00Z",
+    "confianca": "high",
+    "frp_mw": 12.4,
+    "raio_pixel_m": 375
+  },
+  {
+    "id": "f2",
+    "fonte": "FIRMS_MODIS",
+    "lat": -1.5,
+    "lon": -54.4,
+    "acquisition_time": "2026-11-20T10:00:00Z",
+    "confianca": "nominal",
+    "frp_mw": 28.1,
+    "raio_pixel_m": 1000
+  },
+  {
+    "id": "f3",
+    "fonte": "INPE_QUEIMADAS",
+    "lat": -1.45,
+    "lon": -48.45,
+    "acquisition_time": "2026-11-19T18:00:00Z",
+    "confianca": "nominal",
+    "frp_mw": 8.7,
+    "raio_pixel_m": 750
+  },
+  {
+    "id": "f4",
+    "fonte": "FIRMS_VIIRS",
+    "lat": -1.9,
+    "lon": -55.0,
+    "acquisition_time": "2026-11-18T15:00:00Z",
+    "confianca": "high",
+    "frp_mw": 41.2,
+    "raio_pixel_m": 375
+  },
+  {
+    "id": "f5",
+    "fonte": "GOES_ABI",
+    "lat": -2.6,
+    "lon": -55.6,
+    "acquisition_time": "2026-11-16T11:00:00Z",
+    "confianca": "low",
+    "frp_mw": 5.3,
+    "raio_pixel_m": 2000
+  }
+]

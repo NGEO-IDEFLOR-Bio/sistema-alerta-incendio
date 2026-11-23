@@ -1,0 +1,131 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 1,
+        "nome": "Floresta Estadual do Paru",
+        "categoria": "Floresta Estadual",
+        "gerencia_id": "GRCN-I"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-55.2, -2.2],
+            [-54.8, -2.2],
+            [-54.8, -1.8],
+            [-55.2, -1.8],
+            [-55.2, -2.2]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 2,
+        "nome": "Reserva Biológica do Maicuru",
+        "categoria": "Reserva Biológica",
+        "gerencia_id": "GRCN-I"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-54.6, -1.7],
+            [-54.2, -1.7],
+            [-54.2, -1.3],
+            [-54.6, -1.3],
+            [-54.6, -1.7]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 3,
+        "nome": "Estação Ecológica do Grão-Pará",
+        "categoria": "Estação Ecológica",
+        "gerencia_id": "GRCN-I"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-54.9, -3.0],
+            [-54.5, -3.0],
+            [-54.5, -2.6],
+            [-54.9, -2.6],
+            [-54.9, -3.0]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 4,
+        "nome": "Área de Proteção Ambiental do Combu",
+        "categoria": "Área de Proteção Ambiental",
+        "gerencia_id": "GRB"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-48.55, -1.55],
+            [-48.35, -1.55],
+            [-48.35, -1.35],
+            [-48.55, -1.35],
+            [-48.55, -1.55]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 5,
+        "nome": "Parque Estadual do Utinga",
+        "categoria": "Parque Estadual",
+        "gerencia_id": "GRB"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-48.5, -1.3],
+            [-48.3, -1.3],
+            [-48.3, -1.1],
+            [-48.5, -1.1],
+            [-48.5, -1.3]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 6,
+        "nome": "Reserva Extrativista Marinha Mãe Grande de Curuçá",
+        "categoria": "Reserva Extrativista",
+        "gerencia_id": "GRA"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-55.8, -2.8],
+            [-55.4, -2.8],
+            [-55.4, -2.4],
+            [-55.8, -2.4],
+            [-55.8, -2.8]
+          ]
+        ]
+      }
+    }
+  ]
+}

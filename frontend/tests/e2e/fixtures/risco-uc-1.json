@@ -1,0 +1,13 @@
+{
+  "uc_id": 1,
+  "uc_nome": "Floresta Estadual do Paru",
+  "versao_modelo": "v2-t20-fixture",
+  "score": 0.038,
+  "faixa_atual": "alto",
+  "top_drivers": [
+    { "feature": "chuva_30d_mm", "mean_shap": 0.537 },
+    { "feature": "dist_concessao_m", "mean_shap": 0.42 },
+    { "feature": "lst_dia_c", "mean_shap": 0.38 },
+    { "feature": "frac_sobreposicao_car", "mean_shap": 0.165 }
+  ]
+}
