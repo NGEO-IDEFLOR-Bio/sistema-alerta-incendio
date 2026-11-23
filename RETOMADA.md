@@ -412,11 +412,9 @@ reais coletados. Ver `DEPLOY.md` §17 para o mapa do que está instalado.
   focos, 279 alertas, alembic `20261117_0002`) e depois atualizado pelo pipeline real:
   31.493 focos / 1.027 eventos / 1.034 alertas.
 - Ordem para retomar (1 sessão = 1 tarefa):
-  1. **Reboot de prova** no servidor (não executado: derruba LT500/Ver-o-CAR/SINFAM por
-     ~2 min) e conferir o checklist do `DEPLOY.md` §17;
-  2. #28 autenticação do dashboard (**obrigatória** antes de manter o túnel público ligado);
-  3. #55 dedup O(n²) no lote novo (a 1ª carga do dia leva ~60 min; as seguintes, ~50 s);
-  4. #53 teste de usabilidade com gestor regional (única pendência aberta da #53).
+  1. **#28 autenticação do dashboard** (obrigatória antes de manter o túnel público ligado);
+  2. #55 dedup O(n²) no lote novo (a 1ª carga do dia leva ~60 min; as seguintes, ~50 s);
+  3. #53 teste de usabilidade com gestor regional (única pendência aberta da #53).
 
 ### T22 - Deploy executado no servidor Linux 172.16.0.58 (23/11/2026) - concluído
 - [x] Acesso: chave `id_ed25519_samuel` autorizada para `ideflorngeo`; alias `ngeo-srv` no
@@ -450,7 +448,9 @@ reais coletados. Ver `DEPLOY.md` §17 para o mapa do que está instalado.
       `SIGKILL` no cloudflared → túnel novo e KV re-sincronizado.
 - [x] **Repo privado com deploy keys bloqueadas pela organização** (`HTTP 422 Deploy keys are
       disabled`): a atualização do servidor passou a ser por `git bundle` (`DEPLOY.md` §12.1).
-- [ ] Reboot de prova completo (adiado: derruba os outros três apps por ~2 min).
+- [x] **Reboot completo de prova** (23/11/2026): após `systemctl reboot`, com 1 min de uptime
+      os 4 units estavam `active`, os containers healthy, `/api/health` `ok` com 31.493 focos,
+      nginx `200`, túnel com URL nova sincronizada e os três apps vizinhos de volta.
 - [ ] #28 autenticação antes de deixar o túnel público ligado de forma permanente.
 
 ### Bloqueadores / pendências não-operacionais

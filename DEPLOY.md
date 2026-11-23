@@ -612,3 +612,9 @@ docker ps --filter name=ngeo- --format '{{.Names}} {{.Status}}'
 curl -s http://127.0.0.1:8020/api/health | head -c 200
 curl -sI https://router-apps.samuelsantosambiental.workers.dev/alerta-fogo | head -1
 ```
+
+**Reboot completo testado em 23/11/2026.** Depois de `systemctl reboot`, com 1 minuto de
+uptime: os quatro units `active`, `ngeo-postgis`/`ngeo-redis` healthy, `/api/health` com
+`status: ok` e os 31.493 focos, nginx em `200`, túnel com URL nova já sincronizada
+(`/alerta-fogo` → `200`) e os três apps vizinhos (LT500, Ver-o-CAR, SINFAM) de volta nas
+mesmas portas.
