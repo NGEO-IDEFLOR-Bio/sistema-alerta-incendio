@@ -266,6 +266,8 @@ const timelineInfoEl = document.getElementById("timeline-info");
 
 let todosAlertas = [];
 let todosFocos = [];
+let alertasNoMapa = [];
+let focosNoMapa = [];
 let alertaAtivoId = null;
 let ucSelecionadaId = null;
 let mapaPronto = false;
@@ -457,6 +459,7 @@ function contagemOuTraco(valor) {
 
 function atualizarControlesFiltros() {
   facetasAtuais = dadosDisponiveis ? contarFacetas(todosAlertas, filtrosAtuais()) : null;
+  if (!dadosDisponiveis && contagemEl) contagemEl.textContent = "—";
 
   GRUPOS_CHIPS.forEach(({ id, dimensao, contagem }) => {
     const container = document.getElementById(id);
@@ -1689,8 +1692,10 @@ function atualizarMapaDados() {
   if (!mapaPronto) return;
   const srcAlertas = map.getSource("alertas");
   const srcFocos = map.getSource("focos");
-  if (srcAlertas) srcAlertas.setData(alertasToGeoJSON(filtrarAlertas(todosAlertas, filtrosAtuais())));
-  if (srcFocos) srcFocos.setData(focosToGeoJSON(filtrarFocos(todosFocos, filtrosAtuais())));
+  alertasNoMapa = filtrarAlertas(todosAlertas, filtrosAtuais());
+  focosNoMapa = filtrarFocos(todosFocos, filtrosAtuais());
+  if (srcAlertas) srcAlertas.setData(alertasToGeoJSON(alertasNoMapa));
+  if (srcFocos) srcFocos.setData(focosToGeoJSON(focosNoMapa));
 }
 
 function aplicarFiltros() {
@@ -1698,6 +1703,20 @@ function aplicarFiltros() {
   atualizarMapaDados();
   renderizarLinhaTemporal();
   atualizarControlesFiltros();
+}
+
+// Ponte de observação para a regressão E2E (Playwright). Só existe em dev;
+// o build de produção elimina o bloco inteiro.
+if (import.meta.env.DEV) {
+  window.__ngeoTeste = {
+    mapaPronto: () => mapaPronto,
+    alertasNoMapa: () => alertasNoMapa.length,
+    focosNoMapa: () => focosNoMapa.length,
+    baseVisivel: () =>
+      ["basemap-dark", "basemap-light", "basemap-satelite", "basemap-topo", "basemap-osm"].filter(
+        (id) => map.getLayoutProperty(id, "visibility") !== "none",
+      ),
+  };
 }
 
 function fmtIdade(iso) {

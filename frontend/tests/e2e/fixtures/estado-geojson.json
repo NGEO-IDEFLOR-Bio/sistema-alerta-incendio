@@ -1,0 +1,21 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "nome": "Pará", "uf": "PA" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-58.9, -10.0],
+            [-45.9, -10.0],
+            [-45.9, 2.3],
+            [-58.9, 2.3],
+            [-58.9, -10.0]
+          ]
+        ]
+      }
+    }
+  ]
+}

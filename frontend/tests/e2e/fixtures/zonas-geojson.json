@@ -1,0 +1,49 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 1,
+        "uc_id": 1,
+        "uc_nome": "Floresta Estadual do Paru",
+        "sigla": "ZA",
+        "zona": "Zona de Amortecimento"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-55.1, -2.1],
+            [-54.9, -2.1],
+            [-54.9, -1.9],
+            [-55.1, -1.9],
+            [-55.1, -2.1]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 2,
+        "uc_id": 2,
+        "uc_nome": "Reserva Biológica do Maicuru",
+        "sigla": "ZP",
+        "zona": "Zona Primitiva"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-54.5, -1.6],
+            [-54.3, -1.6],
+            [-54.3, -1.4],
+            [-54.5, -1.4],
+            [-54.5, -1.6]
+          ]
+        ]
+      }
+    }
+  ]
+}

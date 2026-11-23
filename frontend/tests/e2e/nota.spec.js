@@ -1,0 +1,138 @@
+import { expect, test } from "@playwright/test";
+import { HORA_FIXA } from "./support/rede.js";
+
+/**
+ * Nota metodológica (`/docs.html`): não depende da API nem de rede externa.
+ * O índice, as figuras e o layout de impressão são o contrato congelado.
+ */
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(HORA_FIXA);
+  await page.goto("/docs.html", { waitUntil: "domcontentloaded" });
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    return true;
+  });
+});
+
+const figura5 = (page) =>
+  page.locator("figure.fig").filter({ hasText: "Cobertura cartográfica dos planos de manejo" });
+
+const figura6 = (page) =>
+  page.locator("figure.fig").filter({ hasText: "FATORES EXPLICATIVOS DE RISCO" });
+
+test("índice fixo com link ativo acompanhando o scroll", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === "mobile-escuro", "sidebar só existe no desktop");
+
+  const sidebar = page.locator(".sidebar");
+  await expect(sidebar).toBeVisible();
+  expect(["fixed", "sticky"]).toContain(
+    await sidebar.evaluate((el) => getComputedStyle(el).position),
+  );
+  await expect(page.locator(".sidebar-link")).toHaveCount(9);
+  await page.evaluate(() => window.dispatchEvent(new Event("scroll")));
+  await expect(page.locator('.sidebar-link[href="#sec-1"]')).toHaveClass(/ativo/);
+
+  await page.evaluate(() => {
+    document.querySelector("#sec-5").scrollIntoView();
+    window.dispatchEvent(new Event("scroll"));
+  });
+  await expect(page.locator('.sidebar-link[href="#sec-5"]')).toHaveClass(/ativo/);
+  await expect(page.locator('.sidebar-link[href="#sec-1"]')).not.toHaveClass(/ativo/);
+
+  await page.evaluate(() => {
+    document.querySelector("#sec-9").scrollIntoView();
+    window.dispatchEvent(new Event("scroll"));
+  });
+  await expect(page.locator('.sidebar-link[href="#sec-9"]')).toHaveClass(/ativo/);
+});
+
+test("TOC móvel abre e fecha", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile-escuro", "TOC móvel é o recorte de 390 px");
+
+  const toc = page.locator(".toc-mobile");
+  await expect(toc).toBeVisible();
+  await expect(toc).not.toHaveAttribute("open", "");
+  await expect(toc.locator('a[href="#sec-7"]')).toBeHidden();
+
+  await toc.locator("summary").click();
+  await expect(toc).toHaveAttribute("open", "");
+  await expect(toc.locator('a[href="#sec-7"]')).toBeVisible();
+
+  await toc.locator("summary").click();
+  await expect(toc).not.toHaveAttribute("open", "");
+  await expect(toc.locator('a[href="#sec-7"]')).toBeHidden();
+});
+
+test("figura 5 em HTML preserva os valores de cobertura", async ({ page }) => {
+  const fig = figura5(page);
+  await expect(fig).toHaveCount(1);
+  await expect(fig.locator(".cobertura")).toBeVisible();
+  await expect(fig.locator("svg")).toHaveCount(0);
+  await expect(fig.locator('[role="img"]')).toHaveCount(2);
+  await expect(fig).toContainText("29");
+  await expect(fig).toContainText("69%");
+  await expect(fig).toContainText("31%");
+  await expect(fig).toContainText("252");
+  await expect(fig).toContainText("96,4%");
+  await expect(fig).toContainText("3,6%");
+  await expect(fig).toContainText("243");
+  await expect(fig).toContainText("9 zonas");
+});
+
+test("figura 6 em HTML preserva valores e explicações do TreeSHAP", async ({ page }) => {
+  const fig = figura6(page);
+  await expect(fig).toHaveCount(1);
+  await expect(fig.locator(".shap-topo")).toBeVisible();
+  await expect(fig.locator(".shap-linha")).toHaveCount(6);
+  await expect(fig.locator(".shap-explicacoes li")).toHaveCount(6);
+  for (const valor of ["+0.537", "+0.420", "+0.380", "+0.210", "-0.180", "+0.165"]) {
+    await expect(fig).toContainText(valor);
+  }
+  await expect(fig).toContainText("f(x) = 0.038");
+  await expect(fig).toContainText("Base = 0.0037");
+});
+
+test("figuras 1-3 mantêm aria-label descritivo no SVG", async ({ page }) => {
+  for (const numero of [1, 2, 3]) {
+    const regiao = page.locator(`.fig-rolagem[aria-label^="Figura ${numero}"]`);
+    await expect(regiao).toHaveCount(1);
+    const svg = regiao.locator('svg[role="img"]');
+    const rotulo = await svg.getAttribute("aria-label");
+    expect(rotulo, `aria-label da figura ${numero}`).toBeTruthy();
+    expect(rotulo.length).toBeGreaterThan(40);
+  }
+});
+
+test("impressão: chrome oculto, conteúdo visível e figuras inteiras", async ({ page }, testInfo) => {
+  await page.emulateMedia({ media: "print" });
+
+  for (const seletor of [".topo-fixo", ".sidebar", ".toc-mobile", ".topo-botoes .btn"]) {
+    await expect(page.locator(seletor).first()).toBeHidden();
+  }
+
+  await expect(page.locator("#conteudo")).toBeVisible();
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(page.locator("#sec-7")).toBeVisible();
+  await expect(figura6(page)).toBeVisible();
+
+  const estilos = await page.locator("figure.fig").evaluateAll((figuras) =>
+    figuras.map((fig) => ({
+      breakInside: getComputedStyle(fig).breakInside,
+      display: getComputedStyle(fig).display,
+    })),
+  );
+  expect(estilos.length).toBeGreaterThanOrEqual(5);
+  for (const estilo of estilos) {
+    expect(estilo.display).not.toBe("none");
+    expect(estilo.breakInside).toBe("avoid");
+  }
+
+  const rolagem = await page.locator(".fig-rolagem").first().evaluate((el) => getComputedStyle(el).overflowX);
+  expect(rolagem).toBe("visible");
+
+  await testInfo.attach("nota-impressao.png", {
+    body: await page.screenshot(),
+    contentType: "image/png",
+  });
+});
