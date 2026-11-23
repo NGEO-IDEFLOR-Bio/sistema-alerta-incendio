@@ -118,6 +118,12 @@ Sinônimos aposentados (não voltam): `baixa confirmação` (usar **sinal isolad
 `carregando` / `sem alertas` / `fila indisponível`), `ocorrência` no HUD (usar **evento**).
 O rótulo `nota` no header móvel é o nome curto da documentação e fica no HTML, não em CSS.
 
+**Onde a hierarquia é explicada:** a nota em `frontend/docs.html` §6 separa
+leitura/foco → grupo → evento → alerta → entrega (com a tabela do banco em cada nível e a
+simbologia do mapa) e a §3.1 declara o papel de cada fonte (D-012). Mudar um rótulo aqui
+obriga a atualizar `docs.html`, `frontend/index.html` e
+`tests/test_simbologia_fontes_docs.py` no mesmo commit.
+
 Proibido: "bem-vindo", "clique aqui", "saiba mais", "não perca", "em tempo real" como slogan,
 qualquer texto que ensine o gestor a fazer o trabalho dele.
 

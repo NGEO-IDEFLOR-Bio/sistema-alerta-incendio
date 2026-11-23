@@ -453,6 +453,31 @@ reais coletados. Ver `DEPLOY.md` §17 para o mapa do que está instalado.
       nginx `200`, túnel com URL nova sincronizada e os três apps vizinhos de volta.
 - [ ] #28 autenticação antes de deixar o túnel público ligado de forma permanente.
 
+### T23 - Nota: simbologia e papel das fontes (23/11/2026) - concluído
+- [x] **§3.1 Papel de cada fonte no sistema** (nova): FIRMS VIIRS como detecção primária,
+      FIRMS MODIS como confirmação de persistência, GOES-16 ABI como recência e INPE
+      Queimadas como salvaguarda independente — com a pergunta que cada uma responde, o que
+      entra no alerta e a ressalva de **independência parcial** do INPE (D-012). Fecha com
+      `GET /api/fontes` (resolução/latência declaradas) e `GET /api/frescor`.
+- [x] **§6 reescrita** como "Simbologia: foco, evento e alerta": 6.1 distingue leitura/foco,
+      grupo, evento, alerta, entrega e sinal isolado (com a tabela do banco e o que cada nível
+      **não** é); 6.2 tabela de símbolos do mapa e da fila (◆ ▲ ◈ ◇, anel de sinal isolado,
+      círculo de incerteza, heatmap de FRP, UC/zona, etiquetas `recente` e `avanço previsto`);
+      6.3 mantém a leitura do painel e as coordenadas de campo.
+- [x] **Figura 4** (nova, 880×320, texto 17 px): cadeia leitura → grupo → evento → alerta, com
+      o critério de 6 h/raio do pixel e o elo preservado entre níveis.
+- [x] Índice lateral e TOC móvel renomeados (§3 e §6); data da nota em 23/11/2026.
+- [x] **Correção de mobile**: tabelas de 4 colunas eram cortadas em 390 px sem rolagem. Em
+      `max-width: 720px` a tabela passa a `display: block; overflow-x: auto` e, na impressão,
+      volta a `display: table`.
+- [x] `tests/test_simbologia_fontes_docs.py` (8 testes): níveis, subseções, glifos iguais à
+      legenda do HUD (`index.html`), papéis das fontes, limiares de severidade iguais a
+      `services/rules.py` e a regra de tabela mobile/impressão.
+- [x] e2e: `nota.spec.js` com 2 testes novos e figuras `1-4`; baseline
+      `desktop-escuro/nota-figura-4.png` criada e revisada, `nota-topo` regravada pela data.
+- [x] Verificação: `pytest` 147/147, `ruff check/format`, `npm run lint`, `npm test` (14/14),
+      `npm run build` e `npm run test:e2e` (66 passed / 9 skipped).
+
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)
 - [x] #27  -  contrato do alerta sem texto instrutivo e sem `ref_plano` validado

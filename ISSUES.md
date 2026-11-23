@@ -113,6 +113,8 @@
 | **#55** | Pipeline O(n²) no lote novo atrasa a primeira coleta do dia | **aberto** | `agrupar_focos` compara todos os pares do lote (`dedup.py`) com filtro de Δt de 6 h. Com ~19,5 mil leituras novas (FIRMS 2 d + INPE do dia) a 1ª execução do dia levou **~60 min**; as seguintes caíram para **50 s** porque `_filtrar_novos` deixa passar só o delta (5 leituras). O timer horário não sobrepõe execuções, mas a manhã da demo pode ficar lenta. Correção sugerida: indexar por célula de ~0,02° e só comparar vizinhos 3×3, mantendo o critério de D-013 e validando contra o algoritmo bruto em teste |
 | **#56** | Atualização do servidor sem `git pull` | **resolvido** (23/11/2026) | Repo privado e a organização bloqueia deploy keys (`HTTP 422`). Update por `git bundle` + `fetch`/`reset --hard` (`DEPLOY.md` §12.1); o `.env` e `secrets/` ficam intocados |
 
+| **#57** | Nota sem simbologia nem papel das fontes; tabelas cortadas no celular | **resolvido** (23/11/2026) | `docs.html` ganhou §3.1 (papel de FIRMS VIIRS/MODIS, GOES ABI e INPE por D-012) e §6 "Simbologia: foco, evento e alerta" (leitura, grupo, evento, alerta, entrega, sinal isolado + Figura 4). Em `max-width: 720px` as tabelas passaram a rolar dentro do quadro (`display: block; overflow-x: auto`) e voltam a `display: table` na impressão — antes as colunas eram cortadas sem rolagem |
+
 ## Descartado
 
 | # | Item | Status | Nota |

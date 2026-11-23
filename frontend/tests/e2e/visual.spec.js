@@ -78,15 +78,17 @@ test("nota: topo da página", async ({ page }, testInfo) => {
   await expect(page).toHaveScreenshot("nota-topo.png");
 });
 
-test("nota: figuras 5 e 6", async ({ page }, testInfo) => {
+test("nota: figuras 4, 5 e 6", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-escuro", "baseline única em 1600×900 escuro");
   await page.clock.setFixedTime(HORA_FIXA);
   await page.goto("/docs.html", { waitUntil: "domcontentloaded" });
   await esperarFontes(page);
 
+  const figura4 = page.locator("figure.fig").filter({ hasText: "Da leitura bruta ao alerta" });
   const figura5 = page.locator("figure.fig").filter({ hasText: "Cobertura cartográfica dos planos de manejo" });
   const figura6 = page.locator("figure.fig").filter({ hasText: "FATORES EXPLICATIVOS DE RISCO" });
 
+  await expect(figura4).toHaveScreenshot("nota-figura-4.png");
   await expect(figura5).toHaveScreenshot("nota-figura-5.png");
   await expect(figura6).toHaveScreenshot("nota-figura-6.png");
 });
