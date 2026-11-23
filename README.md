@@ -60,12 +60,12 @@ Plano completo, decisões e pendências:
 | [`PLANO_ARQUITETURA.md`](PLANO_ARQUITETURA.md) | Arquitetura, schema do banco, fases, riscos |
 | [`docs/ESTADO_DA_ARTE.md`](docs/ESTADO_DA_ARTE.md) | Estado da arte com fontes citadas + schema real observado |
 | [`BUILD.md`](BUILD.md) | Setup, verificação e armadilhas do ambiente |
+| [`DEPLOY.md`](DEPLOY.md) | Deploy em servidor Linux: Docker, systemd, nginx e correção de caminhos |
 | [`DECISIONS.md`](DECISIONS.md) | Decisões datadas com motivo e implicações |
 | [`ISSUES.md`](ISSUES.md) | Pendências priorizadas |
 | [`TAREFAS.md`](TAREFAS.md) | Prompt pronto por sessão |
 | [`RETOMADA.md`](RETOMADA.md) | Estado atual e próximo passo |
 | [`AGENTS.md`](AGENTS.md) | Convenções do repo e regras de domínio |
-| [`BUILD.md`](BUILD.md) | Setup, verificação e armadilhas do ambiente |
 
 ## Repositórios correlatos
 
