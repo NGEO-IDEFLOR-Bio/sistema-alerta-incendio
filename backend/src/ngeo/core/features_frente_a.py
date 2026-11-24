@@ -173,9 +173,7 @@ FEATURES_FRENTE_A: tuple[FeatureFrenteA, ...] = (
             "Não é fator de risco. Usada apenas para controlar nuvens na leitura dos "
             "satélites ópticos."
         ),
-        observacao=(
-            "Controle interno de detectabilidade; não é entregue na camada explicativa."
-        ),
+        observacao=("Controle interno de detectabilidade; não é entregue na camada explicativa."),
         papel="controle",
     ),
 )
