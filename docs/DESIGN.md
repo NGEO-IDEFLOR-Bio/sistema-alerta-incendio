@@ -87,8 +87,14 @@ Contraste: texto normal ≥ 4,5:1; metadados ≥ 4,5:1. O piso problemático nã
 - HTML estático declara `<span data-icone="nome" data-tamanho="16">`; `hidratarIcones()`
   injeta o SVG no HUD e na nota. Markup gerado em JS usa `icone(nome, tamanho)`.
 - Botão só de ícone exige `aria-label`; o SVG é sempre `aria-hidden` e `focusable="false"`.
-- Símbolos de severidade são **dados**, não ícones de navegação: ◇ ◈ ▲ ◆ continuam em texto,
-  sempre com rótulo, e não entram no conjunto de ícones.
+- Símbolos de severidade são **dados**, não ícones de navegação. No mapa, os quatro são
+  desenhados como SVG da mesma família (◇ ◈ ▲ ◆), com casing branco de 1,5 px e a cor do
+  tema (`frontend/src/simbolos.js`); no HUD e na nota, o glifo equivalente permanece com
+  rótulo. Eles não entram no conjunto de ícones de navegação.
+- Simbologia do mapa: foco = ponto + anel de incerteza (`--mapa-foco`); alerta = ícone
+  vetorial com forma, cor e tamanho por severidade; sinal isolado = anel tracejado neutro
+  (`--mapa-anel`); seleção = anel de acento com halo branco; agrupamento = disco neutro
+  (`--mapa-cluster-bg`/`--mapa-cluster-fg`) com aro da pior severidade e contagem.
 - Proibido: glifo Unicode solto no chrome (‹ › ↺ ▾ ▶ ×), misturar SVG com texto no mesmo
   nível, ou inventar um segundo conjunto de traço.
 - Contrato verificado por `tests/test_glossario_hud.py` (nomes usados existem no conjunto;

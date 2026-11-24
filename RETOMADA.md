@@ -1,7 +1,7 @@
 # RETOMADA  -  estado atual e próximos passos
 
 > Entrada para retomar. Leia: `AGENTS.md` → este arquivo → `ISSUES.md` → `TAREFAS.md` → `BUILD.md`.
-> Atualizado: 23/11/2026 (T22  -  deploy executado no servidor Linux 172.16.0.58).
+> Atualizado: 24/11/2026 (T26  -  simbologia vetorial do mapa).
 
 ## Estado atual
 
@@ -515,6 +515,25 @@ reais coletados. Ver `DEPLOY.md` §17 para o mapa do que está instalado.
 - [x] #58 e #59 fechadas; #60 (beeswarm) segue dependente do export do `ml-fire-alert`.
 - [x] Verificação: `pytest` 155/155, `ruff check/format`, paridade das tabelas; `npm run lint`,
       `npm test`, `npm run build` e e2e oficial (`hud`/`nota`/`visual`).
+
+### T26 - Simbologia vetorial do mapa (24/11/2026) - concluído
+
+- [x] Quatro símbolos de severidade desenhados como SVG da mesma família em
+      `frontend/src/simbolos.js`: grid 24×24, traço 1,5, casing branco de 1,5 px,
+      cor e tamanho por severidade e tokens do tema (`--sev-*`).
+- [x] Mapa: `alertas-simbolo` e `alertas-fp-ring` passam a `icon-image`; o anel de
+      sinal isolado é tracejado e neutro (`--mapa-anel`); o foco vira ponto + anel de
+      incerteza (`--mapa-foco`); a seleção ganha halo branco; o agrupamento tem
+      contagem e aro da pior severidade (`clusterProperties.sev_max`).
+- [x] Legenda do HUD ganhou foco, seleção e agrupamento; lista e detalhe usam
+      `data-sev` + `--sev-*` em vez de cores fixas; a nota alinhou UC sólida e zona
+      tracejada.
+- [x] `docs/DESIGN.md` documenta a simbologia e os novos tokens de mapa.
+- [x] Verificação: `.venv` `pytest` 155/155, `ruff check/format`,
+      `python scripts/gerar_docs_features.py --check`; `npm run lint`, `npm test`,
+      `npm run test:e2e` (69 passed/9 skipped) e `npm run build`.
+- [ ] Pendente: teste de usabilidade com gestor regional; conferir o agrupamento em
+      produção com os 2.605 alertas (o e2e usa fixtures).
 
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)

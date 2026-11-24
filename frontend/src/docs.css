@@ -499,21 +499,23 @@ tbody tr:hover td {
 .anel-simbolo,
 .circulo-simbolo,
 .heat-simbolo,
-.uc-simbolo {
+.uc-simbolo,
+.zona-simbolo {
   width: 18px;
   height: 18px;
   vertical-align: middle;
 }
 
 .anel-simbolo {
-  border: 2px dashed var(--texto);
+  border: 2px dashed var(--mapa-anel);
   border-radius: 50%;
 }
 
 .circulo-simbolo {
-  border: 1.5px solid var(--mudo);
+  border: 1.5px solid var(--mapa-foco);
   border-radius: 50%;
-  background: color-mix(in srgb, var(--sev-media) 28%, transparent);
+  background: radial-gradient(circle, var(--mapa-foco) 0 2px, transparent 2.5px);
+  opacity: 0.8;
 }
 
 .heat-simbolo {
@@ -529,8 +531,17 @@ tbody tr:hover td {
 .uc-simbolo {
   width: 20px;
   height: 16px;
+  border: 1.5px solid var(--mapa-uc);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--mapa-uc) 14%, transparent);
+}
+
+.zona-simbolo {
+  width: 20px;
+  height: 16px;
   border: 1.5px dashed var(--mapa-zona);
   border-radius: 4px;
+  background: color-mix(in srgb, var(--mapa-zona) 14%, transparent);
 }
 
 .etiqueta-simbolo {
