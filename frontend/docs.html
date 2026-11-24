@@ -588,10 +588,10 @@
               <td>Mapa, camada de densidade.</td>
             </tr>
             <tr>
-              <td class="celula-simbolo"><span class="simbolo uc-simbolo"></span></td>
+              <td class="celula-simbolo"><span class="simbolo uc-simbolo"></span> <span class="simbolo zona-simbolo"></span></td>
               <td><strong>limite de UC e zona</strong></td>
-              <td>Contorno tracejado = Unidade de Conservação; preenchimento = zona do plano de
-                manejo, com sigla verbatim ao clicar.</td>
+              <td>Contorno azul sólido = Unidade de Conservação; contorno teal tracejado = zona do plano
+                de manejo; ambos com preenchimento leve. Sigla verbatim ao clicar.</td>
               <td>Mapa e painel lateral.</td>
             </tr>
             <tr>
@@ -675,95 +675,92 @@
           </p>
         </div>
 
-        <!-- FIGURA 6: LOCAL BAR PLOT DO SHAP  -  gráfico em HTML/CSS com eixo, barras e valores em 13 px -->
+        <!-- FIGURA 6: LOCAL BAR PLOT DO SHAP  -  dados do model card v2 (UC 8) -->
         <figure class="fig">
           <div class="shap-topo">
             <div class="shap-titulos">
               <p class="shap-titulo">FATORES EXPLICATIVOS DE RISCO (TreeSHAP) · APA TRIUNFO DO XINGU</p>
-              <p class="shap-subtitulo">Decomposição individual com fontes oficiais auditáveis · Modelo Frente A v1 (Base Agosto/2026)</p>
+              <p class="shap-subtitulo">Contribuição local agregada por UC · Modelo Frente A v2 · retrato de 31/08/2026</p>
             </div>
             <div class="shap-badges">
-              <span class="shap-badge shap-badge-risco">Risco f(x) = 0.038 ▲</span>
-              <span class="shap-badge shap-badge-base">Base = 0.0037</span>
+              <span class="shap-badge shap-badge-base">5 fatores · |&phi;|</span>
+              <span class="shap-badge shap-badge-base">SHAP em log-odds</span>
             </div>
           </div>
 
           <ol class="shap-linhas">
             <li class="shap-linha">
-              <div class="shap-fator">Déficit de Chuva <span class="shap-fonte">[CHIRPS] = 14 mm</span></div>
+              <div class="shap-fator">Tempo desde a Última Queima <span class="shap-fonte">[MapBiomas Fogo]</span></div>
               <div class="shap-trilho">
-                <svg class="shap-svg" height="40" role="img" aria-label="Déficit de Chuva: contribuição de mais 0.537 no risco.">
-                  <line class="shap-grade" x1="15%" y1="0" x2="15%" y2="40"/>
-                  <line class="shap-grade shap-zero" x1="35%" y1="0" x2="35%" y2="40"/>
+                <svg class="shap-svg" height="40" role="img" aria-label="Tempo desde a Última Queima: contribuição de mais 1.047 no risco.">
+                  <line class="shap-grade" x1="10%" y1="0" x2="10%" y2="40"/>
+                  <line class="shap-grade shap-zero" x1="25%" y1="0" x2="25%" y2="40"/>
+                  <line class="shap-grade" x1="40%" y1="0" x2="40%" y2="40"/>
                   <line class="shap-grade" x1="55%" y1="0" x2="55%" y2="40"/>
-                  <line class="shap-grade" x1="75%" y1="0" x2="75%" y2="40"/>
-                  <rect class="shap-barra shap-pos" x="35%" y="9" width="35.8%" height="22" rx="3"/>
-                  <text class="shap-valor shap-pos" x="72.2%" y="25" font-size="13">+0.537</text>
+                  <line class="shap-grade" x1="70%" y1="0" x2="70%" y2="40"/>
+                  <line class="shap-grade" x1="85%" y1="0" x2="85%" y2="40"/>
+                  <rect class="shap-barra shap-pos" x="25%" y="9" width="52.4%" height="22" rx="3"/>
+                  <text class="shap-valor shap-pos" x="79%" y="25" font-size="13">+1.047</text>
                 </svg>
               </div>
             </li>
             <li class="shap-linha">
-              <div class="shap-fator">Proximidade de Concessões <span class="shap-fonte">[SEMAS] = 450 m</span></div>
+              <div class="shap-fator">Proximidade de Pastagem <span class="shap-fonte">[MapBiomas]</span></div>
               <div class="shap-trilho">
-                <svg class="shap-svg" height="40" role="img" aria-label="Proximidade de Concessões: contribuição de mais 0.420 no risco.">
-                  <line class="shap-grade" x1="15%" y1="0" x2="15%" y2="40"/>
-                  <line class="shap-grade shap-zero" x1="35%" y1="0" x2="35%" y2="40"/>
+                <svg class="shap-svg" height="40" role="img" aria-label="Proximidade de Pastagem: contribuição de mais 0.543 no risco.">
+                  <line class="shap-grade" x1="10%" y1="0" x2="10%" y2="40"/>
+                  <line class="shap-grade shap-zero" x1="25%" y1="0" x2="25%" y2="40"/>
+                  <line class="shap-grade" x1="40%" y1="0" x2="40%" y2="40"/>
                   <line class="shap-grade" x1="55%" y1="0" x2="55%" y2="40"/>
-                  <line class="shap-grade" x1="75%" y1="0" x2="75%" y2="40"/>
-                  <rect class="shap-barra shap-pos" x="35%" y="9" width="28%" height="22" rx="3"/>
-                  <text class="shap-valor shap-pos" x="64.4%" y="25" font-size="13">+0.420</text>
+                  <line class="shap-grade" x1="70%" y1="0" x2="70%" y2="40"/>
+                  <line class="shap-grade" x1="85%" y1="0" x2="85%" y2="40"/>
+                  <rect class="shap-barra shap-pos" x="25%" y="9" width="27.1%" height="22" rx="3"/>
+                  <text class="shap-valor shap-pos" x="54%" y="25" font-size="13">+0.543</text>
                 </svg>
               </div>
             </li>
             <li class="shap-linha">
-              <div class="shap-fator">Temperatura da Superfície <span class="shap-fonte">[MODIS] = 39.8 °C</span></div>
+              <div class="shap-fator">Déficit de Chuva <span class="shap-fonte">[CHIRPS]</span></div>
               <div class="shap-trilho">
-                <svg class="shap-svg" height="40" role="img" aria-label="Temperatura da Superfície: contribuição de mais 0.380 no risco.">
-                  <line class="shap-grade" x1="15%" y1="0" x2="15%" y2="40"/>
-                  <line class="shap-grade shap-zero" x1="35%" y1="0" x2="35%" y2="40"/>
+                <svg class="shap-svg" height="40" role="img" aria-label="Déficit de Chuva: contribuição de mais 0.534 no risco.">
+                  <line class="shap-grade" x1="10%" y1="0" x2="10%" y2="40"/>
+                  <line class="shap-grade shap-zero" x1="25%" y1="0" x2="25%" y2="40"/>
+                  <line class="shap-grade" x1="40%" y1="0" x2="40%" y2="40"/>
                   <line class="shap-grade" x1="55%" y1="0" x2="55%" y2="40"/>
-                  <line class="shap-grade" x1="75%" y1="0" x2="75%" y2="40"/>
-                  <rect class="shap-barra shap-pos" x="35%" y="9" width="25.3%" height="22" rx="3"/>
-                  <text class="shap-valor shap-pos" x="61.7%" y="25" font-size="13">+0.380</text>
+                  <line class="shap-grade" x1="70%" y1="0" x2="70%" y2="40"/>
+                  <line class="shap-grade" x1="85%" y1="0" x2="85%" y2="40"/>
+                  <rect class="shap-barra shap-pos" x="25%" y="9" width="26.7%" height="22" rx="3"/>
+                  <text class="shap-valor shap-pos" x="53.6%" y="25" font-size="13">+0.534</text>
                 </svg>
               </div>
             </li>
             <li class="shap-linha">
-              <div class="shap-fator">Proximidade da Borda <span class="shap-fonte">[DGMUC] = 620 m</span></div>
+              <div class="shap-fator">Proximidade de Estradas e Ramais <span class="shap-fonte">[OSM]</span></div>
               <div class="shap-trilho">
-                <svg class="shap-svg" height="40" role="img" aria-label="Proximidade da Borda: contribuição de mais 0.210 no risco.">
-                  <line class="shap-grade" x1="15%" y1="0" x2="15%" y2="40"/>
-                  <line class="shap-grade shap-zero" x1="35%" y1="0" x2="35%" y2="40"/>
+                <svg class="shap-svg" height="40" role="img" aria-label="Proximidade de Estradas e Ramais: contribuição de mais 0.512 no risco.">
+                  <line class="shap-grade" x1="10%" y1="0" x2="10%" y2="40"/>
+                  <line class="shap-grade shap-zero" x1="25%" y1="0" x2="25%" y2="40"/>
+                  <line class="shap-grade" x1="40%" y1="0" x2="40%" y2="40"/>
                   <line class="shap-grade" x1="55%" y1="0" x2="55%" y2="40"/>
-                  <line class="shap-grade" x1="75%" y1="0" x2="75%" y2="40"/>
-                  <rect class="shap-barra shap-pos" x="35%" y="9" width="14%" height="22" rx="3"/>
-                  <text class="shap-valor shap-pos" x="50.3%" y="25" font-size="13">+0.210</text>
+                  <line class="shap-grade" x1="70%" y1="0" x2="70%" y2="40"/>
+                  <line class="shap-grade" x1="85%" y1="0" x2="85%" y2="40"/>
+                  <rect class="shap-barra shap-pos" x="25%" y="9" width="25.6%" height="22" rx="3"/>
+                  <text class="shap-valor shap-pos" x="52.4%" y="25" font-size="13">+0.512</text>
                 </svg>
               </div>
             </li>
             <li class="shap-linha">
-              <div class="shap-fator">Cobertura Florestal Nativa <span class="shap-fonte">[MapBiomas] = 82%</span></div>
+              <div class="shap-fator">Secura do Ar (VPD) <span class="shap-fonte">[ERA5-Land]</span></div>
               <div class="shap-trilho">
-                <svg class="shap-svg" height="40" role="img" aria-label="Cobertura Florestal Nativa: contribuição de menos 0.180 no risco.">
-                  <line class="shap-grade" x1="15%" y1="0" x2="15%" y2="40"/>
-                  <line class="shap-grade shap-zero" x1="35%" y1="0" x2="35%" y2="40"/>
+                <svg class="shap-svg" height="40" role="img" aria-label="Secura do Ar (VPD): contribuição de mais 0.418 no risco.">
+                  <line class="shap-grade" x1="10%" y1="0" x2="10%" y2="40"/>
+                  <line class="shap-grade shap-zero" x1="25%" y1="0" x2="25%" y2="40"/>
+                  <line class="shap-grade" x1="40%" y1="0" x2="40%" y2="40"/>
                   <line class="shap-grade" x1="55%" y1="0" x2="55%" y2="40"/>
-                  <line class="shap-grade" x1="75%" y1="0" x2="75%" y2="40"/>
-                  <rect class="shap-barra shap-neg" x="23%" y="9" width="12%" height="22" rx="3"/>
-                  <text class="shap-valor shap-neg" x="21.6%" y="25" text-anchor="end" font-size="13">-0.180</text>
-                </svg>
-              </div>
-            </li>
-            <li class="shap-linha">
-              <div class="shap-fator">Secura do Ar (VPD) <span class="shap-fonte">[ERA5-Land] = 3.2 kPa</span></div>
-              <div class="shap-trilho">
-                <svg class="shap-svg" height="40" role="img" aria-label="Secura do Ar (VPD): contribuição de mais 0.165 no risco.">
-                  <line class="shap-grade" x1="15%" y1="0" x2="15%" y2="40"/>
-                  <line class="shap-grade shap-zero" x1="35%" y1="0" x2="35%" y2="40"/>
-                  <line class="shap-grade" x1="55%" y1="0" x2="55%" y2="40"/>
-                  <line class="shap-grade" x1="75%" y1="0" x2="75%" y2="40"/>
-                  <rect class="shap-barra shap-pos" x="35%" y="9" width="11%" height="22" rx="3"/>
-                  <text class="shap-valor shap-pos" x="47.3%" y="25" font-size="13">+0.165</text>
+                  <line class="shap-grade" x1="70%" y1="0" x2="70%" y2="40"/>
+                  <line class="shap-grade" x1="85%" y1="0" x2="85%" y2="40"/>
+                  <rect class="shap-barra shap-pos" x="25%" y="9" width="20.9%" height="22" rx="3"/>
+                  <text class="shap-valor shap-pos" x="47.7%" y="25" font-size="13">+0.418</text>
                 </svg>
               </div>
             </li>
@@ -771,30 +768,33 @@
 
           <div class="shap-eixo">
             <svg class="shap-eixo-svg" height="36" aria-hidden="true" focusable="false">
-              <line class="shap-eixo-linha" x1="15%" y1="1" x2="75%" y2="1"/>
-              <line class="shap-eixo-tick" x1="15%" y1="1" x2="15%" y2="7"/>
-              <line class="shap-eixo-tick shap-eixo-zero" x1="35%" y1="1" x2="35%" y2="9"/>
+              <line class="shap-eixo-linha" x1="10%" y1="1" x2="85%" y2="1"/>
+              <line class="shap-eixo-tick" x1="10%" y1="1" x2="10%" y2="7"/>
+              <line class="shap-eixo-tick shap-eixo-zero" x1="25%" y1="1" x2="25%" y2="9"/>
+              <line class="shap-eixo-tick" x1="40%" y1="1" x2="40%" y2="7"/>
               <line class="shap-eixo-tick" x1="55%" y1="1" x2="55%" y2="7"/>
-              <line class="shap-eixo-tick" x1="75%" y1="1" x2="75%" y2="7"/>
-              <text class="shap-eixo-texto" x="15%" y="24" text-anchor="middle" font-size="13">-0.3</text>
-              <text class="shap-eixo-texto shap-eixo-zero-texto" x="35%" y="24" text-anchor="middle" font-size="13">0.0</text>
-              <text class="shap-eixo-texto" x="55%" y="24" text-anchor="middle" font-size="13">+0.3</text>
-              <text class="shap-eixo-texto" x="75%" y="24" text-anchor="middle" font-size="13">+0.6</text>
+              <line class="shap-eixo-tick" x1="70%" y1="1" x2="70%" y2="7"/>
+              <line class="shap-eixo-tick" x1="85%" y1="1" x2="85%" y2="7"/>
+              <text class="shap-eixo-texto" x="10%" y="24" text-anchor="middle" font-size="13">-0.3</text>
+              <text class="shap-eixo-texto shap-eixo-zero-texto" x="25%" y="24" text-anchor="middle" font-size="13">0.0</text>
+              <text class="shap-eixo-texto" x="40%" y="24" text-anchor="middle" font-size="13">+0.3</text>
+              <text class="shap-eixo-texto" x="55%" y="24" text-anchor="middle" font-size="13">+0.6</text>
+              <text class="shap-eixo-texto" x="70%" y="24" text-anchor="middle" font-size="13">+0.9</text>
+              <text class="shap-eixo-texto" x="85%" y="24" text-anchor="middle" font-size="13">+1.2</text>
             </svg>
           </div>
           <p class="shap-sentido">← Reduz risco (atenuante) │ Impacto no risco de ignição (TreeSHAP) →</p>
 
           <ul class="shap-explicacoes">
-            <li><span class="shap-marcador shap-pos"></span><span><strong>Déficit de Chuva:</strong> Déficit severo nos 30 dias (ressecamento de serrapilheira)</span></li>
-            <li><span class="shap-marcador shap-pos"></span><span><strong>Proximidade de Concessões:</strong> Vias de acesso e histórico antrópico em contratos de manejo</span></li>
-            <li><span class="shap-marcador shap-pos"></span><span><strong>Temperatura da Superfície:</strong> Estresse hídrico e pico térmico diurno das copas</span></li>
-            <li><span class="shap-marcador shap-pos"></span><span><strong>Proximidade da Borda:</strong> Pressão de queima externa oriunda da Zona de Amortecimento</span></li>
-            <li><span class="shap-marcador shap-neg"></span><span><strong>Cobertura Florestal Nativa:</strong> Dossel contínuo retém umidade (fator natural atenuante)</span></li>
-            <li><span class="shap-marcador shap-pos"></span><span><strong>Secura do Ar (VPD):</strong> Déficit de pressão de vapor (ar seco desidratando o solo)</span></li>
+            <li><span class="shap-marcador shap-pos"></span><span><strong>Tempo desde a Última Queima:</strong> Mata queimada recente acumula árvores mortas no sub-bosque</span></li>
+            <li><span class="shap-marcador shap-pos"></span><span><strong>Proximidade de Pastagem:</strong> Combustível fino contínuo na borda da unidade</span></li>
+            <li><span class="shap-marcador shap-pos"></span><span><strong>Déficit de Chuva:</strong> Ressecamento da serrapilheira nos 30 dias anteriores</span></li>
+            <li><span class="shap-marcador shap-pos"></span><span><strong>Proximidade de Estradas e Ramais:</strong> Acesso e circulação humana na UC</span></li>
+            <li><span class="shap-marcador shap-pos"></span><span><strong>Secura do Ar (VPD):</strong> Ar seco retira umidade da vegetação viva</span></li>
           </ul>
 
           <figcaption class="caption">
-            <strong>Figura 6.</strong> Decomposição aditiva individual (TreeSHAP) apresentada com indicadores territoriais auditáveis, fontes oficiais discriminadas e ordenação por magnitude (|&phi;<sub>i</sub>|). Barras em carmim expressam fatores que aumentam o risco de ignição; a barra em azul reflete a proteção do dossel florestal contínuo (MapBiomas) como fator atenuante.
+            <strong>Figura 6.</strong> Decomposição aditiva local (TreeSHAP) da APA Triunfo do Xingu no retrato de 31/08/2026 (validade 30/09/2026): os cinco fatores de maior magnitude (|&phi;|) do model card v2. Todos os cinco aumentam o risco nesta UC e data; fatores atenuantes (&phi; &lt; 0), quando presentes, aparecem em azul. SHAP explica a previsão do modelo, não causalidade.
           </figcaption>
         </figure>
 
@@ -802,11 +802,11 @@
         <p style="margin-bottom: 12px; font-size: 13px; color: var(--mudo);">
           A tabela cobre as <strong>11 variáveis que entram no modelo</strong> e a variável de
           controle expurgada da camada explicativa. O painel exibe, por UC, apenas os
-          <strong>cinco fatores de maior magnitude</strong> (|&phi;|) naquela data. A Figura 6,
-          acima, é um <strong>exemplo de leitura</strong> do gráfico; a composição vigente do
-          modelo é a desta tabela. O sistema <strong>não realiza classificação automatizada ad-hoc de
-          cobertura do solo</strong>: usa as séries históricas validadas da rede MapBiomas e bases
-          oficiais de gestão ambiental (SEMAS, DGMUC, INPE, NASA, ECMWF e CHIRPS).
+          <strong>cinco fatores de maior magnitude</strong> (|&phi;|) naquela data — a Figura 6
+          mostra exatamente esses cinco para a APA Triunfo do Xingu no retrato de 31/08/2026. O
+          sistema <strong>não realiza classificação automatizada ad-hoc de cobertura do solo</strong>:
+          usa as séries históricas validadas da rede MapBiomas e bases oficiais de gestão ambiental
+          (SEMAS, DGMUC, INPE, NASA, ECMWF e CHIRPS).
         </p>
         <!-- GERADO:INICIO dicionario-features -->
 <table>

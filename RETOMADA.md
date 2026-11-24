@@ -493,12 +493,28 @@ reais coletados. Ver `DEPLOY.md` §17 para o mapa do que está instalado.
 - [x] `status_validade()` em `services/frente_a.py` e `validade_status` em `/api/risco/modelo`
       e `/api/risco/ucs/{id}`; o HUD mostra "Retrato de 31/08/2026 · validade vencida em
       30/09/2026" em vez de exibir risco vencido como corrente.
-- [ ] Figura 6 continua ilustrativa (rótulo v1, barra de concessões) — issue #54; trocar pelo
-      top-5 real da UC 8 quando o card expuser os valores por feature.
-- [ ] Summary plot (beeswarm) global — issue #56; o card só tem top-5 agregado, falta exportar
+- [x] Figura 6 refeita com o top-5 real da UC 8 na T25 (issue #58).
+- [ ] Summary plot (beeswarm) global — issue #60; o card só tem top-5 agregado, falta exportar
       a amostra SHAP por célula do `ml-fire-alert`.
 - [x] Verificação: `pytest` 154/154, `ruff check/format`, `npm run lint`, `npm test`,
       `npm run build` e `npm run test:e2e` (69 passed / 9 skipped).
+
+### T25 - Figura 6 fiel ao card v2 e correção do CAR (24/11/2026) - concluído
+- [x] Figura 6 refeita com o top-5 real da UC 8 (`shap.local_por_uc`): tempo desde fogo
+      +1.047, pastagem +0.543, chuva +0.534, estradas +0.512 e VPD +0.418; eixo de
+      -0.3 a +1.2 e nenhuma barra inventada.
+- [x] Removidos os selos `f(x) = 0.038` e `Base = 0.0037` (não existem no card para a UC) e o
+      rótulo "v1"; o subtítulo declara v2, retrato de 31/08/2026 e validade 30/09/2026.
+- [x] `tests/test_figuras_docs.py` e `frontend/tests/e2e/nota.spec.js` atualizados para
+      5 fatores e 5 explicações; baseline `desktop-escuro-nota-figura-6.png` regravado e
+      revisado.
+- [x] CAR: confirmado que a base existe (`ml-fire-alert/data/car_250m.tif` e
+      `frac_car_1000m.tif`; `scripts/extract_car_feature.py`, SICAR-PA via ver-o-car-api,
+      390.811 imóveis; commit `5bde790`). A limitação "base não acessível" era texto da v1;
+      substituída nos dois cards e coberta por teste.
+- [x] #58 e #59 fechadas; #60 (beeswarm) segue dependente do export do `ml-fire-alert`.
+- [x] Verificação: `pytest` 155/155, `ruff check/format`, paridade das tabelas; `npm run lint`,
+      `npm test`, `npm run build` e e2e oficial (`hud`/`nota`/`visual`).
 
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)

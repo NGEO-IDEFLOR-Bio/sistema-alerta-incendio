@@ -22,24 +22,22 @@ DOCS_CSS = FRONTEND / "src" / "docs.css"
 TOKENS_CSS = FRONTEND / "src" / "tokens.css"
 
 EXPLICACOES_SHAP = (
-    "Déficit severo nos 30 dias (ressecamento de serrapilheira)",
-    "Vias de acesso e histórico antrópico em contratos de manejo",
-    "Estresse hídrico e pico térmico diurno das copas",
-    "Pressão de queima externa oriunda da Zona de Amortecimento",
-    "Dossel contínuo retém umidade (fator natural atenuante)",
-    "Déficit de pressão de vapor (ar seco desidratando o solo)",
+    "Mata queimada recente acumula árvores mortas no sub-bosque",
+    "Combustível fino contínuo na borda da unidade",
+    "Ressecamento da serrapilheira nos 30 dias anteriores",
+    "Acesso e circulação humana na UC",
+    "Ar seco retira umidade da vegetação viva",
 )
 
 FONTES_SHAP = (
-    "[CHIRPS] = 14 mm",
-    "[SEMAS] = 450 m",
-    "[MODIS] = 39.8 °C",
-    "[DGMUC] = 620 m",
-    "[MapBiomas] = 82%",
-    "[ERA5-Land] = 3.2 kPa",
+    "[MapBiomas Fogo]",
+    "[MapBiomas]",
+    "[CHIRPS]",
+    "[OSM]",
+    "[ERA5-Land]",
 )
 
-VALORES_SHAP = ("+0.537", "+0.420", "+0.380", "+0.210", "-0.180", "+0.165")
+VALORES_SHAP = ("+1.047", "+0.543", "+0.534", "+0.512", "+0.418")
 
 
 def _ler(caminho: Path) -> str:
@@ -133,7 +131,7 @@ def test_figura_6_grafico_em_html_e_explicacoes_fora_do_svg() -> None:
     bloco = _bloco_figura(6)
     assert 'class="shap-linhas"' in bloco
     assert 'class="shap-explicacoes"' in bloco
-    assert bloco.count('class="shap-fator"') == 6
+    assert bloco.count('class="shap-fator"') == 5
 
     lista = re.search(r'<ul class="shap-explicacoes">.*?</ul>', bloco, re.DOTALL)
     assert lista, "lista HTML de explicacoes ausente"
@@ -184,9 +182,9 @@ def test_figura_6_preserva_valores_fontes_e_cabecalho() -> None:
         assert texto in bloco, f"texto ausente na Figura 6: {texto!r}"
     for texto in (
         "FATORES EXPLICATIVOS DE RISCO (TreeSHAP) · APA TRIUNFO DO XINGU",
-        "Modelo Frente A v1 (Base Agosto/2026)",
-        "Risco f(x) = 0.038 ▲",
-        "Base = 0.0037",
+        "Modelo Frente A v2 · retrato de 31/08/2026",
+        "5 fatores",
+        "SHAP em log-odds",
         "Reduz risco (atenuante)",
         "Impacto no risco de ignição (TreeSHAP)",
     ):

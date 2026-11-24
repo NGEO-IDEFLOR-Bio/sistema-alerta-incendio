@@ -55,6 +55,15 @@ def test_apenas_a_nuisance_e_controle() -> None:
     assert removidas == {"nuvem_fracao_30d"}
 
 
+def test_card_nao_declara_fonte_indisponivel_para_variavel_usada() -> None:
+    """O card não pode listar a variável e negar a fonte na mesma seção (#55)."""
+    card = _card()
+    limitacoes = " ".join(card.get("limitacoes_declaradas", []))
+    if "frac_sobreposicao_car" in card["features_utilizadas"]:
+        assert "SICAR/SEMAS nao acessivel" not in limitacoes
+        assert "SICAR/SEMAS não acessível" not in limitacoes
+
+
 def test_toda_variavel_tem_metadados_auditaveis() -> None:
     from ngeo.core.features_frente_a import FEATURES_FRENTE_A
 
