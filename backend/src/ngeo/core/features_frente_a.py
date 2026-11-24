@@ -170,8 +170,11 @@ FEATURES_FRENTE_A: tuple[FeatureFrenteA, ...] = (
         unidade="proporção (0 a 1)",
         resolucao="1 km, diário",
         mecanica=(
-            "Controle estatístico de detectabilidade dos satélites ópticos. Não é fator "
-            "ecológico e é expurgada da camada explicativa entregue ao gestor."
+            "Não é fator de risco. Usada apenas para controlar nuvens na leitura dos "
+            "satélites ópticos."
+        ),
+        observacao=(
+            "Controle interno de detectabilidade; não é entregue na camada explicativa."
         ),
         papel="controle",
     ),
@@ -198,7 +201,7 @@ def tabela_html() -> str:
         "<table>",
         "  <thead>",
         "    <tr>",
-        "      <th>Indicador (nome social e chave técnica)</th>",
+        "      <th>Indicador</th>",
         "      <th>Fonte oficial e sensor</th>",
         "      <th>Unidade e resolução</th>",
         "      <th>Mecânica no território</th>",
@@ -207,16 +210,10 @@ def tabela_html() -> str:
         "  <tbody>",
     ]
     for f in FEATURES_FRENTE_A:
-        selo = (
-            ' <span class="selo-controle">controle · expurgada do SHAP</span>'
-            if f.papel == "controle"
-            else ""
-        )
         linhas.extend(
             [
                 "    <tr>",
-                f"      <td><strong>{_escapar(f.nome_social)}</strong>{selo}"
-                f"<br><code>{_escapar(f.chave)}</code></td>",
+                f"      <td><strong>{_escapar(f.nome_social)}</strong></td>",
                 f"      <td>{_escapar(f.fonte)}</td>",
                 f"      <td>{_escapar(f.unidade)}<br>{_escapar(f.resolucao)}</td>",
                 f"      <td>{_escapar(f.mecanica)}</td>",

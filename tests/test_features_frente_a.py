@@ -23,6 +23,8 @@ from ngeo.core.features_frente_a import (
     tabela_html,
     tabela_markdown,
 )
+from ngeo.core.figura_shap import render_figura
+from ngeo.core.figura_shap import substituir_bloco as substituir_figura
 
 RAIZ = Path(__file__).resolve().parents[1]
 CARD = RAIZ / "backend" / "artifacts" / "frente_a_model_card.json"
@@ -85,11 +87,31 @@ def test_docs_publica_todas_as_variaveis_do_modelo() -> None:
 
     bloco = _bloco_gerado(NOTA)
     for f in FEATURES_FRENTE_A:
-        assert f.chave in bloco, f"variável ausente na nota: {f.chave}"
-        assert f.nome_social in bloco, f"nome social ausente na nota: {f.nome_social}"
+        assert f.nome_social in bloco, f"nome ausente na nota: {f.nome_social}"
+        assert f"<code>{f.chave}</code>" not in bloco, (
+            f"chave técnica vazada na nota pública: {f.chave}"
+        )
 
 
 def test_variaveis_removidas_na_v2_nao_voltam_a_nota() -> None:
     nota = NOTA.read_text(encoding="utf-8")
     for fantasma in ("dist_concessao_m", "frac_pastagem_arbustiva"):
         assert fantasma not in nota, f"variável fora do modelo na nota: {fantasma}"
+
+
+def test_figura_6_esta_sincronizada_com_o_card() -> None:
+    texto = NOTA.read_text(encoding="utf-8")
+    esperado = substituir_figura(texto, render_figura(_card()))
+    assert esperado == texto, "Figura 6 desatualizada: rode `python scripts/gerar_figura_shap.py`"
+
+
+def test_figura_6_mostra_todas_as_variaveis_da_uc() -> None:
+    card = _card()
+    completo = card["shap"]["por_uc_completo"]["8"]
+    texto = NOTA.read_text(encoding="utf-8")
+    inicio = texto.find("GERADO:INICIO figura-shap-uc8")
+    fim = texto.find("GERADO:FIM figura-shap-uc8")
+    bloco = texto[inicio:fim]
+    assert bloco.count('class="shap-fator"') == len(completo) == 11
+    for driver in completo:
+        assert f"{driver['mean_shap']:+.3f}" in bloco, f"valor ausente: {driver['feature']}"

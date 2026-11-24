@@ -21,23 +21,33 @@ NOTA_HTML = FRONTEND / "docs.html"
 DOCS_CSS = FRONTEND / "src" / "docs.css"
 TOKENS_CSS = FRONTEND / "src" / "tokens.css"
 
-EXPLICACOES_SHAP = (
-    "Mata queimada recente acumula árvores mortas no sub-bosque",
-    "Combustível fino contínuo na borda da unidade",
-    "Ressecamento da serrapilheira nos 30 dias anteriores",
-    "Acesso e circulação humana na UC",
-    "Ar seco retira umidade da vegetação viva",
-)
-
 FONTES_SHAP = (
     "[MapBiomas Fogo]",
     "[MapBiomas]",
-    "[CHIRPS]",
-    "[OSM]",
+    "[CHIRPS Daily]",
+    "[OpenStreetMap]",
     "[ERA5-Land]",
+    "[INPE]",
+    "[MODIS LST]",
+    "[Copernicus DEM GLO-30]",
+    "[SICAR]",
+    "[DGMUC]",
+    "[MapBiomas Amazônia]",
 )
 
-VALORES_SHAP = ("+1.047", "+0.543", "+0.534", "+0.512", "+0.418")
+VALORES_SHAP = (
+    "+1.047",
+    "+0.543",
+    "+0.534",
+    "+0.512",
+    "+0.418",
+    "+0.373",
+    "+0.103",
+    "-0.041",
+    "+0.031",
+    "+0.021",
+    "-0.002",
+)
 
 
 def _ler(caminho: Path) -> str:
@@ -127,20 +137,12 @@ def test_figura_5_e_html_com_barras_e_notas() -> None:
     assert bloco.count("<li") >= 5, "notas/legendas da Figura 5 ausentes"
 
 
-def test_figura_6_grafico_em_html_e_explicacoes_fora_do_svg() -> None:
+def test_figura_6_grafico_em_html_com_todas_as_variaveis() -> None:
     bloco = _bloco_figura(6)
     assert 'class="shap-linhas"' in bloco
-    assert 'class="shap-explicacoes"' in bloco
-    assert bloco.count('class="shap-fator"') == 5
-
-    lista = re.search(r'<ul class="shap-explicacoes">.*?</ul>', bloco, re.DOTALL)
-    assert lista, "lista HTML de explicacoes ausente"
-    for texto in EXPLICACOES_SHAP:
-        assert texto in lista.group(0), f"explicacao ausente: {texto!r}"
-
-    svgs = "\n".join(re.findall(r"<svg\b.*?</svg>", bloco, re.DOTALL))
-    for texto in EXPLICACOES_SHAP:
-        assert texto not in svgs, "explicacao longa ainda dentro do SVG"
+    assert bloco.count('class="shap-fator"') == 11
+    assert bloco.count('class="shap-barra') == 11
+    assert "shap-neg" in bloco, "atenuantes precisam aparecer em azul"
 
 
 def test_figuras_html_herdam_piso_tipografico_de_13() -> None:
@@ -181,14 +183,13 @@ def test_figura_6_preserva_valores_fontes_e_cabecalho() -> None:
     for texto in (*FONTES_SHAP, *VALORES_SHAP):
         assert texto in bloco, f"texto ausente na Figura 6: {texto!r}"
     for texto in (
-        "FATORES EXPLICATIVOS DE RISCO (TreeSHAP) · APA TRIUNFO DO XINGU",
+        "FATORES EXPLICATIVOS DE RISCO · APA TRIUNFO DO XINGU",
         "Modelo Frente A v2 · retrato de 31/08/2026",
-        "5 fatores",
-        "SHAP em log-odds",
-        "Reduz risco (atenuante)",
-        "Impacto no risco de ignição (TreeSHAP)",
+        "11 variáveis do modelo",
+        "Reduz o risco │ Aumenta o risco",
     ):
         assert texto in bloco, f"texto ausente na Figura 6: {texto!r}"
+    assert "TreeSHAP" not in bloco, "jargão interno na nota pública"
 
 
 def test_figuras_1_2_3_preservam_conteudo() -> None:

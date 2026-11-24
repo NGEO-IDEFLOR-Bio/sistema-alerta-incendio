@@ -61,10 +61,12 @@ A tabela a seguir estabelece a equivalência canônica entre a nomenclatura inte
 | `dist_estradas_m` | **Proximidade de Estradas e Ramais** | metros | OpenStreetMap (Geofabrik, ODbL) | vetorial (máscara 250 m) | Distância à malha viária oficial e a ramais. Via primária de acesso e circulação humana. |
 | `dist_deter_60d_m` | **Desmatamento Recente (DETER)** | metros | INPE / TerraBrasilis (DETER-Amz) | vetorial (máscara 250 m) | Distância a alertas de corte raso nos 60 dias anteriores à referência. Mata abatida seca e passa a alimentar o fogo. |
 | `frac_sobreposicao_car` | **Sobreposição com Imóveis Rurais (CAR)** | proporção (0 a 1) | SICAR / SEMAS-PA | vetorial | Fração da célula coberta por imóveis rurais declarados no CAR; pressão de uso da terra e conflito fundiário. **Atenção:** Extrato estático do SICAR-PA (via ver-o-car-api, ~390 mil imóveis); imóveis não declarados não entram. |
-| `nuvem_fracao_30d` | **Cobertura de Nuvens** *(controle, expurgada)* | proporção (0 a 1) | MODIS / VIIRS | 1 km, diário | Controle estatístico de detectabilidade dos satélites ópticos. Não é fator ecológico e é expurgada da camada explicativa entregue ao gestor. |
+| `nuvem_fracao_30d` | **Cobertura de Nuvens** *(controle, expurgada)* | proporção (0 a 1) | MODIS / VIIRS | 1 km, diário | Não é fator de risco. Usada apenas para controlar nuvens na leitura dos satélites ópticos. **Atenção:** Controle interno de detectabilidade; não é entregue na camada explicativa. |
 <!-- GERADO:FIM dicionario-features -->
 
 > **Nota Metodológica sobre Cobertura do Solo:** O sistema **não realiza classificação espectral automatizada ad-hoc de satélite** para rotular fitofisionomias de solo em tempo real. Essa abordagem é notadamente sujeita a ruídos e falsos positivos na Amazônia. Em vez disso, o modelo consome as classes consolidadas e auditadas da **Rede MapBiomas** (série histórica validada por especialistas) agregadas para a malha territorial de 1 km.
+
+Além do top-5 usado no painel, o card v2 guarda `shap.por_uc_completo` com a média das 11 features por UC. A Figura 6 da nota pública consome esse bloco para mostrar a decomposição inteira, incluindo os fatores atenuantes que não cabem no recorte operacional do HUD.
 
 ### Visualização Oficial: SHAP Local Bar Plot
 
