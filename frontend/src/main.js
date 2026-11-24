@@ -4,6 +4,13 @@ import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&ur
 import { icone, hidratarIcones } from "./icones.js";
 import { GLOSSARIO, ROTULOS } from "./glossario.js";
 import {
+  carregarSvg,
+  sevKey,
+  sevRank,
+  svgAnelIsolado,
+  svgIconeSeveridade,
+} from "./simbolos.js";
+import {
   OPCOES_ABRANGENCIA,
   OPCOES_FONTE,
   OPCOES_ORDEM,
@@ -25,10 +32,10 @@ maplibregl.setWorkerUrl(maplibreWorkerUrl);
 const API = import.meta.env.VITE_API_URL || "/api";
 
 const SEV_META = {
-  BAIXA: { cor: "#38bdf8", ico: "◇", label: "baixa" },
-  MEDIA: { cor: "#eab308", ico: "◈", label: "media" },
-  ALTA: { cor: "#f97316", ico: "▲", label: "alta" },
-  CRITICA: { cor: "#ef4444", ico: "◆", label: "critica" },
+  BAIXA: { ico: "◇", label: "baixa" },
+  MEDIA: { ico: "◈", label: "media" },
+  ALTA: { ico: "▲", label: "alta" },
+  CRITICA: { ico: "◆", label: "critica" },
 };
 
 const TIPO_LABEL = {
@@ -81,7 +88,35 @@ function labelConf(c) {
 }
 
 function sevMeta(s) {
-  return SEV_META[String(s || "").toUpperCase()] || { cor: "#8da2c4", ico: "○", label: String(s || "-") };
+  return SEV_META[String(s || "").toUpperCase()] || { ico: "○", label: String(s || "-") };
+}
+
+function corToken(nome, fallback) {
+  const valor = getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
+  return valor || fallback;
+}
+
+/** Cores da simbologia resolvidas no tema atual (claro/escuro). */
+function coresSimbolosMapa() {
+  return {
+    baixa: corToken("--sev-baixa", "#38bdf8"),
+    media: corToken("--sev-media", "#eab308"),
+    alta: corToken("--sev-alta", "#f97316"),
+    critica: corToken("--sev-critica", "#ef4444"),
+    foco: corToken("--mapa-foco", "#f59e0b"),
+    anel: corToken("--mapa-anel", "#cbd5e1"),
+    clusterBg: corToken("--mapa-cluster-bg", "#e2e8f0"),
+    clusterFg: corToken("--mapa-cluster-fg", "#0f172a"),
+    acento: corToken("--acento", "#38bdf8"),
+  };
+}
+
+function atualizarSelecaoMapa(id) {
+  if (!mapaPronto || !map) return;
+  const filtro = ["==", ["get", "id"], id == null ? "" : String(id)];
+  for (const camada of ["alertas-selecionado-halo", "alertas-selecionado"]) {
+    if (map.getLayer(camada)) map.setFilter(camada, filtro);
+  }
 }
 
 const FAIXA_RISCO_META = {
@@ -1189,6 +1224,7 @@ function alertasToGeoJSON(items) {
           gerencia_id: a.gerencia_id || "-",
           tipo: a.tipo,
           severidade: String(a.severidade || "").toUpperCase(),
+          sev_rank: sevRank(a.severidade),
           confianca: a.confianca || "-",
           n_focos: a.n_focos || 0,
           possivel_falso_positivo: Boolean(a.possivel_falso_positivo),
@@ -1315,9 +1351,7 @@ function rotuloValidadeRisco(data) {
 function mostrarDetalheAlerta(a, opcoes = {}) {
   alertaAtivoId = a.id;
   if (window.innerWidth <= 980) abrirPainelDir();
-  if (mapaPronto && map.getLayer("alertas-selecionado")) {
-    map.setFilter("alertas-selecionado", ["==", ["get", "id"], String(a.id)]);
-  }
+  if (mapaPronto) atualizarSelecaoMapa(a.id);
   if (mapaPronto && map.getLayer("ucs-selecionada")) {
     map.setFilter("ucs-selecionada", ["==", ["get", "id"], -1]);
   }
@@ -1340,7 +1374,7 @@ function mostrarDetalheAlerta(a, opcoes = {}) {
     <div class="detalhe-grid">
       <div class="kpi">
         <div class="kpi-lbl">Severidade</div>
-        <div class="kpi-val" style="color:${m.cor}">${m.ico} ${m.label}</div>
+        <div class="kpi-val" data-sev="${sevKey(a.severidade)}">${m.ico} ${m.label}</div>
       </div>
       <div class="kpi">
         <div class="kpi-lbl">Focos</div>
@@ -1608,9 +1642,7 @@ function mostrarDetalheUc({ id, nome, gerencia }) {
   if (mapaPronto && map.getLayer("ucs-selecionada")) {
     map.setFilter("ucs-selecionada", ["==", ["get", "id"], id != null ? Number(id) : -1]);
   }
-  if (mapaPronto && map.getLayer("alertas-selecionado")) {
-    map.setFilter("alertas-selecionado", ["==", ["get", "id"], ""]);
-  }
+  if (mapaPronto) atualizarSelecaoMapa("");
   renderLista();
 
   const statusPreservada =
@@ -1686,10 +1718,10 @@ function renderLista() {
     const el = document.createElement("div");
     el.className = `alerta-item${a.id === alertaAtivoId ? " ativo" : ""}${recente ? " alerta-recente" : ""}`;
     el.dataset.alertaId = String(a.id);
-    el.style.borderLeftColor = m.cor;
+    el.dataset.sev = sevKey(a.severidade);
     el.innerHTML = `
       <div class="alerta-cab">
-        <span class="badge-sev" style="color:${m.cor}">${m.ico} ${m.label}</span>
+        <span class="badge-sev" data-sev="${sevKey(a.severidade)}">${m.ico} ${m.label}</span>
         <span class="alerta-tags">
           ${recente ? `<span class="badge-recente">recente</span>` : ""}
           ${a.tipo === "PROPAGACAO" ? `<span class="badge-propagacao">avanço previsto</span>` : ""}
@@ -1836,7 +1868,7 @@ btnZerarFiltros?.addEventListener("click", () => {
   ucSelecionadaId = null;
   if (mapaPronto) {
     if (map.getLayer("ucs-selecionada")) map.setFilter("ucs-selecionada", ["==", ["get", "id"], -1]);
-    if (map.getLayer("alertas-selecionado")) map.setFilter("alertas-selecionado", ["==", ["get", "id"], ""]);
+    atualizarSelecaoMapa("");
     if (map.getSource("propagacao")) map.getSource("propagacao").setData(emptyFC());
     if (map.getSource("dnbr")) map.getSource("dnbr").setData(emptyFC());
   }
@@ -1877,7 +1909,7 @@ playBtn.addEventListener("click", () => {
   }, 450);
 });
 
-map.on("load", () => {
+map.on("load", async () => {
   mapaPronto = true;
 
   // Enquadramento inicial no Pará  -  o instrumento nunca abre desorientado
@@ -2011,8 +2043,45 @@ map.on("load", () => {
     .catch(() => {});
 
   // Fontes nativas de focos, alertas, propagação nowcast (Frente B) e dNBR (Fase F8)
+  const CORES_MAPA = coresSimbolosMapa();
+  const TAMANHO_ICONE_ALERTA = [
+    "interpolate",
+    ["linear"],
+    ["zoom"],
+    5, [
+      "match", ["get", "severidade"],
+      "BAIXA", 0.644,
+      "MEDIA", 0.672,
+      "ALTA", 0.70,
+      "CRITICA", 0.756,
+      0.70,
+    ],
+    9, [
+      "match", ["get", "severidade"],
+      "BAIXA", 0.828,
+      "MEDIA", 0.864,
+      "ALTA", 0.90,
+      "CRITICA", 0.972,
+      0.90,
+    ],
+    13, [
+      "match", ["get", "severidade"],
+      "BAIXA", 0.966,
+      "MEDIA", 1.008,
+      "ALTA", 1.05,
+      "CRITICA", 1.134,
+      1.05,
+    ],
+  ];
   map.addSource("focos", { type: "geojson", data: emptyFC() });
-  map.addSource("alertas", { type: "geojson", data: emptyFC() });
+  map.addSource("alertas", {
+    type: "geojson",
+    data: emptyFC(),
+    cluster: true,
+    clusterRadius: 28,
+    clusterMaxZoom: 8,
+    clusterProperties: { sev_max: ["max", ["get", "sev_rank"]] },
+  });
   map.addSource("propagacao", { type: "geojson", data: emptyFC() });
   map.addSource("dnbr", { type: "geojson", data: emptyFC() });
 
@@ -2117,9 +2186,9 @@ map.on("load", () => {
     },
   });
 
-  // Incerteza posicional escalada em funcao do raio_pixel_m e zoom
+  // Incerteza posicional: anel de leitura sob o ponto de localização.
   map.addLayer({
-    id: "focos-circle",
+    id: "focos-incerteza",
     type: "circle",
     source: "focos",
     paint: {
@@ -2132,38 +2201,99 @@ map.on("load", () => {
         10, ["max", 5, ["/", ["coalesce", ["get", "raio_pixel_m"], 375], 70]],
         14, ["max", 8, ["/", ["coalesce", ["get", "raio_pixel_m"], 375], 6]],
       ],
-      "circle-color": "#fb9f3a",
-      "circle-opacity": [
-        "interpolate",
-        ["linear"],
-        ["zoom"],
-        4, 0.75,
-        8, 0.85,
-        12, 0.9
-      ],
-      "circle-stroke-color": "#f0f921",
-      "circle-stroke-width": 1,
+      "circle-color": "transparent",
+      "circle-stroke-color": CORES_MAPA.foco,
+      "circle-stroke-width": 1.2,
       "circle-stroke-opacity": [
         "interpolate",
         ["linear"],
         ["zoom"],
-        4, 0.85,
-        8, 0.95
+        4, 0,
+        8, 0.22,
+        12, 0.42,
       ],
     },
   });
 
+  // Ponto de localização do foco: contexto, sem competir com o alerta.
   map.addLayer({
-    id: "alertas-fp-ring",
+    id: "focos-circle",
+    type: "circle",
+    source: "focos",
+    paint: {
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 2.5, 7, 3.5, 10, 4.5, 14, 5.5],
+      "circle-color": CORES_MAPA.foco,
+      "circle-opacity": 0.65,
+    },
+  });
+
+  // Agrupamento de alertas: a contagem é explícita; nada é descartado.
+  map.addLayer({
+    id: "alertas-cluster",
     type: "circle",
     source: "alertas",
-    filter: ["==", ["get", "possivel_falso_positivo"], true],
+    filter: ["has", "point_count"],
     paint: {
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 10, 10, 15, 13, 20],
+      "circle-color": CORES_MAPA.clusterBg,
+      "circle-radius": ["step", ["get", "point_count"], 16, 5, 19, 15, 22],
+      "circle-stroke-color": [
+        "match",
+        ["get", "sev_max"],
+        1, CORES_MAPA.baixa,
+        2, CORES_MAPA.media,
+        3, CORES_MAPA.alta,
+        4, CORES_MAPA.critica,
+        CORES_MAPA.critica,
+      ],
+      "circle-stroke-width": 2.4,
+      "circle-opacity": 0.95,
+    },
+  });
+
+  map.addLayer({
+    id: "alertas-cluster-count",
+    type: "symbol",
+    source: "alertas",
+    filter: ["has", "point_count"],
+    layout: {
+      "text-field": ["get", "point_count_abbreviated"],
+      "text-font": ["Noto Sans Regular"],
+      "text-size": 11,
+      "text-allow-overlap": true,
+      "text-ignore-placement": true,
+    },
+    paint: { "text-color": CORES_MAPA.clusterFg },
+  });
+
+  // Sinal isolado: um anel tracejado neutro, não um segundo símbolo.
+  map.addLayer({
+    id: "alertas-fp-ring",
+    type: "symbol",
+    source: "alertas",
+    filter: [
+      "all",
+      ["==", ["get", "possivel_falso_positivo"], true],
+      ["!", ["has", "point_count"]],
+    ],
+    layout: {
+      "icon-image": "anel-isolado",
+      "icon-size": TAMANHO_ICONE_ALERTA,
+      "icon-allow-overlap": true,
+      "icon-ignore-placement": true,
+    },
+  });
+
+  map.addLayer({
+    id: "alertas-selecionado-halo",
+    type: "circle",
+    source: "alertas",
+    filter: ["==", ["get", "id"], ""],
+    paint: {
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 13, 10, 19, 13, 22],
       "circle-color": "transparent",
-      "circle-stroke-color": "#eab308",
-      "circle-stroke-width": 1.6,
-      "circle-stroke-opacity": 0.85,
+      "circle-stroke-color": corToken("--mapa-casing", "#ffffff"),
+      "circle-stroke-width": 4.4,
+      "circle-stroke-opacity": 0.9,
     },
   });
 
@@ -2173,10 +2303,10 @@ map.on("load", () => {
     source: "alertas",
     filter: ["==", ["get", "id"], ""],
     paint: {
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 13, 10, 19, 13, 25],
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 13, 10, 19, 13, 22],
       "circle-color": "transparent",
-      "circle-stroke-color": "#38bdf8",
-      "circle-stroke-width": 2.6,
+      "circle-stroke-color": CORES_MAPA.acento,
+      "circle-stroke-width": 2.2,
     },
   });
 
@@ -2184,45 +2314,42 @@ map.on("load", () => {
     id: "alertas-simbolo",
     type: "symbol",
     source: "alertas",
+    filter: ["!", ["has", "point_count"]],
     layout: {
-      "text-field": [
+      "icon-image": [
         "match",
         ["get", "severidade"],
-        "CRITICA", "◆",
-        "ALTA", "▲",
-        "MEDIA", "◈",
-        "◇",
+        "CRITICA", "sev-critica",
+        "ALTA", "sev-alta",
+        "MEDIA", "sev-media",
+        "BAIXA", "sev-baixa",
+        "sev-baixa",
       ],
-      "text-font": ["Noto Sans Regular"],
-      "text-size": [
-        "interpolate",
-        ["linear"],
-        ["zoom"],
-        5, 14,
-        9, 18,
-        13, 24
-      ],
-      "text-allow-overlap": true,
-      "text-ignore-placement": true,
-    },
-    paint: {
-      "text-color": [
-        "match",
-        ["get", "severidade"],
-        "BAIXA", SEV_META.BAIXA.cor,
-        "MEDIA", SEV_META.MEDIA.cor,
-        "ALTA", SEV_META.ALTA.cor,
-        "CRITICA", SEV_META.CRITICA.cor,
-        "#8da2c4",
-      ],
-      "text-halo-color": "#050b14",
-      "text-halo-width": 2.2,
+      "icon-size": TAMANHO_ICONE_ALERTA,
+      "icon-allow-overlap": true,
+      "icon-ignore-placement": true,
     },
   });
 
   map.on("click", (e) => {
-    const layers = ["focos-circle", "alertas-circle", "alertas-simbolo", "ucs-fill"].filter((id) => map.getLayer(id));
+    const layers = ["focos-circle", "alertas-simbolo", "ucs-fill"].filter((id) => map.getLayer(id));
     if (layers.length === 0) return;
+
+    const clusterHit = map.getLayer("alertas-cluster")
+      ? map.queryRenderedFeatures(e.point, { layers: ["alertas-cluster"] })
+      : [];
+    if (clusterHit.length > 0) {
+      const feat = clusterHit[0];
+      const clusterId = feat.properties?.cluster_id;
+      const fonte = map.getSource("alertas");
+      if (fonte && clusterId != null) {
+        fonte
+          .getClusterExpansionZoom(clusterId)
+          .then((zoom) => map.easeTo({ center: feat.geometry.coordinates, zoom }))
+          .catch(() => {});
+      }
+      return;
+    }
 
     const bbox = [
       [e.point.x - 5, e.point.y - 5],
@@ -2289,19 +2416,27 @@ map.on("load", () => {
     }
   });
 
-  ["focos-circle", "alertas-simbolo", "ucs-fill"].forEach((layer) => {
+  ["focos-circle", "alertas-simbolo", "alertas-cluster", "ucs-fill"].forEach((layer) => {
     map.on("mouseenter", layer, () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", layer, () => { map.getCanvas().style.cursor = ""; });
   });
 
+  await aplicarCoresMapa();
   atualizarMapaDados();
 });
 
 // Toggles de camadas
 const layerMap = {
   "lyr-heat": ["focos-heat"],
-  "lyr-focos": ["focos-circle"],
-  "lyr-alertas": ["alertas-simbolo", "alertas-fp-ring", "alertas-selecionado"],
+  "lyr-focos": ["focos-incerteza", "focos-circle"],
+  "lyr-alertas": [
+    "alertas-cluster",
+    "alertas-cluster-count",
+    "alertas-fp-ring",
+    "alertas-selecionado-halo",
+    "alertas-selecionado",
+    "alertas-simbolo",
+  ],
   "lyr-ucs": ["ucs-fill", "ucs-line", "ucs-selecionada"],
   "lyr-zonas": ["zonas-fill", "zonas-line"],
 };
@@ -2400,6 +2535,66 @@ function atualizarBasemap() {
   });
 }
 
+let versaoSimbolosMapa = 0;
+
+async function atualizarImagensSimbolos() {
+  if (!map || !mapaPronto) return;
+  const cores = coresSimbolosMapa();
+  const versao = ++versaoSimbolosMapa;
+  const entradas = [
+    ["sev-baixa", svgIconeSeveridade("BAIXA", cores.baixa)],
+    ["sev-media", svgIconeSeveridade("MEDIA", cores.media)],
+    ["sev-alta", svgIconeSeveridade("ALTA", cores.alta)],
+    ["sev-critica", svgIconeSeveridade("CRITICA", cores.critica)],
+    ["anel-isolado", svgAnelIsolado(cores.anel)],
+  ];
+  for (const [id, svg] of entradas) {
+    let imagem;
+    try {
+      imagem = await carregarSvg(svg);
+    } catch {
+      return;
+    }
+    if (versao !== versaoSimbolosMapa || !mapaPronto) return;
+    if (map.hasImage(id)) map.updateImage(id, imagem);
+    else map.addImage(id, imagem, { pixelRatio: 2 });
+  }
+}
+
+function expressaoCorCluster(cores) {
+  return [
+    "match",
+    ["get", "sev_max"],
+    1, cores.baixa,
+    2, cores.media,
+    3, cores.alta,
+    4, cores.critica,
+    cores.critica,
+  ];
+}
+
+async function aplicarCoresMapa() {
+  if (!map || !mapaPronto) return;
+  const c = coresSimbolosMapa();
+  if (map.getLayer("focos-incerteza")) {
+    map.setPaintProperty("focos-incerteza", "circle-stroke-color", c.foco);
+  }
+  if (map.getLayer("focos-circle")) {
+    map.setPaintProperty("focos-circle", "circle-color", c.foco);
+  }
+  if (map.getLayer("alertas-selecionado")) {
+    map.setPaintProperty("alertas-selecionado", "circle-stroke-color", c.acento);
+  }
+  if (map.getLayer("alertas-cluster")) {
+    map.setPaintProperty("alertas-cluster", "circle-color", c.clusterBg);
+    map.setPaintProperty("alertas-cluster", "circle-stroke-color", expressaoCorCluster(c));
+  }
+  if (map.getLayer("alertas-cluster-count")) {
+    map.setPaintProperty("alertas-cluster-count", "text-color", c.clusterFg);
+  }
+  await atualizarImagensSimbolos();
+}
+
 function aplicarTema(t) {
   document.documentElement.dataset.theme = t;
   const rotulo = t === "light" ? "Escuro" : "Claro";
@@ -2407,6 +2602,7 @@ function aplicarTema(t) {
   temaBtn.setAttribute("aria-label", `Alternar para tema ${t === "light" ? "escuro" : "claro"}`);
   localStorage.setItem("ngeo-tema", t);
   atualizarBasemap();
+  aplicarCoresMapa();
 }
 
 aplicarTema(initialTheme);

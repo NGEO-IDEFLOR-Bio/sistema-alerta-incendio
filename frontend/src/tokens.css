@@ -94,6 +94,13 @@
   --mapa-uc: #3b82f6;
   --mapa-zona: #14b8a6;
 
+  /* Simbologia do mapa */
+  --mapa-foco: #f59e0b;
+  --mapa-anel: #cbd5e1;
+  --mapa-cluster-bg: #e2e8f0;
+  --mapa-cluster-fg: #0f172a;
+  --mapa-casing: #ffffff;
+
   /* Severidade (sempre pareada com ícone + rótulo) */
   --sev-baixa: #38bdf8;
   --sev-media: #eab308;
@@ -161,6 +168,13 @@ html[data-theme="light"] {
   --mapa-municipio: #94a3b8;
   --mapa-uc: #2563eb;
   --mapa-zona: #0d9488;
+
+  /* Simbologia do mapa */
+  --mapa-foco: #f59e0b;
+  --mapa-anel: #475569;
+  --mapa-cluster-bg: #0f172a;
+  --mapa-cluster-fg: #ffffff;
+  --mapa-casing: #ffffff;
 
   --sev-baixa: #0369a1;
   --sev-media: #a16207;
