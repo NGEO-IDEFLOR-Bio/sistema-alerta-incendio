@@ -84,13 +84,13 @@ test("figura 6 em HTML preserva valores e explicações do TreeSHAP", async ({ p
   const fig = figura6(page);
   await expect(fig).toHaveCount(1);
   await expect(fig.locator(".shap-topo")).toBeVisible();
-  await expect(fig.locator(".shap-linha")).toHaveCount(6);
-  await expect(fig.locator(".shap-explicacoes li")).toHaveCount(6);
-  for (const valor of ["+0.537", "+0.420", "+0.380", "+0.210", "-0.180", "+0.165"]) {
+  await expect(fig.locator(".shap-linha")).toHaveCount(5);
+  await expect(fig.locator(".shap-explicacoes li")).toHaveCount(5);
+  for (const valor of ["+1.047", "+0.543", "+0.534", "+0.512", "+0.418"]) {
     await expect(fig).toContainText(valor);
   }
-  await expect(fig).toContainText("f(x) = 0.038");
-  await expect(fig).toContainText("Base = 0.0037");
+  await expect(fig).toContainText("Modelo Frente A v2");
+  await expect(fig).toContainText("retrato de 31/08/2026");
 });
 
 test("figuras 1-4 mantêm aria-label descritivo no SVG", async ({ page }) => {

@@ -159,8 +159,8 @@ FEATURES_FRENTE_A: tuple[FeatureFrenteA, ...] = (
             "uso da terra e conflito fundiário."
         ),
         observacao=(
-            "O card v2 lista a variável em `features_utilizadas` e, ao mesmo tempo, "
-            "declara a base SICAR/SEMAS indisponível em `limitacoes_declaradas`."
+            "Extrato estático do SICAR-PA (via ver-o-car-api, ~390 mil imóveis); "
+            "imóveis não declarados não entram."
         ),
     ),
     FeatureFrenteA(

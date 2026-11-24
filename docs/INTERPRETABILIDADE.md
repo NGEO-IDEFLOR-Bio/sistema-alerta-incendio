@@ -60,7 +60,7 @@ A tabela a seguir estabelece a equivalência canônica entre a nomenclatura inte
 | `dist_borda_uc_m` | **Proximidade da Borda da UC** | metros | DGMUC / IDEFLOR-Bio | vetorial | Distância ao perímetro legal da unidade. Faixas periféricas recebem pressão de queima externa oriunda da Zona de Amortecimento. |
 | `dist_estradas_m` | **Proximidade de Estradas e Ramais** | metros | OpenStreetMap (Geofabrik, ODbL) | vetorial (máscara 250 m) | Distância à malha viária oficial e a ramais. Via primária de acesso e circulação humana. |
 | `dist_deter_60d_m` | **Desmatamento Recente (DETER)** | metros | INPE / TerraBrasilis (DETER-Amz) | vetorial (máscara 250 m) | Distância a alertas de corte raso nos 60 dias anteriores à referência. Mata abatida seca e passa a alimentar o fogo. |
-| `frac_sobreposicao_car` | **Sobreposição com Imóveis Rurais (CAR)** | proporção (0 a 1) | SICAR / SEMAS-PA | vetorial | Fração da célula coberta por imóveis rurais declarados no CAR; pressão de uso da terra e conflito fundiário. **Atenção:** O card v2 lista a variável em `features_utilizadas` e, ao mesmo tempo, declara a base SICAR/SEMAS indisponível em `limitacoes_declaradas`. |
+| `frac_sobreposicao_car` | **Sobreposição com Imóveis Rurais (CAR)** | proporção (0 a 1) | SICAR / SEMAS-PA | vetorial | Fração da célula coberta por imóveis rurais declarados no CAR; pressão de uso da terra e conflito fundiário. **Atenção:** Extrato estático do SICAR-PA (via ver-o-car-api, ~390 mil imóveis); imóveis não declarados não entram. |
 | `nuvem_fracao_30d` | **Cobertura de Nuvens** *(controle, expurgada)* | proporção (0 a 1) | MODIS / VIIRS | 1 km, diário | Controle estatístico de detectabilidade dos satélites ópticos. Não é fator ecológico e é expurgada da camada explicativa entregue ao gestor. |
 <!-- GERADO:FIM dicionario-features -->
 
@@ -82,6 +82,7 @@ Quando um alerta ou uma UC é selecionado no mapa, o frontend consulta:
 
 Os valores são apresentados de forma sintética no card **Risco ignição (SHAP local)**:
 - Versão do modelo (`v1` ou `v2`) e data de referência do painel temporal.
+- **Validade do retrato**: quando `validade_ate` já passou, o card declara "validade vencida em dd/mm/aaaa" em vez de apresentar o risco como corrente.
 - Lista dos 3 a 5 fatores com maior valor absoluto de $\phi_i$, acompanhados da direção do impacto:
   - `+` (contribuição positiva: aumentou o risco de ignição).
   - `-` (contribuição negativa: reduziu o risco de ignição, ex.: chuva recente).
