@@ -39,6 +39,21 @@ const ROTAS_API = [
     re: /^\/api\/risco\/ucs\/(\d+)\/?$/,
     arquivo: (id) => `risco-uc-${id}.json`,
   },
+  {
+    chave: "propagacao",
+    re: /^\/api\/alertas\/[^/]+\/propagacao\/?$/,
+    arquivo: () => "propagacao.json",
+  },
+  {
+    chave: "dnbr",
+    re: /^\/api\/alertas\/[^/]+\/dnbr\/?$/,
+    arquivo: () => "dnbr.json",
+  },
+  {
+    chave: "entregas",
+    re: /^\/api\/alertas\/[^/]+\/entregas\/?$/,
+    arquivo: () => "entregas.json",
+  },
 ];
 
 const HOSTS_TILES = new Set(["services.arcgisonline.com", "tile.openstreetmap.org"]);

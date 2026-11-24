@@ -444,6 +444,18 @@ tbody tr:hover td {
   background: color-mix(in srgb, var(--texto) 3%, transparent);
 }
 
+.selo-controle {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--borda-forte);
+  border-radius: 999px;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  color: var(--mudo);
+  vertical-align: middle;
+}
+
 /* Em 390 px a tabela rola dentro do próprio quadro: nenhuma coluna é cortada.
    `display: block` só no recorte estreito; no papel volta a ser tabela. */
 @media (max-width: 720px) {

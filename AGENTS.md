@@ -40,6 +40,7 @@ sistema_alerta_incendio/
 
 ```bash
 # backend
+python scripts/gerar_docs_features.py --check
 python -m pytest -q
 ruff check . && ruff format --check .
 

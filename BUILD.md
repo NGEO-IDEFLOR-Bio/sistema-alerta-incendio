@@ -57,6 +57,7 @@ referência (`data/`, `../visualizador/data/`) **não** são montados no contain
 
 ```powershell
 # backend e raiz do repo (pytest + ruff)
+.\.venv\Scripts\python.exe scripts\gerar_docs_features.py --check
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\ruff.exe check .
 .\.venv\Scripts\ruff.exe format --check .

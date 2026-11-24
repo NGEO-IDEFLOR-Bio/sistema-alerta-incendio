@@ -1,0 +1,5 @@
+{
+  "geojson": { "type": "FeatureCollection", "features": [] },
+  "horizontes": [],
+  "vento": { "velocidade_ms": 3.5, "azimute_propagacao_deg": 270 }
+}

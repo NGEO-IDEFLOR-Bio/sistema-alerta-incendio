@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -13,7 +14,15 @@ from ngeo.services.frente_a import (
     carregar_model_card,
     classificar_faixa_risco,
     obter_drivers_uc,
+    status_validade,
 )
+
+
+def test_status_validade_do_retrato() -> None:
+    assert status_validade("2026-09-30", hoje=date(2026, 9, 30)) == "vigente"
+    assert status_validade("2026-09-30", hoje=date(2026, 10, 1)) == "vencido"
+    assert status_validade(None) == "sem_validade"
+    assert status_validade("data-invalida") == "sem_validade"
 
 
 def test_classificar_e_avaliar_risco_uc() -> None:
@@ -56,11 +65,13 @@ def test_model_card_e_endpoints_risco() -> None:
     assert len(drv["top_drivers"]) > 0
     assert drv["faixa_atual"] in {"baixo", "medio", "alto", "critico"}
     assert drv["score"] is not None
+    assert drv["validade_status"] in {"vigente", "vencido", "sem_validade"}
 
     client = TestClient(create_app())
     r_mod = client.get("/api/risco/modelo")
     assert r_mod.status_code == 200
     assert r_mod.json()["versao"] == versao
+    assert r_mod.json()["validade_status"] in {"vigente", "vencido", "sem_validade"}
 
     r_uc = client.get("/api/risco/ucs/1")
     assert r_uc.status_code == 200
@@ -68,6 +79,7 @@ def test_model_card_e_endpoints_risco() -> None:
     assert res_uc["uc_id"] == 1
     assert res_uc["faixa_atual"] in {"baixo", "medio", "alto", "critico"}
     assert res_uc["score"] is not None
+    assert res_uc["validade_status"] in {"vigente", "vencido", "sem_validade"}
 
 
 def test_renderizar_alerta_com_shap_drivers() -> None:

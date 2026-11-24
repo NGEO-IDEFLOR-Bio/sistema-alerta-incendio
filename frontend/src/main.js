@@ -1292,6 +1292,26 @@ function formatarShapRows(drivers) {
     .join("");
 }
 
+function rotuloValidadeRisco(data) {
+  const ate = data?.validade_ate;
+  if (!ate) return "";
+  const isoAte = String(ate).slice(0, 10);
+  const formatar = (iso) => {
+    const [ano, mes, dia] = String(iso).slice(0, 10).split("-");
+    return dia && mes && ano ? `${dia}/${mes}/${ano}` : String(iso);
+  };
+  const [ano, mes, dia] = isoAte.split("-").map(Number);
+  const fimDoDia = new Date(ano, (mes || 1) - 1, dia || 1, 23, 59, 59);
+  const vencido =
+    data?.validade_status != null
+      ? data.validade_status === "vencido"
+      : Date.now() > fimDoDia.getTime();
+  const referencia = data?.ref_date ? `Retrato de ${formatar(data.ref_date)}` : "Retrato do modelo";
+  return vencido
+    ? `<div class="risco-validade vencida">${referencia} · validade vencida em ${formatar(isoAte)}</div>`
+    : `<div class="risco-validade">${referencia} · válido até ${formatar(isoAte)}</div>`;
+}
+
 function mostrarDetalheAlerta(a, opcoes = {}) {
   alertaAtivoId = a.id;
   if (window.innerWidth <= 980) abrirPainelDir();
@@ -1373,7 +1393,8 @@ function mostrarDetalheAlerta(a, opcoes = {}) {
           return;
         }
         shapBox.innerHTML =
-          `<div class="serie-titulo">Risco ignição (SHAP · ${data.versao_modelo ?? "v1"} · ${data.ref_date ?? "-"})</div>` +
+          `<div class="serie-titulo">Risco ignição (SHAP · ${data.versao_modelo ?? "v1"})</div>` +
+          rotuloValidadeRisco(data) +
           formatarShapRows(drivers);
       })
       .catch(() => {
@@ -1632,11 +1653,11 @@ function mostrarDetalheUc({ id, nome, gerencia }) {
     const titulo = `<div class="serie-titulo">Risco ignição preventivo (SHAP local)</div>`;
     if (drivers.length === 0) {
       box.innerHTML =
-        titulo + faixaHtml +
+        titulo + faixaHtml + rotuloValidadeRisco(data) +
         `<div class="vazio">perfil preventivo não modelado para esta unidade</div>`;
       return;
     }
-    box.innerHTML = titulo + faixaHtml + formatarShapRows(drivers);
+    box.innerHTML = titulo + faixaHtml + rotuloValidadeRisco(data) + formatarShapRows(drivers);
   };
 
   fetch(`${API}/risco/ucs/${id}`)

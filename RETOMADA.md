@@ -478,6 +478,28 @@ reais coletados. Ver `DEPLOY.md` §17 para o mapa do que está instalado.
 - [x] Verificação: `pytest` 147/147, `ruff check/format`, `npm run lint`, `npm test` (14/14),
       `npm run build` e `npm run test:e2e` (66 passed / 9 skipped).
 
+### T24 - Dicionário canônico de variáveis e validade do retrato (24/11/2026) - concluído
+- [x] `backend/src/ngeo/core/features_frente_a.py`: fonte única das 11 variáveis do modelo
+      mais `nuvem_fracao_30d` (controle), com nome social, fonte, unidade, resolução, mecânica
+      e observação declarada.
+- [x] `scripts/gerar_docs_features.py`: gera as tabelas entre os marcadores
+      `dicionario-features` na nota pública e em `docs/INTERPRETABILIDADE.md`; `--check`
+      reprova quando o arquivo diverge.
+- [x] Nota §7 e dicionário técnico §4 passam a listar **todas** as variáveis (antes: 8 da v1);
+      a seção §7 não mantém mais uma lista paralela das quatro features novas.
+- [x] `tests/test_features_frente_a.py` (6 testes): paridade com o card, nuisance única,
+      metadados completos, blocos sincronizados com o gerador, cobertura pública e ausência
+      das variáveis removidas na v2 (`dist_concessao_m`, `frac_pastagem_arbustiva`).
+- [x] `status_validade()` em `services/frente_a.py` e `validade_status` em `/api/risco/modelo`
+      e `/api/risco/ucs/{id}`; o HUD mostra "Retrato de 31/08/2026 · validade vencida em
+      30/09/2026" em vez de exibir risco vencido como corrente.
+- [ ] Figura 6 continua ilustrativa (rótulo v1, barra de concessões) — issue #54; trocar pelo
+      top-5 real da UC 8 quando o card expuser os valores por feature.
+- [ ] Summary plot (beeswarm) global — issue #56; o card só tem top-5 agregado, falta exportar
+      a amostra SHAP por célula do `ml-fire-alert`.
+- [x] Verificação: `pytest` 154/154, `ruff check/format`, `npm run lint`, `npm test`,
+      `npm run build` e `npm run test:e2e` (69 passed / 9 skipped).
+
 ### Bloqueadores / pendências não-operacionais
 - [x] #07  -  termos de uso/atribuição por fonte (INPE / MapBiomas verificados em 16/11/2026; `GET /api/fontes`, painel e Ficha `.txt`)
 - [x] #27  -  contrato do alerta sem texto instrutivo e sem `ref_plano` validado

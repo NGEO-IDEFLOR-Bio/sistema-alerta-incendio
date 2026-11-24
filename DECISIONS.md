@@ -597,3 +597,26 @@ MapBiomas Fire Collection.
 **Por quê:** a auditoria de 20/11/2026 (`docs/AUDITORIA_DESIGN.md`) encontrou duas identidades paralelas no mesmo repo, tipografia declarada mas nunca carregada e HUD com texto de 9-11 px. Em rede institucional, a mesma fonte e a mesma paleta precisam existir em qualquer máquina, sem CDN.
 
 **Implica:** `docs.html` passou para `frontend/docs.html` + `frontend/src/docs.css`; `vite.config.js` tem duas entradas; o build publica `/docs.html` normalmente. Fontes adicionam ~600 KB ao artefato. Texto de UI tem piso de 12 px; a nota usa 16 px/74 ch sem `justify`. Qualquer novo token entra em `tokens.css`, nunca em CSS de página. O sistema de marca está descrito em `docs/DESIGN.md`.
+
+## D-020  -  Dicionário de features da Frente A é a fonte única da documentação
+
+**Data:** 24/11/2026 - **Status:** vigente
+
+**O quê:** as variáveis da Frente A passam a ser descritas **uma vez**, em
+`backend/src/ngeo/core/features_frente_a.py` (chave técnica, nome social, fonte, unidade,
+resolução, mecânica e papel). As tabelas da nota pública (`frontend/docs.html` §7) e do
+dicionário técnico (`docs/INTERPRETABILIDADE.md` §4) são **geradas** a partir dele por
+`scripts/gerar_docs_features.py`, entre marcadores `dicionario-features`. Um teste de paridade
+compara o dicionário ao `frente_a_model_card.json` e reprova a build se a tabela publicada
+divergir do gerador.
+
+**Por quê:** a v2 trocou duas variáveis e acrescentou quatro, mas a nota continuou listando as
+oito da v1 e ainda citava `dist_concessao_m`; a documentação técnica ganhou uma segunda tabela
+parcial em vez de corrigir a principal. Sem uma fonte única e um conferente automático, cada
+versão do modelo volta a divergir da prosa.
+
+**Implica:** mudar o conjunto de features exige atualizar o dicionário e rodar o gerador no
+mesmo commit; `python scripts/gerar_docs_features.py --check` entra na verificação. A variável
+de controle (`nuvem_fracao_30d`) é publicada com o selo de expurgada, não omitida. O card
+continua sendo a autoridade sobre **quais** features existem; o dicionário é a autoridade sobre
+**como** cada uma é descrita. Divergência entre os dois é erro de build, não escolha editorial.

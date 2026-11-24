@@ -798,61 +798,102 @@
           </figcaption>
         </figure>
 
-        <h3>Dicionário dos Indicadores Territoriais da Frente A</h3>
+        <h3 id="sec-7-variaveis">Dicionário dos Indicadores Territoriais da Frente A</h3>
         <p style="margin-bottom: 12px; font-size: 13px; color: var(--mudo);">
-          Para assegurar transparência e evitar extrapolações indevidas, o sistema <strong>não realiza classificação automatizada ad-hoc de cobertura do solo</strong>. Utiliza-se exclusivamente as séries históricas validadas da rede MapBiomas e bases oficiais de gestão ambiental (SEMAS, DGMUC, NASA, ECMWF e CHIRPS).
+          A tabela cobre as <strong>11 variáveis que entram no modelo</strong> e a variável de
+          controle expurgada da camada explicativa. O painel exibe, por UC, apenas os
+          <strong>cinco fatores de maior magnitude</strong> (|&phi;|) naquela data. A Figura 6,
+          acima, é um <strong>exemplo de leitura</strong> do gráfico; a composição vigente do
+          modelo é a desta tabela. O sistema <strong>não realiza classificação automatizada ad-hoc de
+          cobertura do solo</strong>: usa as séries históricas validadas da rede MapBiomas e bases
+          oficiais de gestão ambiental (SEMAS, DGMUC, INPE, NASA, ECMWF e CHIRPS).
         </p>
-        <table>
-          <thead>
-            <tr>
-              <th>Indicador Territorial (Nome Operacional)</th>
-              <th>Fonte Oficial & Sensor</th>
-              <th>Dinâmica e Significado no Território Paraense</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Proximidade de Concessões Florestais</strong></td>
-              <td>SEMAS-PA / IDEFLOR-Bio (Cadastro Vetorial)</td>
-              <td>Distância euclidiana a polígonos de concessões florestais e contratos de transição. Reflete vias de acesso madeireiro, pátios de estocagem e histórico de circulação antrópica nas bordas de manejo.</td>
-            </tr>
-            <tr>
-              <td><strong>Proximidade da Borda da UC</strong></td>
-              <td>DGMUC / IDEFLOR-Bio (Limites Oficiais)</td>
-              <td>Distância ao perímetro legal da unidade. Faixas periféricas sofrem pressão contínua de queimadas com origem externa na Zona de Amortecimento.</td>
-            </tr>
-            <tr>
-              <td><strong>Déficit de Chuva (30 dias)</strong></td>
-              <td>CHIRPS Daily (UCSB / 5 km)</td>
-              <td>Escassez acumulada de precipitação no último mês combinando satélite e pluviometria. Causa a dessecação severa da serrapilheira florestal no solo.</td>
-            </tr>
-            <tr>
-              <td><strong>Secura do Ar (Déficit de Pressão de Vapor)</strong></td>
-              <td>ERA5-Land (ECMWF / 9 km)</td>
-              <td>Déficit de Pressão de Vapor (VPD) atmosférico. Ar excessivamente seco extrai umidade da vegetação viva e acelera a taxa de alastramento do fogo.</td>
-            </tr>
-            <tr>
-              <td><strong>Temperatura da Superfície</strong></td>
-              <td>MODIS Terra/Aqua LST (MOD11A1 / 1 km)</td>
-              <td>Temperatura diurna da superfície da vegetação (Land Surface Temperature). Anomalias térmicas indicam estresse hídrico severo das copas florestais.</td>
-            </tr>
-            <tr>
-              <td><strong>Cobertura Florestal Nativa</strong></td>
-              <td>MapBiomas Amazônia (Coleção Oficial / 30 m)</td>
-              <td>Proporção de cobertura por formação florestal densa. Atua como escudo protetor (fator atenuante), mantendo a umidade do microclima interno.</td>
-            </tr>
-            <tr>
-              <td><strong>Declividade do Terreno</strong></td>
-              <td>Copernicus DEM GLO-30 (ESA / 30 m)</td>
-              <td>Grau de inclinação do relevo via radar interferométrico. Encostas aceleram a subida das chamas por pré-aquecimento convectivo.</td>
-            </tr>
-            <tr>
-              <td><strong>Pastagem e Vegetação Arbustiva</strong></td>
-              <td>MapBiomas Amazônia (Coleção Oficial / 30 m)</td>
-              <td>Classes consolidadas de gramíneas e formações arbustivas abertas: combustível fino com rápida ignição e propagação.</td>
-            </tr>
-          </tbody>
-        </table>
+        <!-- GERADO:INICIO dicionario-features -->
+<table>
+  <thead>
+    <tr>
+      <th>Indicador (nome social e chave técnica)</th>
+      <th>Fonte oficial e sensor</th>
+      <th>Unidade e resolução</th>
+      <th>Mecânica no território</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Déficit de Chuva</strong><br><code>chuva_30d_mm</code></td>
+      <td>CHIRPS Daily (UCSB)</td>
+      <td>mm (acumulado em 30 dias)<br>5 km, diário</td>
+      <td>Precipitação acumulada nos 30 dias anteriores. O déficit resseca a serrapilheira e amplia a combustibilidade.</td>
+    </tr>
+    <tr>
+      <td><strong>Secura do Ar (VPD)</strong><br><code>vpd_kpa</code></td>
+      <td>ERA5-Land (ECMWF)</td>
+      <td>kPa<br>9 km, horário</td>
+      <td>Déficit de pressão de vapor d'água. Ar seco retira umidade da vegetação viva e acelera a propagação do fogo.</td>
+    </tr>
+    <tr>
+      <td><strong>Temperatura da Superfície</strong><br><code>lst_dia_c</code></td>
+      <td>MODIS LST (MOD11A1)</td>
+      <td>°C<br>1 km, diário</td>
+      <td>Pico térmico diurno da superfície (Land Surface Temperature). Anomalia indica estresse hídrico das copas florestais.</td>
+    </tr>
+    <tr>
+      <td><strong>Cobertura Florestal Nativa</strong><br><code>frac_floresta</code></td>
+      <td>MapBiomas Amazônia</td>
+      <td>proporção (0 a 1)<br>30 m</td>
+      <td>Fração de dossel florestal contínuo. Atua como fator atenuante ao manter a umidade do sub-bosque.</td>
+    </tr>
+    <tr>
+      <td><strong>Proximidade de Pastagem</strong><br><code>dist_pastagem_m</code></td>
+      <td>MapBiomas, Coleção 11, classe 15</td>
+      <td>metros<br>30 m (máscara 250 m)</td>
+      <td>Distância à borda de pastagem consolidada: combustível fino contínuo, de ignição e propagação rápidas.</td>
+    </tr>
+    <tr>
+      <td><strong>Tempo desde a Última Queima</strong><br><code>tempo_desde_fogo_anos</code></td>
+      <td>MapBiomas Fogo, Coleção 5</td>
+      <td>anos<br>30 m (agregado a 1 km)</td>
+      <td>Anos desde a última cicatriz de queima; 40 indica ausência de queima na série de 1985 a 2025. Mata queimada recente acumula combustível morto.</td>
+    </tr>
+    <tr>
+      <td><strong>Declividade do Terreno</strong><br><code>declividade_deg</code></td>
+      <td>Copernicus DEM GLO-30 (ESA)</td>
+      <td>graus<br>30 m</td>
+      <td>Inclinação do relevo. Encostas favorecem o pré-aquecimento convectivo e a subida do fogo.</td>
+    </tr>
+    <tr>
+      <td><strong>Proximidade da Borda da UC</strong><br><code>dist_borda_uc_m</code></td>
+      <td>DGMUC / IDEFLOR-Bio</td>
+      <td>metros<br>vetorial</td>
+      <td>Distância ao perímetro legal da unidade. Faixas periféricas recebem pressão de queima externa oriunda da Zona de Amortecimento.</td>
+    </tr>
+    <tr>
+      <td><strong>Proximidade de Estradas e Ramais</strong><br><code>dist_estradas_m</code></td>
+      <td>OpenStreetMap (Geofabrik, ODbL)</td>
+      <td>metros<br>vetorial (máscara 250 m)</td>
+      <td>Distância à malha viária oficial e a ramais. Via primária de acesso e circulação humana.</td>
+    </tr>
+    <tr>
+      <td><strong>Desmatamento Recente (DETER)</strong><br><code>dist_deter_60d_m</code></td>
+      <td>INPE / TerraBrasilis (DETER-Amz)</td>
+      <td>metros<br>vetorial (máscara 250 m)</td>
+      <td>Distância a alertas de corte raso nos 60 dias anteriores à referência. Mata abatida seca e passa a alimentar o fogo.</td>
+    </tr>
+    <tr>
+      <td><strong>Sobreposição com Imóveis Rurais (CAR)</strong><br><code>frac_sobreposicao_car</code></td>
+      <td>SICAR / SEMAS-PA</td>
+      <td>proporção (0 a 1)<br>vetorial</td>
+      <td>Fração da célula coberta por imóveis rurais declarados no CAR; pressão de uso da terra e conflito fundiário.</td>
+    </tr>
+    <tr>
+      <td><strong>Cobertura de Nuvens</strong> <span class="selo-controle">controle · expurgada do SHAP</span><br><code>nuvem_fracao_30d</code></td>
+      <td>MODIS / VIIRS</td>
+      <td>proporção (0 a 1)<br>1 km, diário</td>
+      <td>Controle estatístico de detectabilidade dos satélites ópticos. Não é fator ecológico e é expurgada da camada explicativa entregue ao gestor.</td>
+    </tr>
+  </tbody>
+</table>
+<!-- GERADO:FIM dicionario-features -->
 
         <div class="note">
           <strong>Salvaguarda Metodológica (Expurgo de Ruído Observacional):</strong> No treinamento do modelo, a fração de nuvens (<code>nuvem_fracao_30d</code>) é usada internamente para neutralizar o viés de observação dos satélites ópticos. Por ser uma <em>nuisance feature</em> (ruído de observação sem nexo ecológico no solo), ela é <strong>expurgada da camada explicativa entregue ao gestor</strong>.

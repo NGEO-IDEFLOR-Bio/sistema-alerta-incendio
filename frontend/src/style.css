@@ -898,6 +898,18 @@ body {
   font-size: var(--fs-xs);
 }
 
+.risco-validade {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  color: var(--mudo);
+  line-height: 1.35;
+}
+
+.risco-validade.vencida {
+  color: var(--sev-alta);
+}
+
 /* Fila de alertas */
 .alerta-item {
   padding: 8px 10px;
