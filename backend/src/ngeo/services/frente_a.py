@@ -7,10 +7,22 @@ Consome o artefato versionado ``model_card.json`` produzido pelo repositório
 from __future__ import annotations
 
 import json
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 from ngeo.services.rules import deve_disparar_risco_alto
+
+
+def status_validade(validade_ate: str | None, hoje: date | None = None) -> str:
+    """Situação do retrato de risco: ``vigente``, ``vencido`` ou ``sem_validade``."""
+    if not validade_ate:
+        return "sem_validade"
+    try:
+        limite = date.fromisoformat(str(validade_ate)[:10])
+    except ValueError:
+        return "sem_validade"
+    return "vencido" if (hoje or date.today()) > limite else "vigente"
 
 
 def carregar_model_card(path: Path) -> dict[str, Any] | None:
@@ -63,6 +75,7 @@ def obter_resumo_frente_a(card: dict[str, Any]) -> dict[str, Any]:
         "alvo": card.get("alvo"),
         "ref_date": card.get("ref_date"),
         "validade_ate": card.get("validade_ate"),
+        "validade_status": status_validade(card.get("validade_ate")),
         "dataset": card.get("dataset"),
         "metricas": card.get("metricas") or card.get("metricas_validacao"),
         "global_top_shap": (card.get("shap") or {}).get("global_top", []),
@@ -93,6 +106,7 @@ def obter_drivers_uc(card: dict[str, Any], uc_id: int) -> dict[str, Any]:
         "versao_modelo": card.get("versao") or card.get("versao_modelo"),
         "ref_date": card.get("ref_date"),
         "validade_ate": card.get("validade_ate"),
+        "validade_status": status_validade(card.get("validade_ate")),
         "score": score,
         "faixa_atual": faixa_atual,
         "top_drivers": entry.get("top_drivers", []),

@@ -4,5 +4,8 @@
   "versao_modelo": "v2-t20-fixture",
   "score": null,
   "faixa_atual": null,
+  "ref_date": "2026-08-31",
+  "validade_ate": "2026-09-30",
+  "validade_status": "vencido",
   "top_drivers": []
 }

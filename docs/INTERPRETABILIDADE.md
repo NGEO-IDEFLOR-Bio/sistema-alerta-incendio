@@ -1,7 +1,8 @@
 # Interpretabilidade do Modelo de Risco de Ignição (Frente A)
 
 > Documento técnico de referência do Núcleo de Geotecnologias (NGEO / IDEFLOR-Bio).
-> Modelo de referência: `model_v1.joblib` (`artifacts/model_card.json`).
+> Modelo de referência: `model_v2.joblib` (`backend/artifacts/frente_a_model_card.json`,
+> ref. 31/08/2026).
 
 ---
 
@@ -44,19 +45,24 @@ O gestor da UC recebe apenas as variáveis com significado físico e ecológico 
 
 Para garantir que os gestores regionais e fiscais ambientais (que não possuem formação em ciência de dados ou física de sensores) compreendam de imediato a causa de uma elevação de risco, a camada de apresentação do sistema (painel HUD e documentação online) traduz as variáveis de código para **"Nomes Sociais"** autoexplicativos.
 
-A tabela a seguir estabelece a equivalência canônica entre a nomenclatura interna do código/banco e os nomes acessíveis ao usuário:
+A tabela a seguir estabelece a equivalência canônica entre a nomenclatura interna do código/banco e os nomes acessíveis ao usuário. Ela é **gerada** a partir de `backend/src/ngeo/core/features_frente_a.py` e coberta por teste de paridade com o model card.
 
-| Variável Técnica (`feature`) | Nome Social ("Family Friendly") | Unidade | Sensor / Fonte | Resolução | Dinâmica de Risco e Significado Territorial no Pará |
+<!-- GERADO:INICIO dicionario-features -->
+| Variável Técnica (`feature`) | Nome Social | Unidade | Fonte / Sensor | Resolução | Mecânica |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `chuva_30d_mm` | **Déficit de Chuva** | mm (acumulado) | CHIRPS Daily (UCSB) | 5 km diário | Déficit severo de precipitação nos 30 dias anteriores (satélite + pluviômetros). Causa dessecação profunda da serrapilheira na mata e amplia a combustibilidade. |
-| `dist_concessao_m` | **Proximidade de Concessões Florestais** | metros | SEMAS-PA / IDEFLOR-Bio | Vetorial | Distância euclidiana a polígonos oficiais de concessões florestais e contratos de manejo. Correlaciona-se com maior circulação humana, estradas de arraste e pressão nas bordas. |
-| `lst_dia_c` | **Temperatura da Superfície** | °C | MODIS LST (MOD11A1) | 1 km diário | Pico térmico da superfície diurna (Land Surface Temperature). Anomalias térmicas expressam estresse hídrico severo das copas florestais. |
-| `dist_borda_uc_m` | **Proximidade da Borda da UC** | metros | DGMUC / IDEFLOR-Bio | Vetorial | Distância ao perímetro oficial da unidade. Faixas periféricas sofrem efeito de borda e pressão de fogo oriunda da Zona de Amortecimento. |
-| `frac_floresta` | **Cobertura Florestal Nativa** | % / proporção | MapBiomas Amazônia | 30 m | Percentual de cobertura por dossel florestal contínuo. Atua como escudo microclimático e amortecedor de umidade interna (**fator atenuante, SHAP negativo**). |
-| `vpd_kpa` | **Secura do Ar (VPD)** | kPa | ERA5-Land (ECMWF) | 9 km horário | Déficit de Pressão de Vapor d'água na atmosfera. Ar atmosférico seco extrai rapidamente a umidade da vegetação viva e acelera a taxa de alastramento. |
-| `declividade_deg` | **Declividade do Terreno** | graus | Copernicus GLO-30 | 30 m | Inclinação do relevo via radar interferométrico. Encostas aceleram a subida do fogo por pré-aquecimento convectivo. |
-| `frac_pastagem_arbustiva` | **Pastagem / Vegetação Arbustiva** | proporção | MapBiomas Amazônia | 30 m | Proporção de gramíneas e vegetação secundária: combustível fino com altíssima inflamabilidade e velocidade de queima imediata. |
-| `nuvem_fracao_30d` | *(Nuisance feature - expurgada)* | proporção | MODIS / VIIRS | 1 km diário | Controle estatístico de detectabilidade dos satélites. **Não é exibida ao usuário** por não constituir fator ecológico de risco de solo. |
+| `chuva_30d_mm` | **Déficit de Chuva** | mm (acumulado em 30 dias) | CHIRPS Daily (UCSB) | 5 km, diário | Precipitação acumulada nos 30 dias anteriores. O déficit resseca a serrapilheira e amplia a combustibilidade. |
+| `vpd_kpa` | **Secura do Ar (VPD)** | kPa | ERA5-Land (ECMWF) | 9 km, horário | Déficit de pressão de vapor d'água. Ar seco retira umidade da vegetação viva e acelera a propagação do fogo. |
+| `lst_dia_c` | **Temperatura da Superfície** | °C | MODIS LST (MOD11A1) | 1 km, diário | Pico térmico diurno da superfície (Land Surface Temperature). Anomalia indica estresse hídrico das copas florestais. |
+| `frac_floresta` | **Cobertura Florestal Nativa** | proporção (0 a 1) | MapBiomas Amazônia | 30 m | Fração de dossel florestal contínuo. Atua como fator atenuante ao manter a umidade do sub-bosque. |
+| `dist_pastagem_m` | **Proximidade de Pastagem** | metros | MapBiomas, Coleção 11, classe 15 | 30 m (máscara 250 m) | Distância à borda de pastagem consolidada: combustível fino contínuo, de ignição e propagação rápidas. |
+| `tempo_desde_fogo_anos` | **Tempo desde a Última Queima** | anos | MapBiomas Fogo, Coleção 5 | 30 m (agregado a 1 km) | Anos desde a última cicatriz de queima; 40 indica ausência de queima na série de 1985 a 2025. Mata queimada recente acumula combustível morto. |
+| `declividade_deg` | **Declividade do Terreno** | graus | Copernicus DEM GLO-30 (ESA) | 30 m | Inclinação do relevo. Encostas favorecem o pré-aquecimento convectivo e a subida do fogo. |
+| `dist_borda_uc_m` | **Proximidade da Borda da UC** | metros | DGMUC / IDEFLOR-Bio | vetorial | Distância ao perímetro legal da unidade. Faixas periféricas recebem pressão de queima externa oriunda da Zona de Amortecimento. |
+| `dist_estradas_m` | **Proximidade de Estradas e Ramais** | metros | OpenStreetMap (Geofabrik, ODbL) | vetorial (máscara 250 m) | Distância à malha viária oficial e a ramais. Via primária de acesso e circulação humana. |
+| `dist_deter_60d_m` | **Desmatamento Recente (DETER)** | metros | INPE / TerraBrasilis (DETER-Amz) | vetorial (máscara 250 m) | Distância a alertas de corte raso nos 60 dias anteriores à referência. Mata abatida seca e passa a alimentar o fogo. |
+| `frac_sobreposicao_car` | **Sobreposição com Imóveis Rurais (CAR)** | proporção (0 a 1) | SICAR / SEMAS-PA | vetorial | Fração da célula coberta por imóveis rurais declarados no CAR; pressão de uso da terra e conflito fundiário. **Atenção:** O card v2 lista a variável em `features_utilizadas` e, ao mesmo tempo, declara a base SICAR/SEMAS indisponível em `limitacoes_declaradas`. |
+| `nuvem_fracao_30d` | **Cobertura de Nuvens** *(controle, expurgada)* | proporção (0 a 1) | MODIS / VIIRS | 1 km, diário | Controle estatístico de detectabilidade dos satélites ópticos. Não é fator ecológico e é expurgada da camada explicativa entregue ao gestor. |
+<!-- GERADO:FIM dicionario-features -->
 
 > **Nota Metodológica sobre Cobertura do Solo:** O sistema **não realiza classificação espectral automatizada ad-hoc de satélite** para rotular fitofisionomias de solo em tempo real. Essa abordagem é notadamente sujeita a ruídos e falsos positivos na Amazônia. Em vez disso, o modelo consome as classes consolidadas e auditadas da **Rede MapBiomas** (série histórica validada por especialistas) agregadas para a malha territorial de 1 km.
 
@@ -101,14 +107,7 @@ Resultado v2 (5 folds, 1.154.428 células, 1.962 positivos, prevalência 0,17%, 
 
 ## 7. Variáveis da v2 (DETER, pastagem, estradas e histórico de fogo)
 
-A v2 substitui aproximações indiretas (`dist_concessao_m`, `dist_contrato_transicao_m`) por vetores diretos de ignição e combustível. O contrato de features é o da Seção 4 do plano da Frente A v2.
-
-| Variável Técnica (`feature`) | Nome Social | Unidade | Fonte | Resolução | Mecânica |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `dist_deter_60d_m` | **Desmatamento Recente (DETER)** | metros | INPE / TerraBrasilis (DETER-Amz) | vetorial (máscara 250 m) | Distância ao corte raso detectado nos 60 dias anteriores à referência. |
-| `dist_pastagem_m` | **Proximidade de Pastagem** | metros | MapBiomas Coleção 11, classe 15 | 30 m (máscara 250 m) | Distância à borda de pastagem consolidada: combustível fino contínuo. |
-| `dist_estradas_m` | **Proximidade de Estradas e Ramais** | metros | OpenStreetMap (extrato Geofabrik, ODbL) | vetorial (máscara 250 m) | Distância à malha oficial e a ramais (`track`, `unclassified`). |
-| `tempo_desde_fogo_anos` | **Tempo desde a Última Queima** | anos | MapBiomas Fogo Coleção 5 | 30 m (agregado 1 km) | Anos desde a última cicatriz de queima; 40 = sem queima na série 1985–2025. |
+A v2 substitui aproximações indiretas (`dist_concessao_m`, `dist_contrato_transicao_m`) por vetores diretos de ignição e combustível. As quatro variáveis novas (`dist_deter_60d_m`, `dist_pastagem_m`, `dist_estradas_m`, `tempo_desde_fogo_anos`) estão descritas na tabela canônica do §4, junto com as demais — não há lista paralela.
 
 Variáveis auxiliares calculadas e mantidas no painel, fora do contrato do card: `area_deter_3km_ha` (soma de área DETER em raio de 3 km), `frac_pastagem` (fração da célula) e `frac_sobreposicao_car` (ausente: SICAR/SEMAS não acessível — declarada, não imputada).
 

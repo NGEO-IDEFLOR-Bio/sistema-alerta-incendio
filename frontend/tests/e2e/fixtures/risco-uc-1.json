@@ -4,9 +4,12 @@
   "versao_modelo": "v2-t20-fixture",
   "score": 0.038,
   "faixa_atual": "alto",
+  "ref_date": "2026-08-31",
+  "validade_ate": "2026-09-30",
+  "validade_status": "vencido",
   "top_drivers": [
     { "feature": "chuva_30d_mm", "mean_shap": 0.537 },
-    { "feature": "dist_concessao_m", "mean_shap": 0.42 },
+    { "feature": "dist_pastagem_m", "mean_shap": 0.42 },
     { "feature": "lst_dia_c", "mean_shap": 0.38 },
     { "feature": "frac_sobreposicao_car", "mean_shap": 0.165 }
   ]

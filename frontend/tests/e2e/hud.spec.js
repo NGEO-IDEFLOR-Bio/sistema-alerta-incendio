@@ -326,3 +326,13 @@ test("tema persiste em localStorage e troca a base do mapa", async ({ page }, te
   await page.selectOption("#basemap", "satelite");
   expect(await page.evaluate(() => window.__ngeoTeste.baseVisivel())).toEqual(["basemap-satelite"]);
 });
+
+test("risco SHAP mostra a validade vencida do retrato", async ({ page }, testInfo) => {
+  await prepararHud(page, { tema: temaDoProjeto(testInfo) });
+
+  await page.locator('.alerta-item[data-alerta-id="a1"]').click();
+  const validade = page.locator("#risco-shap-box .risco-validade");
+  await expect(validade).toHaveClass(/vencida/);
+  await expect(validade).toContainText("Retrato de 31/08/2026");
+  await expect(validade).toContainText("validade vencida em 30/09/2026");
+});
