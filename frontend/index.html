@@ -126,20 +126,26 @@
           <button class="mapa-legenda-topo" id="mapa-legenda-btn" type="button" aria-expanded="true">
             legenda <span class="mapa-legenda-seta" aria-hidden="true"></span>
           </button>
-          <div class="mapa-legenda-corpo">
-            <div class="leg-grupo">
+          <div class="mapa-legenda-corpo" id="mapa-legenda-corpo">
+            <div class="leg-grupo" data-leg-grupo="alertas">
               <span class="sev-item baixa"><i class="sev-ico">◇</i> baixa</span>
-              <span class="sev-item media"><i class="sev-ico">◈</i> media</span>
+              <span class="sev-item media"><i class="sev-ico">◈</i> média</span>
               <span class="sev-item alta"><i class="sev-ico">▲</i> alta</span>
-              <span class="sev-item critica"><i class="sev-ico">◆</i> critica</span>
+              <span class="sev-item critica"><i class="sev-ico">◆</i> crítica</span>
             </div>
-            <div class="leg-grupo">
-              <span class="leg-camada"><i class="swatch-foco"></i> foco</span>
-              <span class="leg-camada"><i class="swatch-anel"></i> sinal isolado</span>
-              <span class="leg-camada"><i class="swatch-selecao"></i> seleção</span>
-              <span class="leg-camada"><i class="swatch-uc"></i> UC</span>
-              <span class="leg-camada"><i class="swatch-zona"></i> zona</span>
-              <span class="leg-camada"><i class="swatch-cluster">4</i> agrupamento</span>
+            <div class="leg-grupo" data-leg-grupo="densidade">
+              <span class="leg-camada" data-leg-camada="heat">
+                densidade
+                <i class="leg-heat-bar" id="leg-heat-bar" aria-hidden="true"></i>
+              </span>
+              <span class="leg-camada" data-leg-camada="focos"><i class="swatch-foco"></i> foco</span>
+            </div>
+            <div class="leg-grupo" data-leg-grupo="camadas">
+              <span class="leg-camada" data-leg-camada="alertas"><i class="swatch-anel"></i> sinal isolado</span>
+              <span class="leg-camada" data-leg-camada="alertas"><i class="swatch-selecao"></i> seleção</span>
+              <span class="leg-camada" data-leg-camada="alertas" title="Borda indica a maior severidade do grupo"><i class="swatch-cluster">4</i> agrupamento</span>
+              <span class="leg-camada" data-leg-camada="ucs"><i class="swatch-uc"></i> UC</span>
+              <span class="leg-camada" data-leg-camada="zonas" hidden><i class="swatch-zona"></i> zona</span>
             </div>
           </div>
         </div>

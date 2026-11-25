@@ -1526,12 +1526,41 @@ html[data-theme="light"] .mapa-uf-rotulo {
 
 .swatch-uc {
   border: 1.5px solid var(--mapa-uc);
-  background: rgba(59, 130, 246, 0.2);
+  background: transparent;
 }
 
 .swatch-zona {
   border: 1.5px dashed var(--mapa-zona);
-  background: rgba(20, 184, 166, 0.2);
+  background: transparent;
+}
+
+.leg-heat-bar {
+  display: inline-block;
+  width: 56px;
+  height: 8px;
+  border-radius: 3px;
+  border: 1px solid var(--borda);
+  background: linear-gradient(90deg, #46039f, #9c179e, #d8576b, #fb9f3a, #f0f921);
+}
+
+.leg-heat-bar.claro {
+  background: linear-gradient(90deg, #ffffb2, #fecc5c, #fd8d3c, #f03b20, #bd0026);
+}
+
+.leg-grupo[hidden],
+.leg-camada[hidden] {
+  display: none;
+}
+
+.maplibregl-ctrl-bottom-right {
+  padding: 0 8px 6px 0;
+}
+
+.maplibregl-ctrl-scale {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 6px;
+  white-space: nowrap;
 }
 
 .scrubber {

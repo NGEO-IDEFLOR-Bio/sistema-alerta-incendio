@@ -25,7 +25,7 @@ DOCS_CSS = RAIZ / "frontend" / "src" / "docs.css"
 REGRAS = RAIZ / "backend" / "src" / "ngeo" / "services" / "rules.py"
 
 SIMBOLOS_SEVERIDADE = ("◇", "◈", "▲", "◆")
-NOMES_SEVERIDADE = ("baixa", "media", "alta", "critica")
+NOMES_SEVERIDADE = ("baixa", "média", "alta", "crítica")
 TERMOS_NIVEIS = (
     "Leitura / foco",
     "Grupo",
@@ -98,7 +98,7 @@ def test_secao_6_tem_as_tres_subsecoes() -> None:
 def test_simbologia_da_nota_igual_a_legenda_do_hud() -> None:
     """Os quatro glifos e a ordem têm de ser os mesmos do painel."""
     hud = _ler(HUD)
-    legenda = re.findall(r'<i class="sev-ico">([^<]+)</i>\s*([a-zç]+)', hud)
+    legenda = re.findall(r'<i class="sev-ico">([^<]+)</i>\s*([a-zçáéíóúãõ]+)', hud)
     assert [g for g, _ in legenda] == list(SIMBOLOS_SEVERIDADE), legenda
     assert [n for _, n in legenda] == list(NOMES_SEVERIDADE), legenda
 

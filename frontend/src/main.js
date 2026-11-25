@@ -101,13 +101,16 @@ function coresSimbolosMapa() {
   return {
     baixa: corToken("--sev-baixa", "#38bdf8"),
     media: corToken("--sev-media", "#eab308"),
-    alta: corToken("--sev-alta", "#f97316"),
+    alta: corToken("--sev-alta", "#fb923c"),
     critica: corToken("--sev-critica", "#ef4444"),
     foco: corToken("--mapa-foco", "#f59e0b"),
     anel: corToken("--mapa-anel", "#cbd5e1"),
-    clusterBg: corToken("--mapa-cluster-bg", "#e2e8f0"),
-    clusterFg: corToken("--mapa-cluster-fg", "#0f172a"),
+    clusterBg: corToken("--mapa-cluster-bg", "rgba(15, 23, 42, 0.88)"),
+    clusterFg: corToken("--mapa-cluster-fg", "#f8fafc"),
     acento: corToken("--acento", "#38bdf8"),
+    estado: corToken("--mapa-estado", "#6b7f9e"),
+    uc: corToken("--mapa-uc", "#10b981"),
+    zona: corToken("--mapa-zona", "#94a3b8"),
   };
 }
 
@@ -1927,12 +1930,18 @@ map.on("load", async () => {
   const adicionarContornoEstado = (data, atribuicao = "") => {
     if (map.getSource("estado")) return;
     map.addSource("estado", { type: "geojson", data, attribution: atribuicao });
+    const antesDe = ["focos-circle", "alertas-fp-ring", "alertas-selecionado", "alertas-simbolo"]
+      .find((id) => map.getLayer(id));
     map.addLayer({
       id: "estado-line",
       type: "line",
       source: "estado",
-      paint: { "line-color": "#8da2c4", "line-width": 1.8, "line-opacity": 0.85 },
-    });
+      paint: {
+        "line-color": coresSimbolosMapa().estado,
+        "line-width": 1.6,
+        "line-opacity": 0.9,
+      },
+    }, antesDe);
   };
 
   fetch(`${API}/estado/geojson`)
@@ -1988,19 +1997,20 @@ map.on("load", async () => {
 
   ucsGeoPromise
     .then((data) => {
+      const c = coresSimbolosMapa();
       map.addSource("ucs", { type: "geojson", data });
       const antesDe = primeiraCamadaSuperior();
       map.addLayer({
         id: "ucs-fill",
         type: "fill",
         source: "ucs",
-        paint: { "fill-color": "#3b82f6", "fill-opacity": 0.12 },
+        paint: { "fill-color": c.uc, "fill-opacity": 0.03 },
       }, antesDe);
       map.addLayer({
         id: "ucs-line",
         type: "line",
         source: "ucs",
-        paint: { "line-color": "#3b82f6", "line-width": 1.4 },
+        paint: { "line-color": c.uc, "line-width": 1.4, "line-opacity": 0.85 },
       }, antesDe);
       map.addLayer({
         id: "ucs-selecionada",
@@ -2008,9 +2018,9 @@ map.on("load", async () => {
         source: "ucs",
         filter: ["==", ["get", "id"], -1],
         paint: {
-          "line-color": "#38bdf8",
+          "line-color": c.acento,
           "line-width": 3,
-          "line-opacity": 0.9,
+          "line-opacity": 0.95,
         },
       }, antesDe);
       if (ucSelecionadaId != null) {
@@ -2022,6 +2032,7 @@ map.on("load", async () => {
   fetch(`${API}/zonas/geojson`)
     .then((r) => r.json())
     .then((data) => {
+      const c = coresSimbolosMapa();
       map.addSource("zonas", { type: "geojson", data });
       const antesDe = primeiraCamadaSuperior();
       const visZonas = document.getElementById("lyr-zonas")?.checked ? "visible" : "none";
@@ -2030,14 +2041,14 @@ map.on("load", async () => {
         type: "fill",
         source: "zonas",
         layout: { visibility: visZonas },
-        paint: { "fill-color": "#14b8a6", "fill-opacity": 0.14 },
+        paint: { "fill-color": c.zona, "fill-opacity": 0.08 },
       }, antesDe);
       map.addLayer({
         id: "zonas-line",
         type: "line",
         source: "zonas",
         layout: { visibility: visZonas },
-        paint: { "line-color": "#14b8a6", "line-width": 1, "line-dasharray": [2, 2] },
+        paint: { "line-color": c.zona, "line-width": 1, "line-dasharray": [2, 2] },
       }, antesDe);
     })
     .catch(() => {});
@@ -2078,7 +2089,7 @@ map.on("load", async () => {
     type: "geojson",
     data: emptyFC(),
     cluster: true,
-    clusterRadius: 28,
+    clusterRadius: 44,
     clusterMaxZoom: 8,
     clusterProperties: { sev_max: ["max", ["get", "sev_rank"]] },
   });
@@ -2161,7 +2172,7 @@ map.on("load", async () => {
     },
   });
 
-  // Rampa perceptual Inferno (sem verde-amarelo-vermelho)
+  // Rampa perceptual adaptada ao basemap (Inferno no escuro/satélite; YlOrRd no claro)
   map.addLayer({
     id: "focos-heat",
     type: "heatmap",
@@ -2170,33 +2181,23 @@ map.on("load", async () => {
     paint: {
       "heatmap-weight": ["interpolate", ["linear"], ["coalesce", ["get", "frp_mw"], 5], 0, 0.2, 50, 0.7, 150, 1],
       "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 4, 0.7, 10, 1.8],
-      "heatmap-color": [
-        "interpolate",
-        ["linear"],
-        ["heatmap-density"],
-        0, "rgba(13,8,135,0)",
-        0.2, "#46039f",
-        0.4, "#9c179e",
-        0.6, "#d8576b",
-        0.8, "#fb9f3a",
-        1, "#f0f921",
-      ],
+      "heatmap-color": expressaoHeatmapCor(basemapEhClaro()),
       "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 4, 10, 9, 22, 12, 30],
       "heatmap-opacity": ["interpolate", ["linear"], ["zoom"], 9, 0.8, 12, 0],
     },
   });
 
-  // Incerteza posicional: anel de leitura sob o ponto de localização.
+  // Incerteza posicional: anel de leitura sob o ponto de localização (escala intermediária/local).
   map.addLayer({
     id: "focos-incerteza",
     type: "circle",
     source: "focos",
+    minzoom: 7,
     paint: {
       "circle-radius": [
         "interpolate",
         ["exponential", 2],
         ["zoom"],
-        4, 2.5,
         7, 4,
         10, ["max", 5, ["/", ["coalesce", ["get", "raio_pixel_m"], 375], 70]],
         14, ["max", 8, ["/", ["coalesce", ["get", "raio_pixel_m"], 375], 6]],
@@ -2208,26 +2209,31 @@ map.on("load", async () => {
         "interpolate",
         ["linear"],
         ["zoom"],
-        4, 0,
-        8, 0.22,
+        7, 0.15,
+        9, 0.28,
         12, 0.42,
       ],
     },
   });
 
-  // Ponto de localização do foco: contexto, sem competir com o alerta.
+  // Ponto de localização do foco: aparece a partir do zoom 7 para não competir com heatmap/clusters.
   map.addLayer({
     id: "focos-circle",
     type: "circle",
     source: "focos",
+    minzoom: 7,
     paint: {
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 2.5, 7, 3.5, 10, 4.5, 14, 5.5],
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 3.2, 10, 4.5, 14, 5.5],
       "circle-color": CORES_MAPA.foco,
-      "circle-opacity": 0.65,
+      "circle-opacity": 0.7,
     },
   });
 
-  // Agrupamento de alertas: a contagem é explícita; nada é descartado.
+  if (map.getLayer("estado-line")) {
+    map.moveLayer("estado-line", "focos-circle");
+  }
+
+  // Agrupamento de alertas: tamanho proporcional por faixas e aro da pior severidade.
   map.addLayer({
     id: "alertas-cluster",
     type: "circle",
@@ -2235,7 +2241,7 @@ map.on("load", async () => {
     filter: ["has", "point_count"],
     paint: {
       "circle-color": CORES_MAPA.clusterBg,
-      "circle-radius": ["step", ["get", "point_count"], 16, 5, 19, 15, 22],
+      "circle-radius": ["step", ["get", "point_count"], 14, 5, 17, 20, 20, 100, 24, 500, 28],
       "circle-stroke-color": [
         "match",
         ["get", "sev_max"],
@@ -2245,7 +2251,7 @@ map.on("load", async () => {
         4, CORES_MAPA.critica,
         CORES_MAPA.critica,
       ],
-      "circle-stroke-width": 2.4,
+      "circle-stroke-width": 2.2,
       "circle-opacity": 0.95,
     },
   });
@@ -2441,6 +2447,22 @@ const layerMap = {
   "lyr-zonas": ["zonas-fill", "zonas-line"],
 };
 
+function sincronizarLegenda() {
+  const ativa = (chave) => document.getElementById(`lyr-${chave}`)?.checked !== false;
+  document.querySelectorAll("[data-leg-camada]").forEach((el) => {
+    el.hidden = !ativa(el.dataset.legCamada);
+  });
+  const grpAlertas = document.querySelector('[data-leg-grupo="alertas"]');
+  if (grpAlertas) grpAlertas.hidden = !ativa("alertas");
+  const grpDensidade = document.querySelector('[data-leg-grupo="densidade"]');
+  if (grpDensidade) grpDensidade.hidden = !ativa("heat") && !ativa("focos");
+  const grpCamadas = document.querySelector('[data-leg-grupo="camadas"]');
+  if (grpCamadas) {
+    const algumVisivel = Array.from(grpCamadas.querySelectorAll("[data-leg-camada]")).some((el) => !el.hidden);
+    grpCamadas.hidden = !algumVisivel;
+  }
+}
+
 Object.entries(layerMap).forEach(([inputId, layers]) => {
   const cb = document.getElementById(inputId);
   cb.addEventListener("change", () => {
@@ -2448,8 +2470,10 @@ Object.entries(layerMap).forEach(([inputId, layers]) => {
     layers.forEach((lid) => {
       if (map.getLayer(lid)) map.setLayoutProperty(lid, "visibility", vis);
     });
+    sincronizarLegenda();
   });
 });
+sincronizarLegenda();
 
 // Paineis retrateis e responsivo
 const layoutEl = document.getElementById("layout");
@@ -2525,7 +2549,45 @@ document.addEventListener("click", (e) => {
 const temaBtn = document.getElementById("tema");
 const basemapSel = document.getElementById("basemap");
 
+function basemapEhClaro() {
+  const tema = document.documentElement.dataset.theme || "dark";
+  const modo = basemapSel.value;
+  if (modo === "light" || modo === "topo" || modo === "osm") return true;
+  if (modo === "dark" || modo === "satelite") return false;
+  return tema === "light";
+}
+
+function expressaoHeatmapCor(claro) {
+  if (claro) {
+    return [
+      "interpolate",
+      ["linear"],
+      ["heatmap-density"],
+      0, "rgba(255,255,178,0)",
+      0.15, "#ffffb2",
+      0.35, "#fecc5c",
+      0.6, "#fd8d3c",
+      0.8, "#f03b20",
+      1, "#bd0026",
+    ];
+  }
+  return [
+    "interpolate",
+    ["linear"],
+    ["heatmap-density"],
+    0, "rgba(13,8,135,0)",
+    0.2, "#46039f",
+    0.4, "#9c179e",
+    0.6, "#d8576b",
+    0.8, "#fb9f3a",
+    1, "#f0f921",
+  ];
+}
+
 function atualizarBasemap() {
+  const claro = basemapEhClaro();
+  const legBar = document.getElementById("leg-heat-bar");
+  if (legBar) legBar.classList.toggle("claro", claro);
   if (!mapaPronto) return;
   const tema = document.documentElement.dataset.theme || "dark";
   const modo = basemapSel.value;
@@ -2533,6 +2595,9 @@ function atualizarBasemap() {
   ["basemap-dark", "basemap-light", "basemap-satelite", "basemap-topo", "basemap-osm"].forEach((lid) => {
     if (map.getLayer(lid)) map.setLayoutProperty(lid, "visibility", lid === ativo ? "visible" : "none");
   });
+  if (map.getLayer("focos-heat")) {
+    map.setPaintProperty("focos-heat", "heatmap-color", expressaoHeatmapCor(claro));
+  }
 }
 
 let versaoSimbolosMapa = 0;
@@ -2591,6 +2656,24 @@ async function aplicarCoresMapa() {
   }
   if (map.getLayer("alertas-cluster-count")) {
     map.setPaintProperty("alertas-cluster-count", "text-color", c.clusterFg);
+  }
+  if (map.getLayer("estado-line")) {
+    map.setPaintProperty("estado-line", "line-color", c.estado);
+  }
+  if (map.getLayer("ucs-fill")) {
+    map.setPaintProperty("ucs-fill", "fill-color", c.uc);
+  }
+  if (map.getLayer("ucs-line")) {
+    map.setPaintProperty("ucs-line", "line-color", c.uc);
+  }
+  if (map.getLayer("ucs-selecionada")) {
+    map.setPaintProperty("ucs-selecionada", "line-color", c.acento);
+  }
+  if (map.getLayer("zonas-fill")) {
+    map.setPaintProperty("zonas-fill", "fill-color", c.zona);
+  }
+  if (map.getLayer("zonas-line")) {
+    map.setPaintProperty("zonas-line", "line-color", c.zona);
   }
   await atualizarImagensSimbolos();
 }
