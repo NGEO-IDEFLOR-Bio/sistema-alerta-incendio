@@ -14,8 +14,7 @@ avalia contra as áreas do IDEFLOR-Bio e **notifica a Gerência Regional que res
 área**  -  com a zona do plano de gestão citada, a incerteza posicional declarada e o
 registro do que foi notificado. Não é um produto de dado de fogo: estatística
 histórica por UC, área queimada e índice de perigo meteorológico já existem e são
-melhores em outros (BDQueimadas, MapBiomas Fire Collection, INPE, ALARMES)  -  ver
-`docs/ESTADO_DA_ARTE.md` §5 e `DECISIONS.md` D-016.
+melhores em outros sistemas (BDQueimadas, MapBiomas Fire Collection, INPE, ALARMES).
 
 | Módulo | Função |
 | :--- | :--- |
@@ -34,7 +33,7 @@ Regional**; o sistema não implementa fluxo de atendimento nem avalia o que o pl
 gestão permite em cada zona. O alerta entrega material factual  -  UC, zona, coordenada,
 severidade, confiança  -  e a decisão é do gestor.
 
-**Fronteira de produto (D-016):** o NGEO não faz estatística histórica de fogo por UC, não
+**Fronteira de produto:** o NGEO não faz estatística histórica de fogo por UC, não
 reprocessa área queimada nem índice de perigo, não faz app de alerta por proximidade e não
 faz ferramenta de campo citizen-science. O que ele faz e que ninguém faz: **encaminhar o
 evento à instituição que responde pela área**, citando a zona do plano de
@@ -47,25 +46,17 @@ local)** concluídas: PostGIS + Redis em `docker compose`, schema do §5 em migr
 Alembic, carga das 9 gerências / 29 UCs / 252 zonas de plano (verbatim) e
 `GET /api/health`. **A ingestão de focos ainda não existe**  -  é a F2.
 
-- **`docs/ESTADO_DA_ARTE.md`**  -  o que já existe (detecção NRT, modelos de risco,
-  propagação, datasets, sistemas de alerta no Brasil/Amazônia), com URL e data de
-  acesso de cada fonte, e a lacuna real do NGEO (que se sustenta em 2 de 4).
 - **Coleta real do FIRMS** (`scripts/probe_firms.py`)  -  811 focos no Pará em 19/10/2026,
-  schema **observado** (não o documentado) registrado no estado da arte.
+  schema **observado** (não o documentado) registrado.
 
-Plano completo, decisões e pendências:
+## Documentação pública
 
 | Doc | Conteúdo |
 | :--- | :--- |
-| [`PLANO_ARQUITETURA.md`](PLANO_ARQUITETURA.md) | Arquitetura, schema do banco, fases, riscos |
-| [`docs/ESTADO_DA_ARTE.md`](docs/ESTADO_DA_ARTE.md) | Estado da arte com fontes citadas + schema real observado |
-| [`BUILD.md`](BUILD.md) | Setup, verificação e armadilhas do ambiente |
-| [`DEPLOY.md`](DEPLOY.md) | Deploy em servidor Linux: Docker, systemd, nginx e correção de caminhos |
-| [`DECISIONS.md`](DECISIONS.md) | Decisões datadas com motivo e implicações |
-| [`ISSUES.md`](ISSUES.md) | Pendências priorizadas |
-| [`TAREFAS.md`](TAREFAS.md) | Prompt pronto por sessão |
-| [`RETOMADA.md`](RETOMADA.md) | Estado atual e próximo passo |
-| [`AGENTS.md`](AGENTS.md) | Convenções do repo e regras de domínio |
+| [`docs/ATRIBUICAO.md`](docs/ATRIBUICAO.md) | Termos de uso e atribuição por fonte de dados |
+| [`docs/INTERPRETABILIDADE.md`](docs/INTERPRETABILIDADE.md) | Dicionário de variáveis da Frente A (gerado do código) |
+
+Documentação operacional, decisões de projeto e guias de infraestrutura não são publicados.
 
 ## Repositórios correlatos
 
@@ -79,6 +70,4 @@ Plano completo, decisões e pendências:
 
 Geometrias e zoneamentos: IDEFLOR-Bio / NGEO. Dados de focos de incêndio: **NASA FIRMS**
 (VIIRS/MODIS), **NOAA GOES-R ABI** e **INPE Programa Queimadas**  -  o texto de
-atribuição verificado de cada fonte e os termos em `docs/ESTADO_DA_ARTE.md` §4 e §10;
-o registro por fonte (tabela `fontes`) está especificado em `PLANO_ARQUITETURA.md` §5.11 e
-pendente de implementação (`ISSUES.md` #07).
+atribuição verificado de cada fonte está em [`docs/ATRIBUICAO.md`](docs/ATRIBUICAO.md).

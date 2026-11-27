@@ -1,3 +1,20 @@
+# ===== Interno (local-only): contexto de agentes, gestão de projeto e infra =====
+AGENTS.md
+BUILD.md
+DECISIONS.md
+DEPLOY.md
+ISSUES.md
+PLANO_ARQUITETURA.md
+RETOMADA.md
+TAREFAS.md
+docs/AUDITORIA_DESIGN.md
+docs/DESIGN.md
+docs/DIVERGENCIA_ZONAS_DGMUC.md
+docs/ESTADO_DA_ARTE.md
+docs/PLANO_FRENTE_A_V2.md
+docs/arquivo/
+deploy/
+
 # ===== SEGREDOS: NUNCA versionar =====
 .env
 .env.local
