@@ -1,23 +1,22 @@
-"""Contrato da prévia para redes sociais (og/twitter) (T26).
+"""Contrato das meta tags de prévia (og) (T26, revisado em 27/11/2026).
 
-O scraper de WhatsApp/Facebook/Slack não resolve caminho relativo: `og:image`
-tem de ser **absoluto** e o arquivo tem de existir com as dimensões declaradas.
-Este teste trava os dois lados — meta e asset — para a prévia não virar uma
-imagem quebrada quando o link for compartilhado.
+O painel e a nota não têm URL pública definitiva: enquanto ela não existir,
+as páginas declaram apenas identidade (og:site_name/title/description) e
+**nenhum link externo** (og:url, og:image, twitter:*). Quando houver base
+pública estável, og:url/og:image voltam como absolutos (scraper de rede
+social não resolve caminho relativo).
 """
 
 from __future__ import annotations
 
-import re
 import struct
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 FRONTEND = RAIZ / "frontend"
 PAGINAS = ("index.html", "docs.html")
-BASE_ROTEADOR = "https://router-apps.samuelsantosambiental.workers.dev/alerta-fogo"
-LARGURA_ESPERADA = 1200
-ALTURA_ESPERADA = 630
+LARGURA_OG_IMAGE = 1200
+ALTURA_OG_IMAGE = 630
 
 
 def _ler(caminho: Path) -> str:
@@ -25,16 +24,12 @@ def _ler(caminho: Path) -> str:
     return caminho.read_text(encoding="utf-8")
 
 
-def _meta(html: str, atributo: str, nome: str) -> str | None:
-    """Lê o valor de `<meta atributo="nome" content="...">`."""
-    padrao = rf'<meta\s+{atributo}="{re.escape(nome)}"\s+content="([^"]+)"'
-    achado = re.search(padrao, html)
-    if achado:
-        return achado.group(1)
-    # Ordem invertida (content antes do atributo) também vale.
-    padrao_inv = rf'<meta\s+content="([^"]+)"\s+{atributo}="{re.escape(nome)}"'
-    achado_inv = re.search(padrao_inv, html)
-    return achado_inv.group(1) if achado_inv else None
+def _tem_meta(html: str, atributo: str, nome: str) -> bool:
+    import re
+
+    alvo = re.escape(f'{atributo}="{nome}"')
+    padrao = rf'<meta\s+(?:{alvo}|content="[^"]+"\s+{alvo})'
+    return re.search(padrao, html) is not None
 
 
 def _dimensoes_png(caminho: Path) -> tuple[int, int]:
@@ -44,45 +39,28 @@ def _dimensoes_png(caminho: Path) -> tuple[int, int]:
     return struct.unpack(">II", bytes_png[16:24])
 
 
-def test_paginas_declaram_og_image_absoluto() -> None:
+def test_paginas_declaram_identidade_sem_link_externo() -> None:
     for pagina in PAGINAS:
         html = _ler(FRONTEND / pagina)
-        for propriedade in ("og:image", "twitter:image"):
-            valor = _meta(html, "property" if propriedade == "og:image" else "name", propriedade)
-            assert valor, f"{pagina}: {propriedade} ausente"
-            assert valor.startswith("https://"), (
-                f"{pagina}: {propriedade} é caminho relativo ({valor}) - "
-                "scraper de rede social não resolve"
-            )
-            assert valor == f"{BASE_ROTEADOR}/og-image.png", f"{pagina}: {propriedade} = {valor}"
+        assert _tem_meta(html, "property", "og:site_name"), pagina
+        assert _tem_meta(html, "property", "og:title"), pagina
+        assert _tem_meta(html, "property", "og:description"), pagina
+        assert _tem_meta(html, "property", "og:type"), pagina
+        # Sem URL pública estável, nada de link absoluto exposto no HTML.
+        for proibida in ("og:url", "og:image", "twitter:card", "twitter:image"):
+            assert not _tem_meta(html, "property", proibida) and not _tem_meta(
+                html, "name", proibida
+            ), f"{pagina}: {proibida} presente"
+        assert "workers.dev" not in html, f"{pagina}: domínio do roteador exposto"
 
 
-def test_paginas_declaram_og_url_e_dimensoes() -> None:
-    for pagina in PAGINAS:
-        html = _ler(FRONTEND / pagina)
-        url = _meta(html, "property", "og:url")
-        assert url and url.startswith(BASE_ROTEADOR), f"{pagina}: og:url ausente/errado ({url})"
-        if pagina == "docs.html":
-            assert url.endswith("/docs.html"), f"og:url da nota aponta para {url}"
-
-        assert _meta(html, "property", "og:image:width") == str(LARGURA_ESPERADA), pagina
-        assert _meta(html, "property", "og:image:height") == str(ALTURA_ESPERADA), pagina
-        assert _meta(html, "property", "og:title"), f"{pagina}: og:title ausente"
-        assert _meta(html, "property", "og:description"), f"{pagina}: og:description ausente"
-        assert _meta(html, "name", "twitter:card") == "summary_large_image", pagina
-
-
-def test_asset_existe_com_as_dimensoes_declaradas() -> None:
+def test_asset_og_image_existe_versionado() -> None:
+    """O asset e o gerador continuam no repo para quando houver base pública."""
     asset = FRONTEND / "public" / "og-image.png"
     largura, altura = _dimensoes_png(asset)
-    assert (largura, altura) == (LARGURA_ESPERADA, ALTURA_ESPERADA), (
-        f"og-image.png é {largura}x{altura}, mas as meta tags declaram "
-        f"{LARGURA_ESPERADA}x{ALTURA_ESPERADA}"
+    assert (largura, altura) == (LARGURA_OG_IMAGE, ALTURA_OG_IMAGE), (
+        f"og-image.png é {largura}x{altura}, esperado {LARGURA_OG_IMAGE}x{ALTURA_OG_IMAGE}"
     )
-
-
-def test_gerador_da_og_image_versionado() -> None:
-    """A imagem é gerada, não desenhada à mão: o script tem de estar no repo."""
     gerador = FRONTEND / "scripts" / "gerar-og.mjs"
     conteudo = _ler(gerador)
     for trecho in ("1200px", "630px", "og-image.png", "chromium"):
