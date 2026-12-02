@@ -122,7 +122,17 @@
             <div class="chips" id="f-ordem" role="radiogroup" aria-labelledby="legend-ordem"></div>
           </fieldset>
         </div>
-        <div class="resumo-recorte" id="resumo-recorte" aria-live="polite">— alertas · — focos no recorte</div>
+        <div class="resumo-barra">
+          <div class="resumo-recorte" id="resumo-recorte" aria-live="polite">— alertas · — focos no recorte</div>
+          <button
+            class="btn-toggle-filtros"
+            id="btn-toggle-filtros"
+            type="button"
+            aria-expanded="true"
+            aria-controls="filtros"
+            title="Recolher filtros"
+          ><span class="btn-toggle-filtros-txt" id="btn-toggle-filtros-txt">filtros</span><span class="btn-toggle-filtros-ico" id="btn-toggle-filtros-ico" data-icone="chevron-cima" data-tamanho="14"></span></button>
+        </div>
         <div class="painel-corpo" id="lista-alertas" aria-live="polite">
           <div class="estado-lista">
             <div class="estado-titulo">Carregando alertas</div>

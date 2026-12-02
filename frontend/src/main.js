@@ -288,6 +288,10 @@ const listaEl = document.getElementById("lista-alertas");
 const contagemEl = document.getElementById("contagem-alertas");
 const abrirEsqTxtEl = document.getElementById("abrir-esq-txt");
 const resumoRecorteEl = document.getElementById("resumo-recorte");
+const filtrosPainelEl = document.getElementById("filtros");
+const btnToggleFiltros = document.getElementById("btn-toggle-filtros");
+const btnToggleFiltrosTxt = document.getElementById("btn-toggle-filtros-txt");
+const btnToggleFiltrosIco = document.getElementById("btn-toggle-filtros-ico");
 const gerenciaBtn = document.getElementById("f-gerencia-btn");
 const gerenciaValorEl = document.getElementById("f-gerencia-valor");
 const gerenciaContagemEl = document.getElementById("f-gerencia-contagem");
@@ -561,7 +565,46 @@ function atualizarControlesFiltros() {
       resumoRecorteEl.textContent = `${resumo.alertas} ${rotuloAlerta} · ${resumo.focos} ${rotuloFoco} no recorte`;
     }
   }
+  atualizarToggleFiltros();
 }
+
+function contarFiltrosAtivos() {
+  return (
+    (estadoFiltros.gerencia ? 1 : 0) +
+    (estadoFiltros.severidade ? 1 : 0) +
+    (estadoFiltros.tipo ? 1 : 0) +
+    (estadoFiltros.fonte ? 1 : 0) +
+    (estadoFiltros.ordem && estadoFiltros.ordem !== "recentes" ? 1 : 0)
+  );
+}
+
+function atualizarToggleFiltros() {
+  if (!btnToggleFiltros || !filtrosPainelEl) return;
+  const recolhido = filtrosPainelEl.hidden;
+  const nAtivos = contarFiltrosAtivos();
+  btnToggleFiltros.setAttribute("aria-expanded", String(!recolhido));
+  btnToggleFiltros.title = recolhido ? "Expandir filtros" : "Recolher filtros";
+  btnToggleFiltros.classList.toggle("tem-ativos", recolhido && nAtivos > 0);
+  if (btnToggleFiltrosTxt) {
+    btnToggleFiltrosTxt.textContent = recolhido && nAtivos > 0 ? `filtros (${nAtivos})` : "filtros";
+  }
+  if (btnToggleFiltrosIco) {
+    btnToggleFiltrosIco.innerHTML = icone(recolhido ? "chevron-baixo" : "chevron-cima", 14);
+  }
+}
+
+function definirFiltrosRecolhidos(recolhido) {
+  if (!filtrosPainelEl) return;
+  filtrosPainelEl.hidden = Boolean(recolhido);
+  if (recolhido) fecharGerencia();
+  localStorage.setItem("ngeo-filtros-recolhidos", recolhido ? "1" : "0");
+  atualizarToggleFiltros();
+}
+
+definirFiltrosRecolhidos(localStorage.getItem("ngeo-filtros-recolhidos") === "1");
+btnToggleFiltros?.addEventListener("click", () => {
+  definirFiltrosRecolhidos(!filtrosPainelEl?.hidden);
+});
 
 function renderizarListaGerencias() {
   if (!gerenciaLista) return;

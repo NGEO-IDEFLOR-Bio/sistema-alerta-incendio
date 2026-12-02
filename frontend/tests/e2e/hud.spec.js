@@ -336,3 +336,36 @@ test("risco SHAP mostra a validade vencida do retrato", async ({ page }, testInf
   await expect(validade).toContainText("Retrato de 31/08/2026");
   await expect(validade).toContainText("validade vencida em 30/09/2026");
 });
+
+test("filtros recolhem para expandir a fila de alertas e persistem", async ({ page }, testInfo) => {
+  await prepararHud(page, { tema: temaDoProjeto(testInfo) });
+  await esperarFila(page, { alertas: 6, focos: 17 });
+
+  const filtros = page.locator("#filtros");
+  const lista = page.locator("#lista-alertas");
+  const toggle = page.locator("#btn-toggle-filtros");
+
+  await expect(filtros).toBeVisible();
+  const antes = await lista.boundingBox();
+
+  await page.locator('#f-severidade button[data-valor="alta"]').click();
+  await toggle.click();
+
+  await expect(filtros).toBeHidden();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toContainText("filtros (1)");
+
+  const depois = await lista.boundingBox();
+  expect(depois.y).toBeLessThan(antes.y);
+  expect(depois.height).toBeGreaterThan(antes.height);
+
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await esperarFila(page, { alertas: 6, focos: 17 });
+  const abrirEsq = page.locator("#abrir-esq");
+  if (await abrirEsq.isVisible()) await abrirEsq.click();
+  await expect(filtros).toBeHidden();
+
+  await toggle.click();
+  await expect(filtros).toBeVisible();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+});
