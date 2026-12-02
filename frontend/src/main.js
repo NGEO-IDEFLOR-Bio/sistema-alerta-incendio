@@ -111,6 +111,7 @@ function coresSimbolosMapa() {
     estado: corToken("--mapa-estado", "#6b7f9e"),
     uc: corToken("--mapa-uc", "#10b981"),
     zona: corToken("--mapa-zona", "#94a3b8"),
+    cpa: corToken("--mapa-cpa", "#a855f7"),
   };
 }
 
@@ -2053,6 +2054,30 @@ map.on("load", async () => {
     })
     .catch(() => {});
 
+  fetch(`${API}/cpas/geojson`)
+    .then((r) => r.json())
+    .then((data) => {
+      const c = coresSimbolosMapa();
+      map.addSource("cpas", { type: "geojson", data });
+      const antesDe = primeiraCamadaSuperior();
+      const visCpas = document.getElementById("lyr-cpas")?.checked ? "visible" : "none";
+      map.addLayer({
+        id: "cpas-fill",
+        type: "fill",
+        source: "cpas",
+        layout: { visibility: visCpas },
+        paint: { "fill-color": c.cpa, "fill-opacity": 0.22 },
+      }, antesDe);
+      map.addLayer({
+        id: "cpas-line",
+        type: "line",
+        source: "cpas",
+        layout: { visibility: visCpas },
+        paint: { "line-color": c.cpa, "line-width": 1.3, "line-opacity": 0.9 },
+      }, antesDe);
+    })
+    .catch(() => {});
+
   // Fontes nativas de focos, alertas, propagação nowcast (Frente B) e dNBR (Fase F8)
   const CORES_MAPA = coresSimbolosMapa();
   const TAMANHO_ICONE_ALERTA = [
@@ -2445,6 +2470,7 @@ const layerMap = {
   ],
   "lyr-ucs": ["ucs-fill", "ucs-line", "ucs-selecionada"],
   "lyr-zonas": ["zonas-fill", "zonas-line"],
+  "lyr-cpas": ["cpas-fill", "cpas-line"],
 };
 
 function sincronizarLegenda() {
@@ -2675,6 +2701,12 @@ async function aplicarCoresMapa() {
   if (map.getLayer("zonas-line")) {
     map.setPaintProperty("zonas-line", "line-color", c.zona);
   }
+  if (map.getLayer("cpas-fill")) {
+    map.setPaintProperty("cpas-fill", "fill-color", c.cpa);
+  }
+  if (map.getLayer("cpas-line")) {
+    map.setPaintProperty("cpas-line", "line-color", c.cpa);
+  }
   await atualizarImagensSimbolos();
 }
 
@@ -2720,6 +2752,7 @@ const btnCadastro = document.getElementById("btn-cadastro-alerta");
 const fecharCadastro = document.getElementById("fechar-cadastro");
 const formCadastro = document.getElementById("form-cadastro");
 const listaUcsEl = document.getElementById("uc-lista");
+const listaCpasEl = document.getElementById("cpa-lista");
 const cadContato = document.getElementById("cad-contato");
 const cadContatoLabel = document.getElementById("cad-contato-label");
 const cadCanal = document.getElementById("cad-canal");
@@ -2730,6 +2763,7 @@ const btnTestarWhats = document.getElementById("btn-testar-whatsapp");
 const btnSalvar = formCadastro?.querySelector("button[type=submit]");
 
 let ucsCadastro = null;
+let cpasCadastro = null;
 
 const CANAL_CAMPO = {
   whatsapp: { label: "Número com DDD", tipo: "tel", placeholder: "(91) 99999-9999", auto: "tel" },
@@ -2749,6 +2783,7 @@ function abrirModalCadastro() {
   modalCadastro.classList.remove("modal-oculto");
   cadErro.hidden = true;
   carregarUcsCadastro();
+  carregarCpasCadastro();
   setTimeout(() => document.getElementById("cad-nome")?.focus(), 30);
 }
 
@@ -2821,6 +2856,69 @@ function renderizarUcsCadastro() {
   });
 }
 
+async function carregarCpasCadastro() {
+  if (!listaCpasEl || Array.isArray(cpasCadastro)) return;
+  listaCpasEl.textContent = "carregando…";
+  try {
+    const resposta = await fetch(`${API}/cpas`);
+    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+    const dados = await resposta.json();
+    if (!Array.isArray(dados)) throw new Error("resposta invalida");
+    cpasCadastro = dados;
+    renderizarCpasCadastro();
+  } catch {
+    cpasCadastro = null;
+    listaCpasEl.textContent = "falha ao carregar CPAs";
+  }
+}
+
+function renderizarCpasCadastro() {
+  if (!listaCpasEl) return;
+  listaCpasEl.innerHTML = "";
+  if (!cpasCadastro || cpasCadastro.length === 0) {
+    listaCpasEl.textContent = "nenhuma área de CPA sincronizada";
+    return;
+  }
+
+  const grupo = document.createElement("div");
+  grupo.className = "uc-grupo";
+
+  const topo = document.createElement("div");
+  topo.className = "uc-grupo-topo";
+  const titulo = document.createElement("strong");
+  titulo.textContent = "Áreas com CPAs vendidas";
+  const btnTodas = document.createElement("button");
+  btnTodas.type = "button";
+  btnTodas.className = "btn-marcar-regional";
+  btnTodas.textContent = "Marcar todas as CPAs";
+  btnTodas.addEventListener("click", () => {
+    const caixas = [...grupo.querySelectorAll("input[type=checkbox]")];
+    const marcar = caixas.some((c) => !c.checked);
+    caixas.forEach((c) => { c.checked = marcar; });
+  });
+  topo.append(titulo, btnTodas);
+  grupo.appendChild(topo);
+
+  cpasCadastro
+    .slice()
+    .sort((a, b) => String(a.uc).localeCompare(String(b.uc), "pt-BR"))
+    .forEach((cpa) => {
+      const opcao = document.createElement("label");
+      opcao.className = "uc-opcao";
+      const caixa = document.createElement("input");
+      caixa.type = "checkbox";
+      caixa.name = "cpa";
+      caixa.value = String(cpa.id);
+      const nome = document.createElement("span");
+      const nCotas = Number(cpa.n_cotas || 0).toLocaleString("pt-BR");
+      nome.textContent = `${cpa.uc} (${nCotas} cotas)`;
+      opcao.append(caixa, nome);
+      grupo.appendChild(opcao);
+    });
+
+  listaCpasEl.appendChild(grupo);
+}
+
 function mensagemErro(resposta) {
   if (!resposta) return "não foi possível registrar a inscrição";
   const detalhe = resposta.detail;
@@ -2853,9 +2951,14 @@ formCadastro?.addEventListener("submit", async (evento) => {
   const ucsIds = [...listaUcsEl.querySelectorAll("input[type=checkbox]:checked")]
     .map((c) => Number(c.value))
     .filter((n) => Number.isInteger(n));
+  const cpasIds = listaCpasEl
+    ? [...listaCpasEl.querySelectorAll("input[type=checkbox]:checked")]
+        .map((c) => Number(c.value))
+        .filter((n) => Number.isInteger(n))
+    : [];
 
-  if (ucsIds.length === 0) {
-    cadErro.textContent = "selecione ao menos uma unidade de conservação";
+  if (ucsIds.length === 0 && cpasIds.length === 0) {
+    cadErro.textContent = "selecione ao menos uma unidade de conservação ou área de CPA";
     cadErro.hidden = false;
     return;
   }
@@ -2866,6 +2969,7 @@ formCadastro?.addEventListener("submit", async (evento) => {
     canal: cadCanal.value,
     severidade_min: document.getElementById("cad-severidade").value,
     ucs_ids: ucsIds,
+    cpas_ids: cpasIds,
   };
 
   btnSalvar.disabled = true;
@@ -2882,7 +2986,10 @@ formCadastro?.addEventListener("submit", async (evento) => {
       return;
     }
 
-    sucessoTexto.textContent = `Inscrição confirmada para ${dados.ucs_ids.length} unidades de conservação.`;
+    const partes = [];
+    if (dados.ucs_ids?.length) partes.push(`${dados.ucs_ids.length} UCs`);
+    if (dados.cpas_ids?.length) partes.push(`${dados.cpas_ids.length} áreas de CPA`);
+    sucessoTexto.textContent = `Inscrição confirmada para ${partes.join(" e ")}.`;
     cadSucesso.hidden = false;
     btnTestarWhats.hidden = true;
 

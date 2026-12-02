@@ -40,11 +40,17 @@ def criar_inscricao(
     session: Annotated[Session, Depends(get_session)],
 ) -> InscricaoResponse:
     """Registra a inscrição do próprio destinatário."""
-    inexistentes = svc.ucs_inexistentes(session, dados.ucs_ids)
-    if inexistentes:
+    ucs_faltantes = svc.ucs_inexistentes(session, dados.ucs_ids)
+    cpas_faltantes = svc.cpas_inexistentes(session, dados.cpas_ids)
+    if ucs_faltantes or cpas_faltantes:
+        detalhe: dict[str, list[int]] = {}
+        if ucs_faltantes:
+            detalhe["ucs_ids_inexistentes"] = ucs_faltantes
+        if cpas_faltantes:
+            detalhe["cpas_ids_inexistentes"] = cpas_faltantes
         raise HTTPException(
             status_code=422,
-            detail={"ucs_ids_inexistentes": inexistentes},
+            detail=detalhe,
         )
     inscricao = svc.criar_inscricao(session, dados.dados_persistencia())
     return InscricaoResponse.model_validate(inscricao)

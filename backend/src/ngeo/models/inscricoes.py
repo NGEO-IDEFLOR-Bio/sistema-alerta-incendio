@@ -24,7 +24,8 @@ class InscricaoCreate(BaseModel):
     nome: str = Field(..., min_length=2, max_length=200)
     contato: str = Field(..., min_length=3, max_length=200)
     canal: Canal = "whatsapp"
-    ucs_ids: list[int] = Field(..., min_length=1)
+    ucs_ids: list[int] = Field(default_factory=list)
+    cpas_ids: list[int] = Field(default_factory=list)
     gerencias_ids: list[str] = Field(default_factory=list)
     severidade_min: SeveridadeMin = "baixa"
 
@@ -36,10 +37,16 @@ class InscricaoCreate(BaseModel):
             raise ValueError("nome deve ter ao menos 2 caracteres")
         return nome
 
-    @field_validator("ucs_ids")
+    @field_validator("ucs_ids", "cpas_ids")
     @classmethod
-    def _ucs_sem_duplicata(cls, valores: list[int]) -> list[int]:
+    def _ids_sem_duplicata(cls, valores: list[int]) -> list[int]:
         return sorted({int(v) for v in valores})
+
+    @model_validator(mode="after")
+    def _ao_menos_um_alvo(self) -> InscricaoCreate:
+        if not self.ucs_ids and not self.cpas_ids:
+            raise ValueError("selecione ao menos uma unidade de conservacao ou area de CPA")
+        return self
 
     @field_validator("gerencias_ids")
     @classmethod
@@ -65,6 +72,7 @@ class InscricaoCreate(BaseModel):
             "contato": self.contato,
             "canal": self.canal,
             "ucs_ids": self.ucs_ids,
+            "cpas_ids": self.cpas_ids,
             "gerencias_ids": self.gerencias_ids,
             "severidade_min": self.severidade_min,
         }
@@ -80,10 +88,16 @@ class InscricaoResponse(BaseModel):
     contato: str
     canal: str
     ucs_ids: list[int]
+    cpas_ids: list[int] = Field(default_factory=list)
     gerencias_ids: list[str]
     severidade_min: str
     ativo: bool
     criado_em: datetime
+
+    @field_validator("cpas_ids", mode="before")
+    @classmethod
+    def _cpas_none_para_lista(cls, valor: list[int] | None) -> list[int]:
+        return [] if valor is None else list(valor)
 
 
 class SimulacaoWhatsAppRequest(BaseModel):

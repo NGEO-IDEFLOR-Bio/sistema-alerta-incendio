@@ -34,6 +34,8 @@ const ROTAS_API = [
   { chave: "estado", re: /^\/api\/estado\/geojson\/?$/, arquivo: () => "estado-geojson.json" },
   { chave: "municipios", re: /^\/api\/municipios\/geojson\/?$/, arquivo: () => "municipios-geojson.json" },
   { chave: "zonas", re: /^\/api\/zonas\/geojson\/?$/, arquivo: () => "zonas-geojson.json" },
+  { chave: "cpas-geojson", re: /^\/api\/cpas\/geojson\/?$/, arquivo: () => "cpas-geojson.json" },
+  { chave: "cpas", re: /^\/api\/cpas\/?$/, arquivo: () => "cpas.json" },
   {
     chave: "risco",
     re: /^\/api\/risco\/ucs\/(\d+)\/?$/,

@@ -48,8 +48,13 @@ class Settings(BaseSettings):
     #: Limites administrativos (visualizador).
     referencia_estado: Path = REPO_ROOT.parent / "visualizador" / "data" / "estado.geojson"
     referencia_municipios: Path = REPO_ROOT.parent / "visualizador" / "data" / "municipios.geojson"
+    #: Fallback GeoJSON opcional para CPAs vendidas dissolvidas.
+    referencia_cpas: Path = REPO_ROOT / "data" / "cpas_vendidas.geojson"
     #: Artefato versionado da Frente A (D-006).
     frente_a_model_card: Path = REPO_ROOT / "backend" / "artifacts" / "frente_a_model_card.json"
+
+    # ---- Banco externo NGEO (CPAs vendidas) ------------------------------
+    cpas_database_url: str = ""
 
     # ---- Fontes de focos --------------------------------------------------
     firms_api_key: str = ""

@@ -17,6 +17,7 @@ from ngeo.db.base import build_engine, build_session_factory
 from ngeo.db.orm import Alerta, Entrega, Foco, Fonte, Uc
 from ngeo.models.dnbr import RequisicaoDnbr
 from ngeo.models.nowcast import SimulacaoPropagacaoRequest
+from ngeo.services.cpas import carregar_cpas_geojson, listar_cpas_resumo
 from ngeo.services.dnbr import confirmar_area_queimada
 from ngeo.services.frente_a import (
     carregar_model_card,
@@ -332,6 +333,18 @@ def municipios_geojson() -> dict:
         return {"type": "FeatureCollection", "features": []}
     with path.open(encoding="utf-8") as fh:
         return json.load(fh)
+
+
+@router.get("/cpas")
+def listar_cpas(session: Annotated[Session, Depends(get_session)]) -> list[dict]:
+    settings = get_settings()
+    return listar_cpas_resumo(session, Path(settings.referencia_cpas))
+
+
+@router.get("/cpas/geojson")
+def cpas_geojson(session: Annotated[Session, Depends(get_session)]) -> dict:
+    settings = get_settings()
+    return carregar_cpas_geojson(session, Path(settings.referencia_cpas))
 
 
 @router.get("/risco/modelo")

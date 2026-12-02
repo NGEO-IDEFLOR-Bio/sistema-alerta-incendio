@@ -1473,7 +1473,8 @@ html[data-theme="light"] .mapa-uf-rotulo {
 }
 
 .swatch-uc,
-.swatch-zona {
+.swatch-zona,
+.swatch-cpa {
   display: inline-block;
   width: 10px;
   height: 10px;
@@ -1532,6 +1533,11 @@ html[data-theme="light"] .mapa-uf-rotulo {
 .swatch-zona {
   border: 1.5px dashed var(--mapa-zona);
   background: transparent;
+}
+
+.swatch-cpa {
+  border: 1.5px solid var(--mapa-cpa);
+  background: color-mix(in srgb, var(--mapa-cpa) 22%, transparent);
 }
 
 .leg-heat-bar {

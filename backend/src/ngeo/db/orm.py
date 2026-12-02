@@ -319,7 +319,9 @@ class InscricaoAlerta(Base):
     contato: Mapped[str] = mapped_column(Text, nullable=False)
     canal: Mapped[str] = mapped_column(String(24), nullable=False, default="whatsapp")
     #: IDs das UCs monitoradas  -  índice GIN para interseção (`@>`).
-    ucs_ids: Mapped[list[int]] = mapped_column(ARRAY(Integer), nullable=False)
+    ucs_ids: Mapped[list[int]] = mapped_column(ARRAY(Integer), nullable=False, default=list)
+    #: IDs das áreas de CPA monitoradas  -  índice GIN para interseção (`@>` / `&&`).
+    cpas_ids: Mapped[list[int]] = mapped_column(ARRAY(Integer), nullable=False, default=list)
     #: Gerências inteiras (opcional), além das UCs individuais.
     gerencias_ids: Mapped[list[str]] = mapped_column(
         ARRAY(String(32)), nullable=False, default=list
@@ -358,6 +360,29 @@ class Fonte(Base):
     observacao: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
+class CpaArea(Base):
+    """Áreas de Cotas de Proteção Ambiental (CPAs) vendidas, dissolvidas por UC.
+
+    Agregadas de ``ngeo.cotas_vendidas`` sem PII nem dados contratuais (D-011 / #28).
+    """
+
+    __tablename__ = "cpas_areas"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    uc: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+    n_cotas: Mapped[int] = mapped_column(Integer, nullable=False)
+    area_ha: Mapped[float] = mapped_column(Float, nullable=False)
+    atualizado_em: Mapped[dt.datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    sincronizado_em: Mapped[dt.datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    geom: Mapped[Any] = mapped_column(
+        Geometry("MULTIPOLYGON", srid=4326, spatial_index=True), nullable=False
+    )
+
+
 class ParametroDedup(Base):
     """Parâmetros de dedup/cluster  -  configuráveis e versionados (D-013)."""
 
@@ -381,5 +406,11 @@ Index("ix_eventos_fogo_janela", EventoFogo.primeira_hora, EventoFogo.ultima_hora
 Index(
     "ix_inscricoes_alertas_ucs_ids",
     InscricaoAlerta.ucs_ids,
+    postgresql_using="gin",
+)
+#: Interseção rápida CPA -> inscritos (`cpas_ids && ARRAY[...]`).
+Index(
+    "ix_inscricoes_alertas_cpas_ids",
+    InscricaoAlerta.cpas_ids,
     postgresql_using="gin",
 )

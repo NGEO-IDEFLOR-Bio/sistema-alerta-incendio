@@ -13,7 +13,7 @@ from typing import Any
 from sqlalchemy import case, func, or_, select
 from sqlalchemy.orm import Session
 
-from ngeo.db.orm import Alerta, InscricaoAlerta, Uc
+from ngeo.db.orm import Alerta, CpaArea, InscricaoAlerta, Uc
 
 #: Ordem canônica de severidade (compartilhada com `services.delivery`).
 SEVERIDADE_ORDEM: dict[str, int] = {
@@ -53,6 +53,17 @@ def ucs_inexistentes(session: Session, ucs_ids: list[int]) -> list[int]:
     if not pedidos:
         return []
     existentes = set(session.execute(select(Uc.id).where(Uc.id.in_(pedidos))).scalars().all())
+    return [i for i in pedidos if i not in existentes]
+
+
+def cpas_inexistentes(session: Session, cpas_ids: list[int]) -> list[int]:
+    """IDs pedidos que não existem em `cpas_areas` (ordem estável)."""
+    pedidos = sorted({int(i) for i in cpas_ids})
+    if not pedidos:
+        return []
+    existentes = set(
+        session.execute(select(CpaArea.id).where(CpaArea.id.in_(pedidos))).scalars().all()
+    )
     return [i for i in pedidos if i not in existentes]
 
 
@@ -122,19 +133,41 @@ def _attr(obj: Any, nome: str, default: Any = None) -> Any:
     return getattr(obj, nome, default)
 
 
+def _cpas_tocadas_pelo_alerta(session: Session, alerta: Any) -> list[int]:
+    """IDs de `cpas_areas` associadas ao alerta (explícitos ou por interseção espacial)."""
+    explicitos = _attr(alerta, "cpas_ids")
+    if explicitos:
+        return sorted({int(i) for i in explicitos})
+    geom = _attr(alerta, "geom")
+    if geom is None or not hasattr(session, "execute"):
+        return []
+    try:
+        rows = (
+            session.execute(select(CpaArea.id).where(func.ST_Intersects(CpaArea.geom, geom)))
+            .scalars()
+            .all()
+        )
+        return sorted({int(i) for i in rows})
+    except Exception:  # noqa: BLE001 - sessões falsas em testes sem PostGIS
+        return []
+
+
 def inscritos_elegiveis(session: Session, alerta: Any) -> list[InscricaoAlerta]:
-    """Inscrições ativas que cobrem a UC/gerência e aceitam a severidade.
+    """Inscrições ativas que cobrem a UC/gerência/CPA e aceitam a severidade.
 
     Não suprime nada (D-010): só decide quem recebe. Uma inscrição por UC, por
-    gerência inteira, ou ambas.
+    gerência inteira, por área de CPA, ou combinação delas.
     """
     uc_id = _attr(alerta, "uc_id")
     gerencia_id = _attr(alerta, "gerencia_id")
+    cpas_ids = _cpas_tocadas_pelo_alerta(session, alerta)
     condicoes = []
     if uc_id is not None:
         condicoes.append(InscricaoAlerta.ucs_ids.contains([uc_id]))
     if gerencia_id:
         condicoes.append(InscricaoAlerta.gerencias_ids.contains([gerencia_id]))
+    if cpas_ids:
+        condicoes.append(InscricaoAlerta.cpas_ids.overlap(cpas_ids))
     if not condicoes:
         return []
 
