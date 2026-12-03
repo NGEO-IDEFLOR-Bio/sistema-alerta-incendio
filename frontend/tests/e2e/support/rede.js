@@ -28,6 +28,11 @@ const ROTAS_API = [
   { chave: "frescor", re: /^\/api\/frescor\/?$/, arquivo: () => "frescor.json" },
   { chave: "fontes", re: /^\/api\/fontes\/?$/, arquivo: () => "fontes.json" },
   { chave: "alertas", re: /^\/api\/alertas\/?$/, arquivo: () => "alertas.json" },
+  {
+    chave: "focos-distribuicao",
+    re: /^\/api\/focos\/distribuicao\/?$/,
+    arquivo: () => "focos-distribuicao.json",
+  },
   { chave: "focos", re: /^\/api\/focos\/?$/, arquivo: () => "focos.json" },
   { chave: "ucs-geojson", re: /^\/api\/ucs\/geojson\/?$/, arquivo: () => "ucs-geojson.json" },
   { chave: "ucs", re: /^\/api\/ucs\/?$/, arquivo: () => "ucs.json" },

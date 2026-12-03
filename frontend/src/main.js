@@ -309,6 +309,7 @@ const timelineInfoEl = document.getElementById("timeline-info");
 
 let todosAlertas = [];
 let todosFocos = [];
+let distribuicaoFocos = null;
 let alertasNoMapa = [];
 let focosNoMapa = [];
 let alertaAtivoId = null;
@@ -1174,27 +1175,44 @@ function renderizarLinhaTemporal() {
     Math.max(6, Number(tempoInput.value) || TIMELINE_HORAS)
   );
   const { fonte, gerencia } = filtrosAtuais();
-  let base = todosFocos.filter((f) => !fonte || f.fonte === fonte);
-  if (gerencia) base = focosDaGerencia(gerencia, base);
-
-  const contagens = new Array(TIMELINE_BUCKETS).fill(0);
-  const agora = Date.now();
+  let contagens = new Array(TIMELINE_BUCKETS).fill(0);
   let total = 0;
-  const focosJanela = [];
-  base.forEach((f) => {
-    if (!f.acquisition_time) return;
-    const ts = new Date(f.acquisition_time).getTime();
-    if (Number.isNaN(ts)) return;
-    const horas = (agora - ts) / 3600_000;
-    if (horas < 0 || horas > TIMELINE_HORAS) return;
-    const indiceRecente = Math.min(
-      TIMELINE_BUCKETS - 1,
-      Math.floor(horas / TIMELINE_BUCKET_H)
+  let totalJanela = 0;
+
+  if (!gerencia && distribuicaoFocos && Array.isArray(distribuicaoFocos.contagens)) {
+    const serie = fonte
+      ? distribuicaoFocos.por_fonte?.[fonte] || new Array(TIMELINE_BUCKETS).fill(0)
+      : distribuicaoFocos.contagens;
+    contagens = serie.slice(0, TIMELINE_BUCKETS);
+    while (contagens.length < TIMELINE_BUCKETS) contagens.unshift(0);
+    total = contagens.reduce((acc, v) => acc + Number(v || 0), 0);
+    const nBucketsJanela = Math.min(
+      TIMELINE_BUCKETS,
+      Math.max(1, Math.round(janelaH / TIMELINE_BUCKET_H))
     );
-    contagens[TIMELINE_BUCKETS - 1 - indiceRecente] += 1;
-    total += 1;
-    if (horas <= janelaH) focosJanela.push(f);
-  });
+    totalJanela = contagens
+      .slice(TIMELINE_BUCKETS - nBucketsJanela)
+      .reduce((acc, v) => acc + Number(v || 0), 0);
+  } else {
+    let base = todosFocos.filter((f) => !fonte || f.fonte === fonte);
+    if (gerencia) base = focosDaGerencia(gerencia, base);
+
+    const agora = Date.now();
+    base.forEach((f) => {
+      if (!f.acquisition_time) return;
+      const ts = new Date(f.acquisition_time).getTime();
+      if (Number.isNaN(ts)) return;
+      const horas = (agora - ts) / 3600_000;
+      if (horas < 0 || horas > TIMELINE_HORAS) return;
+      const indiceRecente = Math.min(
+        TIMELINE_BUCKETS - 1,
+        Math.floor(horas / TIMELINE_BUCKET_H)
+      );
+      contagens[TIMELINE_BUCKETS - 1 - indiceRecente] += 1;
+      total += 1;
+      if (horas <= janelaH) totalJanela += 1;
+    });
+  }
 
   const maximo = Math.max(1, ...contagens);
   const largura = 400;
@@ -1238,9 +1256,9 @@ function renderizarLinhaTemporal() {
   `;
   timelineSvg.setAttribute(
     "aria-label",
-    `Distribuição de focos nas últimas ${TIMELINE_HORAS} horas; janela ativa de ${janelaH} horas com ${focosJanela.length} focos de ${total}`
+    `Distribuição de focos nas últimas ${TIMELINE_HORAS} horas; janela ativa de ${janelaH} horas com ${totalJanela} focos de ${total}`
   );
-  timelineInfoEl.textContent = `${janelaH}h ativas · ${focosJanela.length} ${GLOSSARIO.foco.plural}`;
+  timelineInfoEl.textContent = `${janelaH}h ativas · ${totalJanela} ${GLOSSARIO.foco.plural}`;
 }
 
 if (timelineSvg) {
@@ -1900,6 +1918,16 @@ fetch(`${API}/focos?limite=10000&horas=168`)
     cacheFocosGerencia.clear();
     atualizarMapaDados();
     renderizarLinhaTemporal();
+  })
+  .catch(() => {});
+
+fetch(`${API}/focos/distribuicao?horas=${TIMELINE_HORAS}&buckets=${TIMELINE_BUCKETS}`)
+  .then((r) => (r.ok ? r.json() : null))
+  .then((dist) => {
+    if (dist && Array.isArray(dist.contagens) && dist.contagens.length === TIMELINE_BUCKETS) {
+      distribuicaoFocos = dist;
+      renderizarLinhaTemporal();
+    }
   })
   .catch(() => {});
 

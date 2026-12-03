@@ -9,7 +9,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import PlainTextResponse
-from sqlalchemy import func, select
+from sqlalchemy import Integer, func, select
 from sqlalchemy.orm import Session
 
 from ngeo.core.config import get_settings
@@ -98,6 +98,56 @@ def listar_focos(
         }
         for r in rows
     ]
+
+
+@router.get("/focos/distribuicao")
+def distribuicao_focos(
+    session: Annotated[Session, Depends(get_session)],
+    horas: int = Query(168, ge=6, le=2000),
+    buckets: int = Query(28, ge=1, le=168),
+    fonte: str | None = None,
+) -> dict:
+    """Agrega contagem real de focos por bucket temporal (sem corte por LIMIT)."""
+    agora = datetime.now(UTC)
+    inicio = agora - timedelta(hours=horas)
+    bucket_seg = (horas * 3600.0) / buckets
+    bucket_idx_expr = func.floor(
+        func.extract("epoch", agora - Foco.acquisition_time) / bucket_seg
+    ).cast(Integer)
+
+    stmt = (
+        select(
+            bucket_idx_expr.label("idx"),
+            Foco.fonte.label("fonte"),
+            func.count().label("qtd"),
+        )
+        .where(Foco.acquisition_time >= inicio, Foco.acquisition_time <= agora)
+        .group_by(bucket_idx_expr, Foco.fonte)
+    )
+    if fonte:
+        stmt = stmt.where(Foco.fonte == fonte)
+
+    rows = session.execute(stmt).all()
+    contagens = [0] * buckets
+    por_fonte: dict[str, list[int]] = {}
+    for r in rows:
+        idx = max(0, min(buckets - 1, int(r.idx)))
+        pos = buckets - 1 - idx
+        qtd = int(r.qtd)
+        contagens[pos] += qtd
+        if r.fonte:
+            serie = por_fonte.setdefault(str(r.fonte), [0] * buckets)
+            serie[pos] += qtd
+
+    return {
+        "horas": horas,
+        "buckets": buckets,
+        "bucket_horas": horas / buckets,
+        "total": sum(contagens),
+        "contagens": contagens,
+        "por_fonte": por_fonte,
+        "gerado_em": agora.isoformat(),
+    }
 
 
 @router.get("/alertas")
