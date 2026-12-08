@@ -13,10 +13,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "maplibre-gl": "^6.19.0"
+    "maplibre-gl": "^6.21.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "vite": "^7.3.8"
   }
 }
