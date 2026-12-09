@@ -12,6 +12,7 @@ import {
   filtrarAlertas,
   filtrarFocos,
   gerenciasDisponiveis,
+  municipiosDisponiveis,
 } from "../src/filtros.js";
 
 const AGORA = Date.parse("2026-11-22T12:00:00Z");
@@ -185,4 +186,46 @@ test("filtro de focos usa fonte, alias e janela", () => {
 test("gerências disponíveis unem UCs e alertas, sem repetir", () => {
   const ucs = [{ gerencia_id: "GRTUC" }, { gerencia_id: "GRA" }];
   assert.deepEqual(gerenciasDisponiveis(ALERTAS, ucs), ["GRA", "GRB", "GRTUC"]);
+});
+
+// ---------------------------------------------------------------------------
+// Município (issue #63): join espacial IBGE vira dimensão de filtro facetada.
+// ---------------------------------------------------------------------------
+
+const ALERTAS_MUNICIPIO = [
+  { id: "m1", municipio: "Belém", gerado_em: horasAtras(1), n_focos: 2 },
+  { id: "m2", municipio: "belém", gerado_em: horasAtras(2), n_focos: 1 },
+  { id: "m3", municipio: "Faro", gerado_em: horasAtras(3), n_focos: 3 },
+  { id: "m4", municipio: null, gerado_em: horasAtras(4), n_focos: 1 },
+];
+
+test("filtro por município recorta a fila e aceita recorte completo", () => {
+  assert.deepEqual(ids(filtrarAlertas(ALERTAS_MUNICIPIO, { municipio: "Belém" }, AGORA)), [
+    "m1",
+  ]);
+  assert.deepEqual(ids(filtrarAlertas(ALERTAS_MUNICIPIO, { municipio: "" }, AGORA)), [
+    "m1",
+    "m2",
+    "m3",
+    "m4",
+  ]);
+  // Sem município resolvido o alerta não some: só não entra no recorte daquele município.
+  assert.deepEqual(ids(filtrarAlertas(ALERTAS_MUNICIPIO, { municipio: "Faro" }, AGORA)), ["m3"]);
+});
+
+test("faceta de município conta com os outros filtros aplicados", () => {
+  const f = contarFacetas(ALERTAS_MUNICIPIO, { fonte: "" }, AGORA);
+  assert.deepEqual(f.municipio, {
+    "": 4,
+    Belém: 1,
+    belém: 1,
+    Faro: 1,
+  });
+});
+
+test("municípios disponíveis são únicos, ordenados e ignoram nulos", () => {
+  // pt-BR: ordem alfabética sem sensibilidade a maiúscula ("belém" antes de
+  // "Belém"). A API entrega nomes oficiais do IBGE; o teste documenta a ordem.
+  assert.deepEqual(municipiosDisponiveis(ALERTAS_MUNICIPIO), ["belém", "Belém", "Faro"]);
+  assert.deepEqual(municipiosDisponiveis([]), []);
 });

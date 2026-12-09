@@ -19,7 +19,9 @@ import {
  *
  * Facetas padrão: gerência GRCN-I 3 / GRB 2 / GRA 1;
  * severidade crítica 2 / alta 2 / média 1 / baixa 1;
- * abrangência dentro 3 / entorno 2; fonte VIIRS 3 / MODIS 2 / INPE 2 / GOES 1.
+ * abrangência dentro 3 / entorno 2; fonte VIIRS 3 / MODIS 2 / INPE 2 / GOES 1;
+ * município (join espacial IBGE, #63) Alenquer 1 / Oriximiná 1 / Curuçá 1 /
+ * Faro 1 / Belém 2.
  */
 
 const chip = (page, dimensao, valor) =>
@@ -155,6 +157,43 @@ test("gerência em listbox aplica recorte e volta para todas", async ({ page }, 
   await page.locator("#f-gerencia-btn").click();
   await opcaoGerencia(page, "").click();
   await expect(page.locator("#f-gerencia-valor")).toHaveText("todas");
+  await esperarFila(page, { alertas: 6, focos: 17 });
+});
+
+test("município em listbox com busca aplica recorte e volta para todos", async ({ page }, testInfo) => {
+  await prepararHud(page, { tema: temaDoProjeto(testInfo) });
+
+  await expect(page.locator("#f-municipio-contagem")).toHaveText("6");
+
+  // Abrir o popover coloca o foco na busca; digitar filtra as opções.
+  await page.locator("#f-municipio-btn").click();
+  await expect(page.locator("#f-municipio-popover")).toBeVisible();
+  await expect(page.locator("#f-municipio-busca")).toBeFocused();
+
+  await page.locator("#f-municipio-busca").fill("belé");
+  const opcaoBelem = page.locator('#f-municipio-lista .filtro-opcao[data-valor="Belém"]');
+  await expect(opcaoBelem).toHaveCount(1);
+  await expect(opcaoBelem.locator(".filtro-opcao-contagem")).toHaveText("2");
+
+  await opcaoBelem.click();
+  await expect(page.locator("#f-municipio-popover")).toBeHidden();
+  await expect(page.locator("#f-municipio-valor")).toHaveText("Belém");
+  await esperarFila(page, { alertas: 2, focos: 4 });
+  await expect(page.locator("#resumo-recorte")).toHaveText("2 alertas · 4 focos no recorte");
+  // O mapa de alertas respeita o município; o de focos só fonte e janela
+  // (comportamento atual, como na gerência).
+  await expect.poll(() => mapaContagens(page)).toEqual({ alertas: 2, focos: 5 });
+
+  // Com o município ativo, a busca sem resultado desenha o estado vazio.
+  await page.locator("#f-municipio-btn").click();
+  await page.locator("#f-municipio-busca").fill("zaragoza");
+  await expect(page.locator("#f-municipio-lista .filtro-vazio")).toHaveText(
+    "nenhum município no recorte",
+  );
+
+  await page.locator("#f-municipio-busca").fill("");
+  await page.locator('#f-municipio-lista .filtro-opcao[data-valor=""]').click();
+  await expect(page.locator("#f-municipio-valor")).toHaveText("todos");
   await esperarFila(page, { alertas: 6, focos: 17 });
 });
 

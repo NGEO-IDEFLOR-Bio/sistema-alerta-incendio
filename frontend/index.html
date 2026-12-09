@@ -103,6 +103,33 @@
                 <div class="filtro-lista" id="f-gerencia-lista" role="listbox" aria-label="gerência"></div>
               </div>
             </div>
+            <div class="filtro-gerencia" id="filtro-municipio">
+              <button
+                class="filtro-gerencia-btn"
+                id="f-municipio-btn"
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-controls="f-municipio-lista"
+              >
+                <span class="filtro-rotulo">município</span>
+                <span class="filtro-valor" id="f-municipio-valor">todos</span>
+                <span class="filtro-contagem" id="f-municipio-contagem">—</span>
+                <span data-icone="chevron-baixo" data-tamanho="14"></span>
+              </button>
+              <div class="filtro-popover" id="f-municipio-popover" hidden>
+                <input
+                  type="text"
+                  class="filtro-busca"
+                  id="f-municipio-busca"
+                  placeholder="buscar município…"
+                  aria-label="buscar município"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <div class="filtro-lista filtro-lista-rolagem" id="f-municipio-lista" role="listbox" aria-label="município"></div>
+              </div>
+            </div>
             <button id="btn-zerar-filtros" class="btn-zerar-filtros" type="button" title="Limpar todos os filtros"><span data-icone="atualizar" data-tamanho="14"></span><span>zerar</span></button>
           </div>
           <fieldset class="filtro-grupo">

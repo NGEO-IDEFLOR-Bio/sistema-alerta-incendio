@@ -66,6 +66,20 @@ def test_gerencia_e_listbox_em_popover() -> None:
     assert "aria-selected" in _ler(MAIN_JS)
 
 
+def test_municipio_e_listbox_em_popover_com_busca() -> None:
+    """Issue #63: recorte operacional de campo por município (IBGE)."""
+    bloco = _bloco_filtros()
+    assert 'id="f-municipio-popover" hidden' in bloco
+    assert 'id="f-municipio-busca"' in bloco
+    assert 'aria-controls="f-municipio-lista"' in bloco
+    main = _ler(MAIN_JS)
+    assert "municipiosDisponiveis" in _ler(FILTROS_JS)
+    assert "municipiosDisponiveis" in main
+    assert "estadoFiltros.municipio" in main
+    # A busca do popover não é um <select> e não pode reabrir buraco de select.
+    assert "<select" not in bloco
+
+
 def test_resumo_do_recorte_substitui_contagem_duplicada() -> None:
     html = _ler(HUD_HTML)
     assert 'id="resumo-recorte"' in html

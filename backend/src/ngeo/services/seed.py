@@ -401,7 +401,8 @@ def verificar_carga(session: Session, escopo: str = "completo") -> dict[str, Any
               (SELECT count(*) FROM ucs)                   AS ucs,
               (SELECT count(*) FROM ucs_zonas)             AS zonas,
               (SELECT count(*) FROM ucs_zonas WHERE uc_id IS NULL) AS zonas_sem_uc,
-              (SELECT count(*) FROM ucs WHERE gerencia_id IS NULL) AS ucs_sem_gerencia
+              (SELECT count(*) FROM ucs WHERE gerencia_id IS NULL) AS ucs_sem_gerencia,
+              (SELECT count(*) FROM municipios)            AS municipios
             """
             )
         )
@@ -412,6 +413,10 @@ def verificar_carga(session: Session, escopo: str = "completo") -> dict[str, Any
     problemas: list[str] = []
     if escopo in ("gerencias", "completo") and int(contagens["gerencias"]) != 9:
         problemas.append(f"gerencias: esperado 9, encontrado {contagens['gerencias']}")
+    if escopo == "completo" and int(contagens["municipios"]) != 144:
+        problemas.append(
+            f"municipios: esperado 144 (malha IBGE do Pará), encontrado {contagens['municipios']}"
+        )
     if escopo in ("ucs", "completo"):
         if int(contagens["ucs"]) != 29:
             problemas.append(f"ucs: esperado 29, encontrado {contagens['ucs']}")

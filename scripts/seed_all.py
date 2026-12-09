@@ -2,7 +2,8 @@
 
     python scripts/seed_all.py
 
-Ordem: gerências → UCs → zonas → fontes. A verificação de integridade roda
+Ordem: gerências → UCs → zonas → fontes → municípios. A verificação de
+integridade roda
 no fim e **falha** (não avisa) se algo não bater (issue #21).
 """
 
@@ -16,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend" / "src"))
 
 from ngeo.core.config import get_settings  # noqa: E402
 from ngeo.db.base import build_engine, build_session_factory  # noqa: E402
+from ngeo.services.municipios import seed_municipios  # noqa: E402
 from ngeo.services.seed import (  # noqa: E402
     seed_fontes,
     seed_gerencias,
@@ -34,6 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     for caminho, rotulo in (
         (settings.referencia_ucs, "UCs"),
         (settings.referencia_zonas, "zoneamento"),
+        (settings.referencia_municipios, "municípios"),
     ):
         if not caminho.exists():
             print(f"ERRO: arquivo de {rotulo} nao encontrado: {caminho}", file=sys.stderr)
@@ -68,6 +71,13 @@ def main(argv: list[str] | None = None) -> int:
             f = seed_fontes(session)
             session.commit()
             print(f"fontes: {f['fontes_criadas']} criadas ({f['fontes_total']} no registro)")
+
+            m = seed_municipios(session, settings.referencia_municipios)
+            session.commit()
+            print(
+                f"municipios: {m['municipios_criados']} criados, "
+                f"{m['municipios_atualizados']} atualizados ({m['municipios_total']} lidos)"
+            )
 
         checagem = verificar_carga(session)
 

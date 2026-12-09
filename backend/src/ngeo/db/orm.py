@@ -73,6 +73,26 @@ class Uc(Base):
     zonas: Mapped[list[UcZona]] = relationship(back_populates="uc")
 
 
+class Municipio(Base):
+    """Município do Pará (malha IBGE)  -  recorte operacional de campo.
+
+    Referência factual: `CD_MUN` e o nome oficial do IBGE. Nenhuma hipótese
+    institucional aqui; o alerta aponta o município **contido** na posição
+    (fato), não uma atribuição de responsabilidade.
+    """
+
+    __tablename__ = "municipios"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    codigo_ibge: Mapped[str] = mapped_column(String(7), nullable=False, unique=True)
+    nome: Mapped[str] = mapped_column(Text, nullable=False, index=True)
+    uf: Mapped[str] = mapped_column(String(2), nullable=False, default="PA")
+    area_ha: Mapped[float | None] = mapped_column(Float, nullable=True)
+    geom: Mapped[Any | None] = mapped_column(
+        Geometry("MULTIPOLYGON", srid=4326, spatial_index=True)
+    )
+
+
 class UcZona(Base):
     """Zona de plano de gestão  -  **VERBATIM** (D-009).
 

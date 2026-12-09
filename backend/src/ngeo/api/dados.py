@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from ngeo.core.config import get_settings
 from ngeo.db.base import build_engine, build_session_factory
-from ngeo.db.orm import Alerta, Entrega, Foco, Fonte, Uc
+from ngeo.db.orm import Alerta, Entrega, Foco, Fonte, Municipio, Uc
 from ngeo.models.dnbr import RequisicaoDnbr
 from ngeo.models.nowcast import SimulacaoPropagacaoRequest
 from ngeo.services.cpas import carregar_cpas_geojson, listar_cpas_resumo
@@ -159,24 +159,35 @@ def listar_alertas(
     horas: int = Query(168, ge=1, le=2000),
 ) -> list[dict]:
     limite = datetime.now(UTC) - timedelta(hours=horas)
-    stmt = select(
-        Alerta.id,
-        Alerta.tipo,
-        Alerta.gerencia_id,
-        Alerta.uc_id,
-        Alerta.uc_nome,
-        Alerta.severidade,
-        Alerta.confianca,
-        Alerta.possivel_falso_positivo,
-        Alerta.n_focos,
-        Alerta.fontes_concordantes,
-        Alerta.zona_sigla,
-        Alerta.zona_texto,
-        Alerta.zona_disponivel,
-        Alerta.gerado_em,
-        func.ST_Y(Alerta.geom).label("lat"),
-        func.ST_X(Alerta.geom).label("lon"),
-    ).where(Alerta.gerado_em >= limite)
+    stmt = (
+        select(
+            Alerta.id,
+            Alerta.tipo,
+            Alerta.gerencia_id,
+            Alerta.uc_id,
+            Alerta.uc_nome,
+            Alerta.severidade,
+            Alerta.confianca,
+            Alerta.possivel_falso_positivo,
+            Alerta.n_focos,
+            Alerta.fontes_concordantes,
+            Alerta.zona_sigla,
+            Alerta.zona_texto,
+            Alerta.zona_disponivel,
+            Alerta.gerado_em,
+            func.ST_Y(Alerta.geom).label("lat"),
+            func.ST_X(Alerta.geom).label("lon"),
+            # Município contido na posição do alerta (fato do mapa, issue #63).
+            # A malha IBGE é uma partição do estado: um outer join basta; fora
+            # do Pará (ZA que cruza fronteira) fica nulo e o HUD declara "-".
+            Municipio.nome.label("municipio"),
+        )
+        .outerjoin(
+            Municipio,
+            func.ST_Contains(Municipio.geom, Alerta.geom),
+        )
+        .where(Alerta.gerado_em >= limite)
+    )
 
     if gerencia:
         stmt = stmt.where(Alerta.gerencia_id == gerencia)
@@ -205,6 +216,7 @@ def listar_alertas(
             "gerado_em": r.gerado_em.isoformat() if r.gerado_em else None,
             "lat": float(r.lat) if r.lat is not None else None,
             "lon": float(r.lon) if r.lon is not None else None,
+            "municipio": r.municipio,
         }
         for r in rows
     ]
@@ -215,25 +227,33 @@ def obter_alerta(
     alerta_id: str,
     session: Annotated[Session, Depends(get_session)],
 ) -> dict:
-    stmt = select(
-        Alerta.id,
-        Alerta.tipo,
-        Alerta.gerencia_id,
-        Alerta.uc_id,
-        Alerta.uc_nome,
-        Alerta.severidade,
-        Alerta.confianca,
-        Alerta.possivel_falso_positivo,
-        Alerta.n_focos,
-        Alerta.fontes_concordantes,
-        Alerta.zona_sigla,
-        Alerta.zona_texto,
-        Alerta.zona_disponivel,
-        Alerta.mensagem,
-        Alerta.gerado_em,
-        func.ST_Y(Alerta.geom).label("lat"),
-        func.ST_X(Alerta.geom).label("lon"),
-    ).where(Alerta.id == alerta_id)
+    stmt = (
+        select(
+            Alerta.id,
+            Alerta.tipo,
+            Alerta.gerencia_id,
+            Alerta.uc_id,
+            Alerta.uc_nome,
+            Alerta.severidade,
+            Alerta.confianca,
+            Alerta.possivel_falso_positivo,
+            Alerta.n_focos,
+            Alerta.fontes_concordantes,
+            Alerta.zona_sigla,
+            Alerta.zona_texto,
+            Alerta.zona_disponivel,
+            Alerta.mensagem,
+            Alerta.gerado_em,
+            func.ST_Y(Alerta.geom).label("lat"),
+            func.ST_X(Alerta.geom).label("lon"),
+            Municipio.nome.label("municipio"),
+        )
+        .outerjoin(
+            Municipio,
+            func.ST_Contains(Municipio.geom, Alerta.geom),
+        )
+        .where(Alerta.id == alerta_id)
+    )
     row = session.execute(stmt).first()
     if row is None:
         raise HTTPException(status_code=404, detail="alerta nao encontrado")
@@ -255,6 +275,7 @@ def obter_alerta(
         "gerado_em": row.gerado_em.isoformat() if row.gerado_em else None,
         "lat": float(row.lat) if row.lat is not None else None,
         "lon": float(row.lon) if row.lon is not None else None,
+        "municipio": row.municipio,
     }
 
 

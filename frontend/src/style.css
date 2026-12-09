@@ -611,6 +611,40 @@ body {
   display: none;
 }
 
+/* Popover do município: busca interna e lista rolável (144 municípios). */
+.filtro-busca {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--borda-fina);
+  border-radius: var(--r-2) var(--r-2) 0 0;
+  background: var(--painel);
+  color: var(--texto);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+}
+
+.filtro-busca::placeholder {
+  color: var(--mudo);
+}
+
+.filtro-busca:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: -2px;
+}
+
+.filtro-lista-rolagem {
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.filtro-vazio {
+  padding: 8px 10px;
+  color: var(--mudo);
+  font-size: var(--fs-xs);
+}
+
 .filtro-lista {
   display: flex;
   flex-direction: column;

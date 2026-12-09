@@ -21,6 +21,7 @@ import {
   filtrarFocos,
   filtrosVazios,
   gerenciasDisponiveis,
+  municipiosDisponiveis,
 } from "./filtros.js";
 
 hidratarIcones();
@@ -297,6 +298,12 @@ const gerenciaValorEl = document.getElementById("f-gerencia-valor");
 const gerenciaContagemEl = document.getElementById("f-gerencia-contagem");
 const gerenciaPopover = document.getElementById("f-gerencia-popover");
 const gerenciaLista = document.getElementById("f-gerencia-lista");
+const municipioBtn = document.getElementById("f-municipio-btn");
+const municipioValorEl = document.getElementById("f-municipio-valor");
+const municipioContagemEl = document.getElementById("f-municipio-contagem");
+const municipioPopover = document.getElementById("f-municipio-popover");
+const municipioLista = document.getElementById("f-municipio-lista");
+const municipioBusca = document.getElementById("f-municipio-busca");
 const detalheEl = document.getElementById("detalhe-uc");
 const tempoInput = document.getElementById("tempo");
 const janelaEl = document.getElementById("janela");
@@ -556,6 +563,36 @@ function atualizarControlesFiltros() {
     });
   }
 
+  if (municipioBtn && municipioValorEl && municipioContagemEl) {
+    const ativa = estadoFiltros.municipio;
+    municipioValorEl.textContent = ativa || "todos";
+    municipioBtn.disabled = !dadosDisponiveis;
+    const numero = facetasAtuais ? facetasAtuais.municipio?.[ativa] ?? 0 : null;
+    municipioContagemEl.textContent = contagemOuTraco(numero);
+    municipioBtn.setAttribute(
+      "aria-label",
+      `município: ${ativa || "todos"}, ${
+        facetasAtuais ? `${numero} ${GLOSSARIO.alerta.plural}` : "contagem indisponível"
+      }`,
+    );
+  }
+
+  if (municipioLista) {
+    municipioLista.querySelectorAll(".filtro-opcao").forEach((botao) => {
+      const valor = botao.dataset.valor;
+      botao.setAttribute("aria-selected", estadoFiltros.municipio === valor ? "true" : "false");
+      const numero = facetasAtuais ? facetasAtuais.municipio?.[valor] ?? 0 : null;
+      const alvo = botao.querySelector(".filtro-opcao-contagem");
+      if (alvo) alvo.textContent = contagemOuTraco(numero);
+      botao.setAttribute(
+        "aria-label",
+        `${valor || "todos"}, ${
+          facetasAtuais ? `${numero} ${GLOSSARIO.alerta.plural}` : "contagem indisponível"
+        }`,
+      );
+    });
+  }
+
   if (resumoRecorteEl) {
     if (!dadosDisponiveis) {
       resumoRecorteEl.textContent = "— alertas · — focos no recorte";
@@ -572,6 +609,7 @@ function atualizarControlesFiltros() {
 function contarFiltrosAtivos() {
   return (
     (estadoFiltros.gerencia ? 1 : 0) +
+    (estadoFiltros.municipio ? 1 : 0) +
     (estadoFiltros.severidade ? 1 : 0) +
     (estadoFiltros.tipo ? 1 : 0) +
     (estadoFiltros.fonte ? 1 : 0) +
@@ -597,7 +635,10 @@ function atualizarToggleFiltros() {
 function definirFiltrosRecolhidos(recolhido) {
   if (!filtrosPainelEl) return;
   filtrosPainelEl.hidden = Boolean(recolhido);
-  if (recolhido) fecharGerencia();
+  if (recolhido) {
+    fecharGerencia();
+    fecharMunicipio();
+  }
   localStorage.setItem("ngeo-filtros-recolhidos", recolhido ? "1" : "0");
   atualizarToggleFiltros();
 }
@@ -692,6 +733,112 @@ function tecladoListaGerencia(evento) {
   alvo.focus();
 }
 
+// ---------------------------------------------------------------------------
+// Município (issue #63): mesmo padrão da gerência, com busca dentro do
+// popover  -  são 144 municípios no estado e o recorte de campo é por nome.
+// ---------------------------------------------------------------------------
+function municipiosFiltrados(busca) {
+  const alvo = normalizarBusca(busca);
+  const disponiveis = municipiosDisponiveis(todosAlertas);
+  if (!alvo) return disponiveis;
+  return disponiveis.filter((nome) => normalizarBusca(nome).includes(alvo));
+}
+
+function renderizarListaMunicipios() {
+  if (!municipioLista) return;
+  municipioLista.innerHTML = "";
+  const busca = municipioBusca ? municipioBusca.value : "";
+  const opcoes = [
+    { valor: "", rotulo: "todos" },
+    ...municipiosFiltrados(busca).map((m) => ({ valor: m, rotulo: m })),
+  ];
+  opcoes.forEach((opcao) => {
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "filtro-opcao";
+    botao.dataset.valor = opcao.valor;
+    botao.setAttribute("role", "option");
+    botao.setAttribute("aria-selected", estadoFiltros.municipio === opcao.valor ? "true" : "false");
+    botao.tabIndex = -1;
+    const numero = facetasAtuais ? facetasAtuais.municipio?.[opcao.valor] ?? 0 : null;
+    const nome = document.createElement("span");
+    nome.className = "filtro-opcao-nome";
+    nome.textContent = opcao.rotulo;
+    const contagem = document.createElement("span");
+    contagem.className = "filtro-opcao-contagem";
+    contagem.textContent = contagemOuTraco(numero);
+    botao.append(nome, contagem);
+    botao.setAttribute(
+      "aria-label",
+      `${opcao.rotulo}, ${
+        facetasAtuais ? `${numero} ${GLOSSARIO.alerta.plural}` : "contagem indisponível"
+      }`,
+    );
+    botao.addEventListener("click", () => escolherMunicipio(opcao.valor));
+    botao.addEventListener("keydown", tecladoListaMunicipio);
+    municipioLista.appendChild(botao);
+  });
+  if (opcoes.length === 1 && busca) {
+    const vazio = document.createElement("div");
+    vazio.className = "filtro-vazio";
+    vazio.textContent = "nenhum município no recorte";
+    municipioLista.appendChild(vazio);
+  }
+}
+
+function abrirMunicipio() {
+  if (!municipioBtn || !municipioPopover || municipioBtn.disabled) return;
+  fecharGerencia();
+  renderizarListaMunicipios();
+  municipioPopover.hidden = false;
+  municipioBtn.setAttribute("aria-expanded", "true");
+  municipioBusca?.focus();
+}
+
+function fecharMunicipio({ focar = false } = {}) {
+  if (!municipioPopover || municipioPopover.hidden) return;
+  municipioPopover.hidden = true;
+  municipioBtn?.setAttribute("aria-expanded", "false");
+  if (municipioBusca) municipioBusca.value = "";
+  if (focar) municipioBtn?.focus();
+}
+
+function escolherMunicipio(valor) {
+  fecharMunicipio({ focar: true });
+  selecionarOpcao("municipio", valor);
+}
+
+function tecladoListaMunicipio(evento) {
+  const opcoes = [...(municipioLista?.querySelectorAll(".filtro-opcao") || [])];
+  if (opcoes.length === 0) return;
+  const indice = opcoes.indexOf(evento.currentTarget);
+  let alvo = null;
+  if (evento.key === "ArrowDown") {
+    alvo = opcoes[(indice + 1) % opcoes.length];
+  } else if (evento.key === "ArrowUp") {
+    alvo = opcoes[(indice - 1 + opcoes.length) % opcoes.length];
+  } else if (evento.key === "Home") {
+    alvo = opcoes[0];
+  } else if (evento.key === "End") {
+    alvo = opcoes[opcoes.length - 1];
+  } else if (evento.key === "Enter" || evento.key === " ") {
+    evento.preventDefault();
+    escolherMunicipio(evento.currentTarget.dataset.valor);
+    return;
+  } else if (evento.key === "Escape") {
+    evento.preventDefault();
+    fecharMunicipio({ focar: true });
+    return;
+  } else if (evento.key === "Tab") {
+    fecharMunicipio();
+    return;
+  } else {
+    return;
+  }
+  evento.preventDefault();
+  alvo.focus();
+}
+
 function definirGerencia(valor, { zoom = true } = {}) {
   if (estadoFiltros.gerencia === valor) {
     atualizarControlesFiltros();
@@ -737,6 +884,44 @@ document.addEventListener("pointerdown", (evento) => {
 
 document.addEventListener("keydown", (evento) => {
   if (evento.key === "Escape") fecharGerencia({ focar: true });
+});
+
+municipioBtn?.addEventListener("click", () => {
+  if (municipioPopover.hidden) abrirMunicipio();
+  else fecharMunicipio({ focar: true });
+});
+
+municipioBtn?.addEventListener("keydown", (evento) => {
+  if (evento.key === "ArrowDown" || evento.key === "Enter" || evento.key === " ") {
+    evento.preventDefault();
+    abrirMunicipio();
+  } else if (evento.key === "Escape") {
+    fecharMunicipio({ focar: true });
+  }
+});
+
+municipioBusca?.addEventListener("input", () => renderizarListaMunicipios());
+municipioBusca?.addEventListener("keydown", (evento) => {
+  if (evento.key === "Escape") {
+    evento.preventDefault();
+    fecharMunicipio({ focar: true });
+    return;
+  }
+  if (evento.key === "ArrowDown") {
+    evento.preventDefault();
+    const primeira = municipioLista?.querySelector(".filtro-opcao");
+    primeira?.focus();
+  }
+});
+
+document.addEventListener("pointerdown", (evento) => {
+  if (!municipioPopover || municipioPopover.hidden) return;
+  if (evento.target.closest("#filtro-municipio")) return;
+  fecharMunicipio();
+});
+
+document.addEventListener("keydown", (evento) => {
+  if (evento.key === "Escape") fecharMunicipio({ focar: true });
 });
 
 montarChips();
@@ -1447,6 +1632,7 @@ function mostrarDetalheAlerta(a, opcoes = {}) {
       </div>
     </div>
     <div class="detalhe-linha"><span>Gerência</span><strong>${a.gerencia_id ?? "-"}</strong></div>
+    <div class="detalhe-linha"><span>Município</span><strong>${a.municipio ?? "-"}</strong></div>
     <div class="detalhe-linha"><span>Posição</span><strong>${labelTipo(a.tipo)}</strong></div>
     <div class="detalhe-linha"><span>Confiança</span><strong>${labelConf(a.confianca)} ${fpTag}</strong></div>
     <div class="detalhe-linha"><span>Fontes</span><strong>${(a.fontes || []).map(labelFonte).join(", ") || "-"}</strong></div>
@@ -1591,6 +1777,7 @@ function mostrarDetalheAlerta(a, opcoes = {}) {
       `DATA/HORA: ${fmtData(a.gerado_em)}`,
       `GERENCIA: ${a.gerencia_id ?? "-"}`,
       `UC: ${a.uc_nome ?? "-"}`,
+      `MUNICIPIO: ${a.municipio ?? "-"} (IBGE)`,
       `ZONA (VERBATIM): ${zonaTexto}`,
       `TIPO: ${a.tipo ?? "-"}`,
       `SEVERIDADE: ${a.severidade ?? "-"}`,
@@ -1619,6 +1806,7 @@ function mostrarDetalheAlerta(a, opcoes = {}) {
     const coords = a.lat != null && a.lon != null ? `${a.lon},${a.lat},0` : "";
     const desc = [
       `Gerência: ${a.gerencia_id ?? "-"}`,
+      `Município: ${a.municipio ?? "-"}`,
       `Posição: ${labelTipo(a.tipo)}`,
       `Severidade: ${a.severidade ?? "-"}`,
       `Confiança: ${labelConf(a.confianca)}`,
@@ -2496,7 +2684,11 @@ map.on("load", async () => {
         mostrarDetalheAlerta(encontrado);
         new maplibregl.Popup({ closeOnClick: true, offset: 10 })
           .setLngLat([encontrado.lon, encontrado.lat])
-          .setHTML(`<strong>${encontrado.uc_nome ?? "UC"}</strong><br>${encontrado.severidade} · ${encontrado.n_focos} focos`)
+          .setHTML(
+            `<strong>${encontrado.uc_nome ?? "UC"}</strong><br>` +
+            `${encontrado.municipio ? `${encontrado.municipio}<br>` : ""}` +
+            `${encontrado.severidade} · ${encontrado.n_focos} focos`,
+          )
           .addTo(map);
       }
       return;

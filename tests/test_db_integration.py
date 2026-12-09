@@ -13,6 +13,7 @@ from alembic import command
 from alembic.config import Config
 from ngeo.core.config import get_settings
 from ngeo.db.base import build_engine, build_session_factory
+from ngeo.services.municipios import seed_municipios
 from ngeo.services.seed import (
     seed_fontes,
     seed_gerencias,
@@ -58,7 +59,7 @@ def sessao():
 @precisa_banco
 def test_migracao_esta_aplicada(sessao) -> None:
     versao = sessao.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-    assert versao == "20261201_0003"
+    assert versao == "20261209_0004"
 
 
 @precisa_banco
@@ -67,7 +68,7 @@ def test_migracao_e_reaplicavel(sessao) -> None:
     config = Config(ALEMBIC_INI)
     command.upgrade(config, "head")
     versao = sessao.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-    assert versao == "20261201_0003"
+    assert versao == "20261209_0004"
 
 
 @precisa_banco
@@ -81,17 +82,24 @@ def test_seed_e_idempotente(sessao) -> None:
     sessao.commit()
     seed_fontes(sessao)
     sessao.commit()
+    if SETTINGS.referencia_municipios.exists():
+        seed_municipios(sessao, SETTINGS.referencia_municipios)
+        sessao.commit()
 
     primeira = dict(verificar_carga(sessao)["contagens"])
     assert primeira["gerencias"] == 9
     assert primeira["ucs"] == 29
     assert primeira["zonas"] == 252
+    if SETTINGS.referencia_municipios.exists():
+        assert primeira["municipios"] == 144
 
     # Roda de novo: nada duplica.
     seed_gerencias(sessao)
     seed_ucs(sessao, SETTINGS.referencia_ucs)
     seed_zonas(sessao, SETTINGS.referencia_zonas)
     seed_fontes(sessao)
+    if SETTINGS.referencia_municipios.exists():
+        seed_municipios(sessao, SETTINGS.referencia_municipios)
     sessao.commit()
     segunda = dict(verificar_carga(sessao)["contagens"])
     assert segunda == primeira

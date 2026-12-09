@@ -6,7 +6,8 @@
  *
  * # Semântica da contagem facetada
  *
- * Para cada dimensão (gerência, severidade, abrangência, fonte), a contagem de
+ * Para cada dimensão (gerência, município, severidade, abrangência, fonte), a
+ * contagem de
  * uma opção é o número de alertas que ela produziria **se fosse a única escolha
  * daquela dimensão**:
  *
@@ -32,6 +33,7 @@
 
 export const FILTROS_PADRAO = Object.freeze({
   gerencia: "",
+  municipio: "",
   severidade: "",
   tipo: "",
   fonte: "",
@@ -91,7 +93,7 @@ function normalizarFiltros(filtros) {
   return { ...FILTROS_PADRAO, ...(filtros || {}) };
 }
 
-/** Filtra alertas por gerência, severidade, abrangência, fonte e janela. */
+/** Filtra alertas por gerência, município, severidade, abrangência, fonte e janela. */
 export function filtrarAlertas(dados, filtros = {}, agora = Date.now()) {
   const f = normalizarFiltros(filtros);
   const horas = Number(f.horas) || 168;
@@ -99,6 +101,7 @@ export function filtrarAlertas(dados, filtros = {}, agora = Date.now()) {
 
   const lista = listaSegura(dados).filter((a) => {
     if (f.gerencia && a?.gerencia_id !== f.gerencia) return false;
+    if (f.municipio && a?.municipio !== f.municipio) return false;
     if (f.severidade && String(a?.severidade || "").toLowerCase() !== f.severidade) return false;
     if (f.tipo && a?.tipo !== f.tipo) return false;
     if (aliases && !fontesDoAlerta(a).some((fonte) => aliases.includes(fonte))) return false;
@@ -153,6 +156,11 @@ export function contarFacetas(dados, filtros = {}, agora = Date.now()) {
       gerencias.map((g) => ({ valor: g })),
       (a, opcao) => a?.gerencia_id === opcao.valor,
     ),
+    municipio: contar(
+      "municipio",
+      municipiosDisponiveis(alertas).map((m) => ({ valor: m })),
+      (a, opcao) => a?.municipio === opcao.valor,
+    ),
     severidade: contar(
       "severidade",
       OPCOES_SEVERIDADE,
@@ -187,6 +195,13 @@ export function gerenciasDisponiveis(alertas = [], ucs = []) {
       ),
     ),
   ].sort();
+}
+
+/** Municípios com alerta no recorte, ordenados (join espacial IBGE, #63). */
+export function municipiosDisponiveis(alertas = []) {
+  return [
+    ...new Set(listaSegura(alertas).map((a) => a?.municipio).filter(Boolean)),
+  ].sort((x, y) => x.localeCompare(y, "pt-BR"));
 }
 
 /** Cópia mutável do estado padrão (o módulo nunca compartilha o objeto). */
