@@ -1284,7 +1284,12 @@ body {
   height: 100%;
 }
 
-.maplibregl-popup-content {
+/* Popup do mapa. Escopado em .maplibregl-popup para vencer a folha default
+   do MapLibre (`.maplibregl-popup-content { background: #fff }`), que entra
+   DEPOIS no bundle (o import de `maplibre-gl/dist/maplibre-gl.css` feito no
+   `main.js` é injetado após os <link> do HTML pelo build Vite). Sem o
+   prefixo, no tema escuro sobrava fundo branco com texto claro apagado. */
+.maplibregl-popup .maplibregl-popup-content {
   background: var(--painel);
   color: var(--texto);
   border: 1px solid var(--borda);
@@ -1294,9 +1299,32 @@ body {
   border-radius: 6px;
 }
 
-.maplibregl-popup-tip {
-  border-top-color: var(--painel) !important;
+.maplibregl-popup .maplibregl-popup-close-button {
+  color: var(--texto-suave);
+  font-size: 18px;
+}
+
+/* O tip (seta) é desenhado pelo MapLibre por âncora: só um lado fica visível
+   (ex.: `border-top: none; border-bottom-color: #fff`). Pintar apenas o lado
+   visível de cada âncora, senão o triângulo vira trapézio. */
+.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
   border-bottom-color: var(--painel) !important;
+}
+
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+  border-top-color: var(--painel) !important;
+}
+
+.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: var(--painel) !important;
+}
+
+.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: var(--painel) !important;
 }
 
 /* Rodape temporal */
