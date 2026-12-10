@@ -30,6 +30,7 @@ from ngeo.services.nowcast import (
     horizontes_para_geojson,
     projetar_propagacao,
 )
+from ngeo.services.protecao import limitar_taxa
 
 router = APIRouter()
 
@@ -555,7 +556,10 @@ def listar_propagacoes_ativas(
 
 
 @router.post("/dnbr/avaliar")
-def avaliar_dnbr(req: RequisicaoDnbr) -> dict:
+def avaliar_dnbr(
+    req: RequisicaoDnbr,
+    _: Annotated[None, Depends(limitar_taxa("dnbr", "limite_dnbr_por_minuto"))],
+) -> dict:
     res = confirmar_area_queimada(
         lat=req.lat,
         lon=req.lon,

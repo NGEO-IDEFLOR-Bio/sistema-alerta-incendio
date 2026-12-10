@@ -16,6 +16,7 @@ from ngeo.models.inscricoes import (
 )
 from ngeo.services import inscricoes as svc
 from ngeo.services.delivery import renderizar_alerta
+from ngeo.services.protecao import exigir_auditor, limitar_taxa
 
 router = APIRouter()
 
@@ -38,6 +39,7 @@ def get_session() -> Session:
 def criar_inscricao(
     dados: InscricaoCreate,
     session: Annotated[Session, Depends(get_session)],
+    _: Annotated[None, Depends(limitar_taxa("inscricao", "limite_inscricoes_por_minuto"))],
 ) -> InscricaoResponse:
     """Registra a inscrição do próprio destinatário."""
     ucs_faltantes = svc.ucs_inexistentes(session, dados.ucs_ids)
@@ -59,8 +61,9 @@ def criar_inscricao(
 @router.get("/inscricoes", response_model=list[InscricaoResponse])
 def listar_inscricoes(
     session: Annotated[Session, Depends(get_session)],
+    _: Annotated[None, Depends(exigir_auditor)],
 ) -> list[InscricaoResponse]:
-    """Inscrições ativas  -  conferência técnica e auditoria."""
+    """Inscrições ativas (auditoria). PII: só com credencial de auditoria."""
     return [InscricaoResponse.model_validate(inscricao) for inscricao in svc.listar_ativas(session)]
 
 
@@ -68,6 +71,7 @@ def listar_inscricoes(
 def simular_whatsapp(
     pedido: SimulacaoWhatsAppRequest,
     session: Annotated[Session, Depends(get_session)],
+    _: Annotated[None, Depends(limitar_taxa("simulacao", "limite_simulacao_por_minuto"))],
 ) -> dict[str, str]:
     """Gera o link `wa.me` com o mesmo corpo factual da entrega (D-011)."""
     alerta = svc.alerta_para_simulacao(session, pedido.alerta_id)

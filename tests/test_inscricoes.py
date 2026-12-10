@@ -7,15 +7,18 @@ exercitada de verdade.
 
 from __future__ import annotations
 
+import base64
 from datetime import UTC, datetime
 from urllib.parse import unquote
 
 import pytest
 from fastapi.testclient import TestClient
 from ngeo.api import inscricoes as api_inscricoes
+from ngeo.core.config import get_settings
 from ngeo.db.orm import Entrega, InscricaoAlerta
 from ngeo.main import create_app
 from ngeo.services import inscricoes as svc
+from ngeo.services import protecao
 from ngeo.services.delivery import TERMOS_PROIBIDOS, ResultadoEntrega, entregar_alerta
 from ngeo.services.inscricoes import (
     SEVERIDADE_ORDEM,
@@ -88,6 +91,19 @@ def _cliente(monkeypatch: pytest.MonkeyPatch) -> TestClient:
     return TestClient(app)
 
 
+@pytest.fixture(autouse=True)
+def _protecao_desligada(monkeypatch: pytest.MonkeyPatch):
+    """Estes testes cobrem a lógica de inscrição: limites de taxa fora e
+    auditoria sem credencial (o GET protegido é testado em test_protecao.py)."""
+    protecao.reset_limites()
+    monkeypatch.setenv("LIMITE_INSCRICOES_POR_MINUTO", "0")
+    monkeypatch.setenv("LIMITE_SIMULACAO_POR_MINUTO", "0")
+    monkeypatch.delenv("ADMIN_BASIC_AUTH", raising=False)
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
 def _inscricao(**overrides: object) -> InscricaoAlerta:
     base = {
         "id": 7,
@@ -143,10 +159,18 @@ def test_cria_inscricao_valida(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_lista_inscricoes_ativas(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(svc, "listar_ativas", lambda session: [_inscricao(id=3)])
-    with _cliente(monkeypatch) as client:
-        resposta = client.get("/api/inscricoes")
-    assert resposta.status_code == 200
-    assert resposta.json()[0]["id"] == 3
+    monkeypatch.setenv("ADMIN_BASIC_AUTH", "auditor:segredo-teste")
+    get_settings.cache_clear()
+    try:
+        with _cliente(monkeypatch) as client:
+            credencial = base64.b64encode(b"auditor:segredo-teste").decode("ascii")
+            resposta = client.get(
+                "/api/inscricoes", headers={"Authorization": f"Basic {credencial}"}
+            )
+        assert resposta.status_code == 200
+        assert resposta.json()[0]["id"] == 3
+    finally:
+        get_settings.cache_clear()
 
 
 # --------------------------------------------------------------------------- #

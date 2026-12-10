@@ -84,6 +84,15 @@ class Settings(BaseSettings):
     api_prefix: str = "/api"
     app_name: str = "ngeo-alerta-incendio"
 
+    # ---- Proteção de endpoints (túnel público, #28) -----------------------
+    #: Credencial da auditoria no formato ``usuario:senha`` (HTTP Basic).
+    #: Protege ``GET /api/inscricoes`` (PII de inscritos). Vazio = endpoint fechado.
+    admin_basic_auth: str = ""
+    #: Limites de taxa por IP (janela fixa de 60 s). ``0`` desabilita o limite.
+    limite_inscricoes_por_minuto: int = 6
+    limite_simulacao_por_minuto: int = 12
+    limite_dnbr_por_minuto: int = 6
+
     @property
     def database_target(self) -> dict[str, object]:
         """Alvo do banco **sem senha**  -  para logs e para o ``/api/health``.
