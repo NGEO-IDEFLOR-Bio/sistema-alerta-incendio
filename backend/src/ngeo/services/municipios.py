@@ -20,7 +20,7 @@ from typing import Any
 
 from shapely import force_2d
 from shapely.geometry import shape
-from sqlalchemy import text
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from ngeo.db.orm import Municipio
@@ -130,3 +130,20 @@ def verificar_carga_municipios(session: Session) -> dict[str, Any]:
     if sem_geometria:
         problemas.append(f"municipios sem geometria: {sem_geometria}")
     return {"contagens": {"municipios": total}, "problemas": problemas}
+
+
+def nome_municipio_da_geom(session: Session, geom: Any) -> str | None:
+    """Município (malha IBGE) que contém o ponto, por ``ST_Contains``.
+
+    Fato do mapa (D-011): a malha é partição do estado; ponto fora do Pará
+    devolve ``None``. Sessão sem ``execute`` (testes sem PostGIS) também
+    devolve ``None`` - ausência declarada, nunca erro no caminho da entrega.
+    """
+    if geom is None or not hasattr(session, "execute"):
+        return None
+    try:
+        return session.execute(
+            select(Municipio.nome).where(func.ST_Contains(Municipio.geom, geom)).limit(1)
+        ).scalar()
+    except Exception:  # noqa: BLE001 - consulta espacial não pode quebrar a entrega
+        return None

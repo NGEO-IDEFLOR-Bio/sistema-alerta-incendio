@@ -13,7 +13,7 @@ from typing import Any
 from sqlalchemy import case, func, or_, select
 from sqlalchemy.orm import Session
 
-from ngeo.db.orm import Alerta, CpaArea, InscricaoAlerta, Uc
+from ngeo.db.orm import Alerta, CpaArea, InscricaoAlerta, Municipio, Uc
 
 #: Ordem canônica de severidade (compartilhada com `services.delivery`).
 SEVERIDADE_ORDEM: dict[str, int] = {
@@ -112,6 +112,10 @@ def alerta_para_simulacao(session: Session, alerta_id: Any | None = None) -> dic
         Alerta.mensagem,
         func.ST_Y(Alerta.geom).label("lat"),
         func.ST_X(Alerta.geom).label("lon"),
+        Municipio.nome.label("municipio"),
+    ).outerjoin(
+        Municipio,
+        func.ST_Contains(Municipio.geom, Alerta.geom),
     )
     if alerta_id is not None:
         stmt = stmt.where(Alerta.id == alerta_id)

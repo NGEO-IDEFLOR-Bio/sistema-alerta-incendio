@@ -20,6 +20,7 @@ from pyproj import Transformer
 
 from ngeo.core.config import get_settings
 from ngeo.services.inscricoes import SEVERIDADE_ORDEM, inscritos_elegiveis, numero_whatsapp
+from ngeo.services.municipios import nome_municipio_da_geom
 
 # Termos proibidos no corpo do alerta (D-011). Contrato testado em test_delivery.
 TERMOS_PROIBIDOS: tuple[str, ...] = (
@@ -279,6 +280,9 @@ def renderizar_alerta(alerta: Any) -> tuple[str, str]:
     linhas.append(f"UC ........ {uc_nome}")
     if zona_disponivel and (zona_sigla or zona_texto):
         linhas.append(f"Zona ....... {zona_sigla or ''} {zona_texto or ''}".rstrip())
+    municipio = _attr(alerta, "municipio", None)
+    if municipio:
+        linhas.append(f"Município .. {municipio}")
     lat, lon = _posicao(alerta)
     if lat is not None and lon is not None:
         epsg, e, n = _utm(lat, lon)
@@ -393,6 +397,13 @@ def entregar_alerta(session: Any, alerta: Any, registro: RegistroCanais) -> list
     )
 
     resultados: list[Any] = []
+    municipio = nome_municipio_da_geom(session, _attr(alerta, "geom", None))
+    if municipio is not None:
+        if isinstance(alerta, dict):
+            alerta["municipio"] = municipio
+        else:
+            # Atributo transitório: o ORM não mapeia município; o template o lê.
+            alerta.municipio = municipio  # type: ignore[union-attr]
     assunto, corpo = renderizar_alerta(alerta)
     alerta_id = _attr(alerta, "id")
 
