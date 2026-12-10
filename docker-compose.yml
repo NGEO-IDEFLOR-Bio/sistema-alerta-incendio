@@ -2,12 +2,14 @@
 #
 # Apenas infraestrutura LOCAL de desenvolvimento. Nada de produção aqui.
 #
-#   docker compose up -d          # sobe PostGIS + Redis
+#   docker compose up -d          # sobe o PostGIS
 #   docker compose ps             # espera "healthy"
 #   docker compose down           # PARA os containers (preserva o volume)
 #   docker compose down -v        # APAGA o volume  -  não usar se houver dado
 #
 # O seed roda na HOST, contra o Postgres exposto em 127.0.0.1.
+# (A stack Celery/Redis foi removida em 10/12/2026: o pipeline roda no
+# timer systemd; ver D-024 no DECISIONS.md.)
 
 name: ngeo-alerta
 
@@ -34,22 +36,5 @@ services:
       retries: 12
       start_period: 30s
 
-  redis:
-    image: redis:7-alpine
-    container_name: ngeo-redis
-    restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes"]
-    ports:
-      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
-    volumes:
-      - redisdata:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 6
-      start_period: 10s
-
 volumes:
   pgdata:
-  redisdata:

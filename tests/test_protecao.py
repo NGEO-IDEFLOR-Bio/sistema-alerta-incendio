@@ -20,7 +20,7 @@ from ngeo.core.config import get_settings
 from ngeo.main import create_app
 from ngeo.services import inscricoes as svc
 from ngeo.services import protecao
-from test_inscricoes import _SessaoFalsa  # noqa: F401  (usa o mesmo stub)
+from test_inscricoes import _SessaoFalsa
 
 
 @pytest.fixture()

@@ -171,7 +171,7 @@ def checar(caminho_env: Path, valores: dict[str, str], require_db: bool) -> list
     exemplo = REPO_ROOT / ".env.example"
     if exemplo.exists():
         exemplo_valores = ler_env(exemplo)
-        criticas = ("DATABASE_URL", "POSTGRES_", "REDIS_", "REFERENCIA_")
+        criticas = ("DATABASE_URL", "POSTGRES_", "REFERENCIA_")
         novas = [
             chave
             for chave, valor in exemplo_valores.items()
@@ -183,9 +183,6 @@ def checar(caminho_env: Path, valores: dict[str, str], require_db: bool) -> list
                 + ", ".join(sorted(novas)),
                 file=sys.stderr,
             )
-
-    if not valores.get("REDIS_URL"):
-        print("AVISO: REDIS_URL ausente; Celery/beat não vão funcionar.", file=sys.stderr)
 
     return erros
 

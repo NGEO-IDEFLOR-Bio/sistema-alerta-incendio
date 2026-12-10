@@ -21,7 +21,7 @@ from shapely import force_2d
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from ngeo.db.orm import Fonte, GerenciaRegional, Uc
+from ngeo.db.orm import Fonte, GerenciaRegional, ParametroDedup, Uc
 from ngeo.services.reference import (
     GERENCIAS_CANONICAS,
     UcRef,
@@ -384,6 +384,43 @@ def seed_fontes(session: Session) -> dict[str, Any]:
 # --------------------------------------------------------------------------- #
 # Verificacao
 # --------------------------------------------------------------------------- #
+
+
+def seed_parametros_dedup(session: Session) -> dict[str, Any]:
+    """Carga (idempotente) dos parâmetros de dedup/cluster (PLANO §5.12, D-013).
+
+    ``janela_horas = 6.0``  -  calibração empírica de 15/11/2026 (#32). O
+    pipeline lê este valor antes de agrupar ("configuráveis e versionados");
+    mudar a janela aqui **não** exige tocar em código.
+    """
+    sementes: list[dict[str, Any]] = [
+        {
+            "chave": "janela_horas",
+            "valor": 6.0,
+            "justificativa": (
+                "Calibração empírica 15/11/2026 (#32): salto de multi-fonte entre "
+                "2 h (13,5%) e 3 h (22,7%), consolidado em 6 h (22,6% multi-fonte). D-013."
+            ),
+        },
+    ]
+    existentes = {p.chave: p for p in session.query(ParametroDedup).all()}
+    criados = 0
+    atualizados = 0
+    for dados in sementes:
+        atual = existentes.get(dados["chave"])
+        if atual is None:
+            session.add(ParametroDedup(**dados))
+            criados += 1
+        else:
+            for chave, valor in dados.items():
+                setattr(atual, chave, valor)
+            atualizados += 1
+    session.flush()
+    return {
+        "parametros_criados": criados,
+        "parametros_atualizados": atualizados,
+        "parametros_total": len(sementes),
+    }
 
 
 def verificar_carga(session: Session, escopo: str = "completo") -> dict[str, Any]:

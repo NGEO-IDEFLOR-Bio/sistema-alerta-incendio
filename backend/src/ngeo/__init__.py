@@ -8,7 +8,6 @@ O pacote é organizado em camadas:
 - ``api``        -  routers HTTP (FastAPI).
 - ``services``   -  lógica de domínio (leitura de referência, join espacial, seed).
 - ``adapters``   -  adapters de fontes de focos (F2 em diante).
-- ``workers``    -  workers Celery (F2 em diante).
 """
 
 __all__ = ["__version__"]

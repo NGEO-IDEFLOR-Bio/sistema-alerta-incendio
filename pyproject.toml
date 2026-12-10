@@ -5,7 +5,6 @@ description = "Sistema de Alerta de Incêndio Florestal (NGEO / IDEFLOR-Bio)"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.13",
-    "celery>=5.4",
     "fastapi>=0.115",
     "geoalchemy2>=0.15",
     "netCDF4>=1.7",
@@ -14,7 +13,6 @@ dependencies = [
     "pydantic>=2.7",
     "pydantic-settings>=2.4",
     "pyproj>=3.6",
-    "redis>=5.0",
     "shapely>=2.0",
     "sqlalchemy>=2.0",
     "uvicorn>=0.30",

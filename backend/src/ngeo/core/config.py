@@ -34,10 +34,6 @@ class Settings(BaseSettings):
     postgres_password: str = "postgres"
     postgres_port: int = 5433
 
-    # ---- Redis (celery broker) -------------------------------------------
-    redis_url: str = "redis://localhost:6379/0"
-    redis_port: int = 6379
-
     # ---- Caminhos de referência (fora do git) -----------------------------
     #: Shapes das UCs com gerência (29 UCs, 9 gerências).
     referencia_ucs: Path = REPO_ROOT / "data" / "shapes_de_todas_as_unidades_com_gerencia.geojson"
@@ -60,11 +56,9 @@ class Settings(BaseSettings):
     firms_api_key: str = ""
     firms_bbox: str = "-58.896,-9.842,-46.063,2.591"
 
-    # ---- Sensoriamento pós-fogo (F8 dNBR / Sentinel / GEE) ---------------
+    # ---- Sensoriamento pós-fogo (F8 dNBR / GEE) ---------------------------
     gee_project_id: str = ""
     gee_credentials_json: Path | None = None
-    sentinel_hub_client_id: str = ""
-    sentinel_hub_client_secret: str = ""
 
     # ---- E-mail (canal default) ------------------------------------------
     smtp_host: str = ""

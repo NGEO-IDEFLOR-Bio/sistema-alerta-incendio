@@ -16,7 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend" / "src"))
 
 from ngeo.db.base import build_engine, build_session_factory  # noqa: E402
-from ngeo.services.seed import seed_fontes  # noqa: E402
+from ngeo.services.seed import seed_fontes, seed_parametros_dedup  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -35,6 +35,13 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 f"fontes: {resultado['fontes_criadas']} criadas, "
                 f"{resultado['fontes_total']} no registro"
+            )
+            parametros = seed_parametros_dedup(session)
+            session.commit()
+            print(
+                f"parametros_dedup: {parametros['parametros_criados']} criados, "
+                f"{parametros['parametros_atualizados']} atualizados "
+                f"({parametros['parametros_total']} esperados)"
             )
     return 0
 

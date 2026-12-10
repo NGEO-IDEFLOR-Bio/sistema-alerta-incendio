@@ -19,7 +19,7 @@ from ngeo.adapters.goes_abi import GoesAbiAdapter
 from ngeo.adapters.inpe import InpeAdapter
 from ngeo.core.config import get_settings
 from ngeo.db.base import build_engine, build_session_factory
-from ngeo.db.orm import Alerta, ConfigAlerta, Entrega, EventoFogo, Foco, FocoGrupo
+from ngeo.db.orm import Alerta, ConfigAlerta, Entrega, EventoFogo, Foco, FocoGrupo, ParametroDedup
 from ngeo.services.dedup import agrupar_focos
 from ngeo.services.delivery import criar_registro_padrao, entregar_alerta, renderizar_alerta
 from ngeo.services.nowcast import avaliar_alerta_propagacao, estimar_parametros_locais
@@ -114,6 +114,25 @@ def _filtrar_novos(session: Session, focos: list[FocoCanonico]) -> list[FocoCano
     return [fc for fc in focos if _chave_foco(fc) not in existentes]
 
 
+def _janela_dedup(session: Session, padrao_horas: float = 6.0) -> float:
+    """Janela temporal do dedup (D-013) lida de ``parametros_dedup``.
+
+    Chave ``janela_horas``; valor calibrado empiricamente (#32). Tabela vazia
+    ou ilegível devolve o padrão de 6,0 h  -  o pipeline nunca morre por config.
+    """
+    try:
+        row = (
+            session.query(ParametroDedup.valor)
+            .filter(ParametroDedup.chave == "janela_horas")
+            .first()
+        )
+    except Exception:  # noqa: BLE001 - config morta não pode derrubar o pipeline
+        return padrao_horas
+    if row is None or row[0] is None:
+        return padrao_horas
+    return float(row[0])
+
+
 def persistir_pipeline(
     focos_canonicos: list[FocoCanonico],
     buffer_m: float = 5000.0,
@@ -163,7 +182,7 @@ def persistir_pipeline(
             + [float(c.buffer_m) for c in configs if c.ativo and c.buffer_m is not None]
         )
 
-        grupos = agrupar_focos(novos_focos, janela_horas=6.0)
+        grupos = agrupar_focos(novos_focos, janela_horas=_janela_dedup(session))
         resumo["grupos_criados"] = len(grupos)
         registro_canais = criar_registro_padrao() if entregar else None
 

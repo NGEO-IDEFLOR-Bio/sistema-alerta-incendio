@@ -21,6 +21,7 @@ from ngeo.services.municipios import seed_municipios  # noqa: E402
 from ngeo.services.seed import (  # noqa: E402
     seed_fontes,
     seed_gerencias,
+    seed_parametros_dedup,
     seed_ucs,
     seed_zonas,
     verificar_carga,
@@ -71,6 +72,13 @@ def main(argv: list[str] | None = None) -> int:
             f = seed_fontes(session)
             session.commit()
             print(f"fontes: {f['fontes_criadas']} criadas ({f['fontes_total']} no registro)")
+
+            p = seed_parametros_dedup(session)
+            session.commit()
+            print(
+                f"parametros_dedup: {p['parametros_criados']} criados, "
+                f"{p['parametros_atualizados']} atualizados ({p['parametros_total']} esperados)"
+            )
 
             m = seed_municipios(session, settings.referencia_municipios)
             session.commit()
