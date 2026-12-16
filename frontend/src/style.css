@@ -843,6 +843,24 @@ body {
   cursor: not-allowed;
 }
 
+.sonda-alerta {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  border: 0;
+  border-bottom: 1px solid var(--borda);
+  background: transparent;
+  cursor: pointer;
+}
+
+.sonda-alerta:last-child {
+  border-bottom: 0;
+}
+
+.sonda-alerta:hover {
+  background: var(--bg-elevated);
+}
+
 .btn-toggle-filtros {
   display: inline-flex;
   align-items: center;

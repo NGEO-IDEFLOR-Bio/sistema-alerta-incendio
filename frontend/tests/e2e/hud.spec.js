@@ -161,6 +161,49 @@ test("gerência em listbox aplica recorte e volta para todas", async ({ page }, 
   await esperarFila(page, { alertas: 6, focos: 17 });
 });
 
+test("sonda por coordenada: painel de proximidade e marcação no mapa", async ({ page }, testInfo) => {
+  await prepararHud(page, { tema: temaDoProjeto(testInfo) });
+  await esperarFila(page, { alertas: 6, focos: 17 });
+
+  const busca = page.locator("#busca-uc");
+  await busca.fill("-1.017863, -55.362177");
+  // "lat, lon" não abre sugestão de UC.
+  await expect(page.locator("#busca-uc-sugestoes")).toBeHidden();
+  await busca.press("Enter");
+
+  await expect(page.locator("#sonda-coordenada")).toContainText("-1.017863, -55.362177");
+  await expect(page.locator("#detalhe-uc")).toContainText("Onde caiu");
+  await expect(page.locator("#detalhe-uc")).toContainText("Belém");
+  await expect(page.locator("#detalhe-uc")).toContainText("Área de Proteção Ambiental do Combu");
+  // Zona verbatim (D-009), com o texto como o plano escreveu.
+  await expect(page.locator("#detalhe-uc")).toContainText("Zona de Amortecimento APA Combu");
+
+  // Focos próximos com distância e incerteza do pixel declaradas (D-010).
+  await expect(page.locator("#detalhe-uc")).toContainText("280 m · ±375 m");
+  await expect(page.locator("#detalhe-uc")).toContainText("1.4 km · ±750 m");
+
+  // Alerta próximo clicável: abre a ficha do alerta.
+  const alerta = page.locator('.sonda-alerta[data-alerta-id="a3"]');
+  await expect(alerta).toContainText("Combu");
+  await alerta.click();
+  await expect(page.locator("#detalhe-uc")).toContainText("Entregas registradas");
+
+  // Sonda ficará marcada no mapa para a próxima leitura.
+  await expect.poll(() => mapaContagens(page)).toEqual({ alertas: 6, focos: 5 });
+});
+
+test("busca por coordenada inválida não chama a API", async ({ page }, testInfo) => {
+  await prepararHud(page, { tema: temaDoProjeto(testInfo) });
+  await esperarFila(page, { alertas: 6, focos: 17 });
+
+  const busca = page.locator("#busca-uc");
+  await busca.fill("ponta de pedras");
+  await busca.press("Enter");
+
+  const chamadas = page.__rede.apiNaoMapeadas ?? [];
+  expect(chamadas).toHaveLength(0);
+});
+
 test("exportação em lote segue o recorte: filtra município e baixa txt/geojson/kml", async ({ page }, testInfo) => {
   await prepararHud(page, { tema: temaDoProjeto(testInfo) });
   await esperarFila(page, { alertas: 6, focos: 17 });

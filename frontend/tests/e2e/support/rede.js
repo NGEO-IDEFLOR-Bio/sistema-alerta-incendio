@@ -61,6 +61,11 @@ const ROTAS_API = [
     re: /^\/api\/alertas\/[^/]+\/entregas\/?$/,
     arquivo: () => "entregas.json",
   },
+  {
+    chave: "proximidade",
+    re: /^\/api\/proximidade\/?$/,
+    arquivo: () => "proximidade.json",
+  },
 ];
 
 const HOSTS_TILES = new Set(["services.arcgisonline.com", "tile.openstreetmap.org"]);

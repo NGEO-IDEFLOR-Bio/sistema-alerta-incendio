@@ -1,0 +1,62 @@
+{
+  "coordenada": { "lat": -1.017863, "lon": -55.362177 },
+  "raio_km": 5.0,
+  "horas": 168,
+  "municipio": "Belém",
+  "uc": {
+    "id": 6,
+    "nome": "Área de Proteção Ambiental do Combu",
+    "gerencia_id": "GRB",
+    "contida": false,
+    "distancia_m": 3200.5
+  },
+  "zonas": [
+    { "uc_id": 6, "sigla": "ZA", "zona": "Zona de Amortecimento APA Combu", "unidade_origem": "Área de Proteção Ambiental do Combu (APA" }
+  ],
+  "focos": [
+    {
+      "id": 101,
+      "fonte": "FIRMS_VIIRS",
+      "satelite": "N20",
+      "satelite_codigo": "N20",
+      "acquisition_time": "2026-11-20T14:20:00Z",
+      "confianca": "h",
+      "confianca_crua": "h",
+      "dia_noite": "D",
+      "raio_pixel_m": 375.0,
+      "lat": -1.0191,
+      "lon": -55.3602,
+      "distancia_m": 280.4
+    },
+    {
+      "id": 102,
+      "fonte": "GOES_ABI",
+      "satelite": "GOES-16",
+      "satelite_codigo": "GOES-16",
+      "acquisition_time": "2026-11-20T13:50:00Z",
+      "confianca": "m",
+      "confianca_crua": "10",
+      "dia_noite": "D",
+      "raio_pixel_m": 750.0,
+      "lat": -1.0245,
+      "lon": -55.3701,
+      "distancia_m": 1402.8
+    }
+  ],
+  "alertas": [
+    {
+      "id": "a3",
+      "tipo": "FOCO_EM_UC",
+      "severidade": "MEDIA",
+      "confianca": "media",
+      "possivel_falso_positivo": true,
+      "n_focos": 1,
+      "fontes": ["GOES_ABI"],
+      "uc_nome": "Área de Proteção Ambiental do Combu",
+      "gerado_em": "2026-11-19T15:00:00Z",
+      "lat": -1.021,
+      "lon": -55.361,
+      "distancia_m": 452.1
+    }
+  ]
+}

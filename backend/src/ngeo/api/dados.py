@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from ngeo.core.config import get_settings
 from ngeo.db.base import build_engine, build_session_factory
-from ngeo.db.orm import Alerta, Entrega, Foco, Fonte, Municipio, Uc
+from ngeo.db.orm import Alerta, Entrega, Foco, Fonte, Municipio, Uc, UcZona
 from ngeo.models.dnbr import RequisicaoDnbr
 from ngeo.models.nowcast import SimulacaoPropagacaoRequest
 from ngeo.services.cpas import carregar_cpas_geojson, listar_cpas_resumo
@@ -405,6 +405,159 @@ def municipios_geojson() -> dict:
         return {"type": "FeatureCollection", "features": []}
     with path.open(encoding="utf-8") as fh:
         return json.load(fh)
+
+
+@router.get("/proximidade")
+def proximidade(
+    session: Annotated[Session, Depends(get_session)],
+    lat: float = Query(..., ge=-90, le=90),
+    lon: float = Query(..., ge=-180, le=180),
+    raio_km: float = Query(5.0, ge=0.1, le=100),
+    horas: int = Query(168, ge=1, le=2000),
+) -> dict:
+    """Análise de proximidade de uma coordenada (issue #66).
+
+    Devolve **onde a coordenada cai** (município, UC, zonas verbatim) e o que
+    está perto (focos e alertas na janela, com distância). Distâncias são
+    ST_DistanceSphere  -  a posição do foco segue sendo **pixel** de sensor
+    (raio_pixel_m), então a distância declarada carrega essa incerteza.
+    """
+    ponto = func.ST_SetSRID(func.ST_MakePoint(lon, lat), 4326)
+    limite = datetime.now(UTC) - timedelta(hours=horas)
+    raio_m = raio_km * 1000.0
+
+    linha_municipio = session.execute(
+        select(Municipio.nome).where(func.ST_Contains(Municipio.geom, ponto))
+    ).first()
+    municipio = linha_municipio[0] if linha_municipio else None
+
+    # UC: contida na coordenada, ou a mais próxima quando a coordenada cai fora.
+    linha_uc = session.execute(
+        select(
+            Uc.id,
+            Uc.nome,
+            Uc.gerencia_id,
+            func.ST_DistanceSphere(Uc.geom, ponto).label("distancia_m"),
+        )
+        .where(func.ST_DWithin(Uc.geom, ponto, 0.5))
+        .order_by(func.ST_DistanceSphere(Uc.geom, ponto))
+        .limit(1)
+    ).first()
+    uc = None
+    if linha_uc:
+        distancia_uc = float(linha_uc.distancia_m) if linha_uc.distancia_m is not None else None
+        uc = {
+            "id": linha_uc.id,
+            "nome": linha_uc.nome,
+            "gerencia_id": linha_uc.gerencia_id,
+            "contida": distancia_uc == 0.0,
+            "distancia_m": distancia_uc,
+        }
+
+    linhas_zona = session.execute(
+        select(
+            UcZona.uc_id,
+            UcZona.sigla,
+            UcZona.zona,
+            UcZona.unidade_origem,
+        ).where(func.ST_Contains(UcZona.geom, ponto))
+    ).all()
+    zonas = [
+        {
+            "uc_id": z.uc_id,
+            "sigla": z.sigla,
+            "zona": z.zona,
+            "unidade_origem": z.unidade_origem,
+        }
+        for z in linhas_zona
+    ]
+
+    stmt_foco = (
+        select(
+            Foco.id,
+            Foco.fonte,
+            Foco.satelite,
+            Foco.satelite_codigo,
+            Foco.acquisition_time,
+            Foco.confianca,
+            Foco.confianca_crua,
+            Foco.dia_noite,
+            Foco.raio_pixel_m,
+            Foco.lat,
+            Foco.lon,
+            func.ST_DistanceSphere(Foco.geom, ponto).label("distancia_m"),
+        )
+        .where(Foco.acquisition_time >= limite)
+        .order_by(func.ST_DistanceSphere(Foco.geom, ponto))
+        .limit(20)
+    )
+    focos = [
+        {
+            "id": f.id,
+            "fonte": f.fonte,
+            "satelite": f.satelite,
+            "satelite_codigo": f.satelite_codigo,
+            "acquisition_time": f.acquisition_time.isoformat() if f.acquisition_time else None,
+            "confianca": f.confianca,
+            "confianca_crua": f.confianca_crua,
+            "dia_noite": f.dia_noite,
+            "raio_pixel_m": f.raio_pixel_m,
+            "lat": float(f.lat),
+            "lon": float(f.lon),
+            "distancia_m": float(f.distancia_m) if f.distancia_m is not None else None,
+        }
+        for f in session.execute(stmt_foco).all()
+        if f.distancia_m is not None and float(f.distancia_m) <= raio_m
+    ]
+
+    stmt_alerta = (
+        select(
+            Alerta.id,
+            Alerta.tipo,
+            Alerta.severidade,
+            Alerta.confianca,
+            Alerta.possivel_falso_positivo,
+            Alerta.n_focos,
+            Alerta.fontes_concordantes,
+            Alerta.uc_nome,
+            Alerta.gerado_em,
+            func.ST_Y(Alerta.geom).label("lat"),
+            func.ST_X(Alerta.geom).label("lon"),
+            func.ST_DistanceSphere(Alerta.geom, ponto).label("distancia_m"),
+        )
+        .where(Alerta.gerado_em >= limite)
+        .order_by(func.ST_DistanceSphere(Alerta.geom, ponto))
+        .limit(20)
+    )
+    alertas = [
+        {
+            "id": str(a.id),
+            "tipo": a.tipo,
+            "severidade": a.severidade,
+            "confianca": a.confianca,
+            "possivel_falso_positivo": bool(a.possivel_falso_positivo),
+            "n_focos": a.n_focos,
+            "fontes": list(a.fontes_concordantes or []),
+            "uc_nome": a.uc_nome,
+            "gerado_em": a.gerado_em.isoformat() if a.gerado_em else None,
+            "lat": float(a.lat) if a.lat is not None else None,
+            "lon": float(a.lon) if a.lon is not None else None,
+            "distancia_m": float(a.distancia_m) if a.distancia_m is not None else None,
+        }
+        for a in session.execute(stmt_alerta).all()
+        if a.distancia_m is not None and float(a.distancia_m) <= raio_m
+    ]
+
+    return {
+        "coordenada": {"lat": lat, "lon": lon},
+        "raio_km": raio_km,
+        "horas": horas,
+        "municipio": municipio,
+        "uc": uc,
+        "zonas": zonas,
+        "focos": focos,
+        "alertas": alertas,
+    }
 
 
 @router.get("/cpas")

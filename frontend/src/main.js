@@ -23,6 +23,7 @@ import {
   gerenciasDisponiveis,
   municipiosDisponiveis,
 } from "./filtros.js";
+import { parsearCoordenada } from "./sonda.js";
 
 hidratarIcones();
 
@@ -1076,6 +1077,11 @@ async function zoomParaGerencia(gerencia) {
 
 function renderizarSugestoes(termo) {
   if (!sugestoesEl || !buscaInput) return;
+  // "lat, lon" não é busca de UC: sem sugestões; a sonda roda no Enter (#66).
+  if (parsearCoordenada(termo)) {
+    fecharSugestoes();
+    return;
+  }
   const gerenciaAtiva = estadoFiltros.gerencia || "";
   const listaBase = gerenciaAtiva
     ? ucsBusca.filter((uc) => uc.gerencia_id === gerenciaAtiva)
@@ -1260,6 +1266,13 @@ if (buscaInput) {
       return;
     }
     if (e.key === "Enter") {
+      const coordenada = parsearCoordenada(buscaInput.value);
+      if (coordenada) {
+        e.preventDefault();
+        fecharSugestoes();
+        rodarSonda(coordenada);
+        return;
+      }
       const uc = sugestoesUc[sugestaoAtiva] ?? sugestoesUc[0];
       if (uc) {
         e.preventDefault();
@@ -1550,6 +1563,152 @@ function zonaDeAlerta(a) {
   return a.zona_disponivel === false
     ? "sem zoneamento cartografado"
     : `${a.zona_sigla ?? "-"} ${a.zona_texto ?? ""}`.trim();
+}
+
+// ---------------------------------------------------------------------------
+// Sonda por coordenada (#66): "lat, lon" colado na busca -> onde caiu + o que
+// está perto. A posição dos focos é pixel de sensor (raio_pixel_m); a incerteza
+// é declarada junto da distância, nunca escondida (D-010).
+// ---------------------------------------------------------------------------
+
+const SONDA_RAIO_KM = 5;
+const SONDA_HORAS = 168;
+
+function marcarSonda(lat, lon) {
+  if (!mapaPronto) return;
+  const dados = {
+    type: "FeatureCollection",
+    features: [
+      { type: "Feature", geometry: { type: "Point", coordinates: [lon, lat] }, properties: {} },
+    ],
+  };
+  if (!map.getSource("sonda")) {
+    map.addSource("sonda", { type: "geojson", data: dados });
+    map.addLayer({
+      id: "sonda-anel",
+      type: "circle",
+      source: "sonda",
+      paint: {
+        "circle-radius": 9,
+        "circle-color": "transparent",
+        "circle-stroke-color": "#0ea5e9",
+        "circle-stroke-width": 2,
+        "circle-stroke-opacity": 0.95,
+      },
+    });
+    map.addLayer({
+      id: "sonda-ponto",
+      type: "circle",
+      source: "sonda",
+      paint: {
+        "circle-radius": 3.5,
+        "circle-color": "#0ea5e9",
+        "circle-stroke-color": "#ffffff",
+        "circle-stroke-width": 1.5,
+      },
+    });
+  } else {
+    map.getSource("sonda").setData(dados);
+  }
+}
+
+function linhaOndeCaiu(dados) {
+  const partes = [];
+  partes.push(
+    `<div class="entrega-item"><span>Município</span><span>${dados.municipio ?? "-"}</span></div>`,
+  );
+  if (dados.uc) {
+    const posicao = dados.uc.contida
+      ? dados.uc.nome
+      : `${dados.uc.nome} · ${fmtDistancia(dados.uc.distancia_m)}`;
+    partes.push(`<div class="entrega-item"><span>UC</span><span>${posicao}</span></div>`);
+    if (dados.uc.gerencia_id) {
+      partes.push(`<div class="entrega-item"><span>Gerência</span><span>${dados.uc.gerencia_id}</span></div>`);
+    }
+  }
+  for (const z of dados.zonas ?? []) {
+    const texto = `${z.sigla ?? ""} ${z.zona ?? ""}`.trim();
+    partes.push(
+      `<div class="entrega-item" title="${z.unidade_origem ?? ""}"><span>Zona</span><span>${texto || "-"}</span></div>`,
+    );
+  }
+  return partes.join("");
+}
+
+function linhaFocoSonda(f) {
+  const hora = fmtData(f.acquisition_time);
+  const incerteza = f.raio_pixel_m != null ? ` · ±${Math.round(f.raio_pixel_m)} m` : "";
+  const satelite = [f.fonte, f.satelite_codigo].filter(Boolean).join(" ");
+  return `<div class="entrega-item"><span>${satelite} · ${f.dia_noite ?? ""}</span><span>${fmtDistancia(f.distancia_m)}${incerteza} · ${hora}</span></div>`;
+}
+
+function mostrarSonda(dados) {
+  const { lat, lon } = dados.coordenada;
+  const fichaCoord = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+  const utm = toUTM(lat, lon);
+  const focos = dados.focos ?? [];
+  const alertas = dados.alertas ?? [];
+
+  const focosBloco =
+    focos.length === 0
+      ? `<div class="entrega-item"><span>janela ${dados.horas}h · raio ${dados.raio_km} km</span><span>nenhum foco</span></div>`
+      : focos.map(linhaFocoSonda).join("");
+  const alertasBloco =
+    alertas.length === 0
+      ? `<div class="entrega-item"><span>janela ${dados.horas}h</span><span>nenhum alerta</span></div>`
+      : alertas
+          .map((a) => {
+            const meta = SEV_META[a.severidade];
+            return `<button class="entrega-item sonda-alerta" type="button" data-alerta-id="${a.id}" aria-label="${a.uc_nome ?? ""}, ${meta?.label ?? a.severidade ?? ""}, a ${fmtDistancia(a.distancia_m)}"><span>${meta?.ico ?? ""} ${a.uc_nome ?? a.id} · ${a.n_focos ?? 0} ${a.n_focos === 1 ? "foco" : "focos"}</span><span>${fmtDistancia(a.distancia_m)} · ${fmtData(a.gerado_em)}</span></button>`;
+          })
+          .join("");
+
+  detalheEl.innerHTML = `
+    <div class="detalhe-cabecalho">
+      <div class="detalhe-titulo">Coordenada</div>
+      <div class="detalhe-sub" id="sonda-coordenada">${fichaCoord} · ${utm}</div>
+    </div>
+    <div class="serie-box"><div class="serie-titulo">Onde caiu</div>${linhaOndeCaiu(dados)}</div>
+    <div class="serie-box"><div class="serie-titulo">Focos próximos</div>${focosBloco}</div>
+    <div class="serie-box"><div class="serie-titulo">Alertas próximos</div>${alertasBloco}</div>
+  `;
+
+  detalheEl.querySelectorAll(".sonda-alerta").forEach((botao) => {
+    botao.addEventListener("click", () => {
+      const alvo = todosAlertas.find((a) => a.id === botao.dataset.alertaId);
+      if (alvo) mostrarDetalheAlerta(alvo, { zoom: 11 });
+    });
+  });
+}
+
+async function rodarSonda(coord) {
+  if (window.innerWidth <= 980) abrirPainelDir();
+  detalheEl.innerHTML = `
+    <div class="detalhe-cabecalho">
+      <div class="detalhe-titulo">Coordenada</div>
+      <div class="vazio">buscando proximidade...</div>
+    </div>`;
+  try {
+    const resposta = await fetch(
+      `${API}/proximidade?lat=${coord.lat}&lon=${coord.lon}&raio_km=${SONDA_RAIO_KM}&horas=${SONDA_HORAS}`,
+    );
+    if (!resposta.ok) throw new Error(`status ${resposta.status}`);
+    const dados = await resposta.json();
+    marcarSonda(coord.lat, coord.lon);
+    if (mapaPronto) map.flyTo({ center: [coord.lon, coord.lat], zoom: 10.5, duration: 800 });
+    mostrarSonda(dados);
+  } catch {
+    detalheEl.innerHTML = `
+      <div class="detalhe-cabecalho">
+        <div class="detalhe-titulo">Coordenada</div>
+        <div class="vazio">análise de proximidade indisponível</div>
+      </div>`;
+  }
+}
+
+function fmtDistancia(metros) {
+  if (metros == null) return "-";
+  return metros < 1000 ? `${Math.round(metros)} m` : `${(metros / 1000).toFixed(1)} km`;
 }
 
 function fichaAlerta(a) {
