@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import fs from "node:fs";
 import {
   esperarFila,
   mapaContagens,
@@ -158,6 +159,61 @@ test("gerência em listbox aplica recorte e volta para todas", async ({ page }, 
   await opcaoGerencia(page, "").click();
   await expect(page.locator("#f-gerencia-valor")).toHaveText("todas");
   await esperarFila(page, { alertas: 6, focos: 17 });
+});
+
+test("exportação em lote segue o recorte: filtra município e baixa txt/geojson/kml", async ({ page }, testInfo) => {
+  await prepararHud(page, { tema: temaDoProjeto(testInfo) });
+  await esperarFila(page, { alertas: 6, focos: 17 });
+  await expect(page.locator("#btn-lote-txt")).toBeEnabled();
+
+  await page.locator("#f-municipio-btn").click();
+  await page.locator("#f-municipio-busca").fill("belé");
+  await page.locator('#f-municipio-lista .filtro-opcao[data-valor="Belém"]').click();
+  await esperarFila(page, { alertas: 2, focos: 4 });
+
+  const baixar = (fmt) =>
+    Promise.all([page.waitForEvent("download"), page.locator(`#btn-lote-${fmt}`).click()]).then(
+      ([download]) => download,
+    );
+
+  const txt = await baixar("txt");
+  expect(txt.suggestedFilename()).toBe("alertas_belem.txt");
+  const fichas = await fs.promises.readFile(await txt.path(), "utf8");
+  expect(fichas.match(/FICHA DE ALERTA/g)).toHaveLength(2);
+  expect(fichas).toContain("----------------------------");
+
+  const geojson = await baixar("geojson");
+  expect(geojson.suggestedFilename()).toBe("alertas_belem.geojson");
+  const fc = JSON.parse(await fs.promises.readFile(await geojson.path(), "utf8"));
+  expect(fc.type).toBe("FeatureCollection");
+  expect(fc.features).toHaveLength(2);
+
+  const kml = await baixar("kml");
+  expect(kml.suggestedFilename()).toBe("alertas_belem.kml");
+  const doc = await fs.promises.readFile(await kml.path(), "utf8");
+  expect(doc.match(/<Placemark>/g)).toHaveLength(2);
+});
+
+test("lote desabilitado sem dados e com recorte vazio, habilita ao zerar", async ({ page }, testInfo) => {
+  await prepararHud(page, { tema: temaDoProjeto(testInfo), falhar: ["alertas"] });
+  await expect(page.locator("#btn-lote-txt")).toBeDisabled();
+  await expect(page.locator("#btn-lote-geojson")).toBeDisabled();
+  await expect(page.locator("#btn-lote-kml")).toBeDisabled();
+
+  await prepararHud(page, { tema: temaDoProjeto(testInfo) });
+  await esperarFila(page, { alertas: 6, focos: 17 });
+  await expect(page.locator("#btn-lote-txt")).toBeEnabled();
+
+  await chip(page, "severidade", "alta").click();
+  await chip(page, "tipo", "FOCO_PROXIMO_UC").click();
+  await page.locator("#f-gerencia-btn").click();
+  await opcaoGerencia(page, "GRB").click();
+  await esperarFila(page, { alertas: 0, focos: 0 });
+  await expect(page.locator("#btn-lote-txt")).toBeDisabled();
+
+  await page.locator("#btn-zerar-filtros").click();
+  await esperarFila(page, { alertas: 6, focos: 17 });
+  await expect(page.locator("#btn-lote-txt")).toBeEnabled();
 });
 
 test("município em listbox com busca aplica recorte e volta para todos", async ({ page }, testInfo) => {

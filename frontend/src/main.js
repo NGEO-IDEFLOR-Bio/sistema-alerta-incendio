@@ -593,15 +593,21 @@ function atualizarControlesFiltros() {
     });
   }
 
+  const resumo = dadosDisponiveis ? contarResumo(todosAlertas, filtrosAtuais()) : null;
   if (resumoRecorteEl) {
-    if (!dadosDisponiveis) {
+    if (!resumo) {
       resumoRecorteEl.textContent = "— alertas · — focos no recorte";
     } else {
-      const resumo = contarResumo(todosAlertas, filtrosAtuais());
       const rotuloAlerta = resumo.alertas === 1 ? GLOSSARIO.alerta.rotulo : GLOSSARIO.alerta.plural;
       const rotuloFoco = resumo.focos === 1 ? GLOSSARIO.foco.rotulo : GLOSSARIO.foco.plural;
       resumoRecorteEl.textContent = `${resumo.alertas} ${rotuloAlerta} · ${resumo.focos} ${rotuloFoco} no recorte`;
     }
+  }
+  const loteExportEl = document.getElementById("lote-export");
+  if (loteExportEl) {
+    loteExportEl.querySelectorAll("button").forEach((b) => {
+      b.disabled = !resumo || resumo.alertas === 0;
+    });
   }
   atualizarToggleFiltros();
 }
@@ -1540,6 +1546,107 @@ function baixarArquivo(nome, conteudo, mime) {
   URL.revokeObjectURL(url);
 }
 
+function zonaDeAlerta(a) {
+  return a.zona_disponivel === false
+    ? "sem zoneamento cartografado"
+    : `${a.zona_sigla ?? "-"} ${a.zona_texto ?? ""}`.trim();
+}
+
+function fichaAlerta(a) {
+  return [
+    `NGEO / IDEFLOR-Bio - FICHA DE ALERTA`,
+    `ID: ${a.id}`,
+    `DATA/HORA: ${fmtData(a.gerado_em)}`,
+    `GERENCIA: ${a.gerencia_id ?? "-"}`,
+    `UC: ${a.uc_nome ?? "-"}`,
+    `MUNICIPIO: ${a.municipio ?? "-"} (IBGE)`,
+    `ZONA (VERBATIM): ${zonaDeAlerta(a)}`,
+    `TIPO: ${a.tipo ?? "-"}`,
+    `SEVERIDADE: ${a.severidade ?? "-"}`,
+    `CONFIANCA: ${a.confianca ?? "-"} (possivel_falso_positivo=${Boolean(a.possivel_falso_positivo)})`,
+    `FOCOS: ${a.n_focos ?? 0}`,
+    `FONTES: ${(a.fontes || []).map(labelFonte).join(", ") || "-"}`,
+    `ATRIBUICAO: ${atribuicoesFontes(a.fontes)}`,
+    `DECIMAL: ${fmtDecimal(a.lat, a.lon) ?? "-"}`,
+    `UTM SIRGAS 2000: ${a.lat != null && a.lon != null ? toUTM(Number(a.lat), Number(a.lon)) : "-"}`,
+  ].join("\n");
+}
+
+function escXml(v) {
+  return String(v ?? "").replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c]));
+}
+
+function kmlPlacemark(a) {
+  const coords = a.lat != null && a.lon != null ? `${a.lon},${a.lat},0` : "";
+  const desc = [
+    `Gerência: ${a.gerencia_id ?? "-"}`,
+    `Município: ${a.municipio ?? "-"}`,
+    `Posição: ${labelTipo(a.tipo)}`,
+    `Severidade: ${a.severidade ?? "-"}`,
+    `Confiança: ${labelConf(a.confianca)}`,
+    `Focos: ${a.n_focos ?? 0}`,
+    `Fontes: ${(a.fontes || []).map(labelFonte).join(", ") || "-"}`,
+    `Zona: ${zonaDeAlerta(a)}`,
+    `Detectado: ${fmtData(a.gerado_em)}`,
+    `UTM: ${toUTM(a.lat, a.lon)}`,
+  ].join("\n");
+  return `<Placemark>
+      <name>${escXml(`${a.uc_nome ?? "UC"} (${a.severidade ?? "-"})`)}</name>
+      <description>${escXml(desc)}</description>
+      ${coords ? `<Point><coordinates>${coords}</coordinates></Point>` : ""}
+    </Placemark>`;
+}
+
+function featureAlerta(a) {
+  return {
+    type: "Feature",
+    geometry:
+      a.lat != null && a.lon != null
+        ? { type: "Point", coordinates: [a.lon, a.lat] }
+        : null,
+    properties: a,
+  };
+}
+
+function slugRecorte() {
+  const partes = [estadoFiltros.municipio, estadoFiltros.gerencia, estadoFiltros.severidade, estadoFiltros.tipo, estadoFiltros.fonte]
+    .filter(Boolean)
+    .map((p) =>
+      String(p)
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, ""),
+    );
+  return partes.length ? partes.join("-") : "recorte";
+}
+
+function exportarLote(ext) {
+  const alertas = filtrarAlertas(todosAlertas, filtrosAtuais());
+  if (alertas.length === 0) return;
+  const nome = `alertas_${slugRecorte()}`;
+  if (ext === "txt") {
+    const sep = "-".repeat(28);
+    baixarArquivo(`${nome}.txt`, alertas.map(fichaAlerta).join(`\n\n${sep}\n\n`), "text/plain;charset=utf-8");
+  } else if (ext === "geojson") {
+    const fc = {
+      type: "FeatureCollection",
+      features: alertas.map(featureAlerta).filter((f) => f.geometry != null),
+    };
+    baixarArquivo(`${nome}.geojson`, JSON.stringify(fc, null, 2), "application/geo+json");
+  } else if (ext === "kml") {
+    const kml = `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>${escXml(`Alertas NGEO - ${slugRecorte()}`)}</name>
+    ${alertas.map(kmlPlacemark).join("\n    ")}
+  </Document>
+</kml>`;
+    baixarArquivo(`${nome}.kml`, kml, "application/vnd.google-earth.kml+xml");
+  }
+}
+
 const NOMES_SOCIAIS_FEATURES = {
   chuva_30d_mm: "Déficit de Chuva",
   dist_concessao_m: "Proximidade de Concessões",
@@ -1771,60 +1878,23 @@ function mostrarDetalheAlerta(a, opcoes = {}) {
   }
 
   document.getElementById("btn-export-txt").addEventListener("click", () => {
-    const ficha = [
-      `NGEO / IDEFLOR-Bio - FICHA DE ALERTA`,
-      `ID: ${a.id}`,
-      `DATA/HORA: ${fmtData(a.gerado_em)}`,
-      `GERENCIA: ${a.gerencia_id ?? "-"}`,
-      `UC: ${a.uc_nome ?? "-"}`,
-      `MUNICIPIO: ${a.municipio ?? "-"} (IBGE)`,
-      `ZONA (VERBATIM): ${zonaTexto}`,
-      `TIPO: ${a.tipo ?? "-"}`,
-      `SEVERIDADE: ${a.severidade ?? "-"}`,
-      `CONFIANCA: ${a.confianca ?? "-"} (possivel_falso_positivo=${Boolean(a.possivel_falso_positivo)})`,
-      `FOCOS: ${a.n_focos ?? 0}`,
-      `FONTES: ${(a.fontes || []).map(labelFonte).join(", ") || "-"}`,
-      `ATRIBUICAO: ${atribuicoesFontes(a.fontes)}`,
-      `DECIMAL: ${fmtDecimal(a.lat, a.lon) ?? "-"}`,
-      `UTM SIRGAS 2000: ${decimal ? toUTM(Number(a.lat), Number(a.lon)) : "-"}`,
-    ].join("\n");
-    baixarArquivo(`alerta_${a.id}.txt`, ficha, "text/plain;charset=utf-8");
+    baixarArquivo(`alerta_${a.id}.txt`, fichaAlerta(a), "text/plain;charset=utf-8");
   });
 
   document.getElementById("btn-export-geojson").addEventListener("click", () => {
     const fc = {
       type: "FeatureCollection",
-      features: a.lat != null && a.lon != null
-        ? [{ type: "Feature", geometry: { type: "Point", coordinates: [a.lon, a.lat] }, properties: a }]
-        : [],
+      features: a.lat != null && a.lon != null ? [featureAlerta(a)] : [],
     };
     baixarArquivo(`alerta_${a.id}.geojson`, JSON.stringify(fc, null, 2), "application/geo+json");
   });
 
   document.getElementById("btn-export-kml").addEventListener("click", () => {
-    const esc = (v) => String(v ?? "").replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c]));
-    const coords = a.lat != null && a.lon != null ? `${a.lon},${a.lat},0` : "";
-    const desc = [
-      `Gerência: ${a.gerencia_id ?? "-"}`,
-      `Município: ${a.municipio ?? "-"}`,
-      `Posição: ${labelTipo(a.tipo)}`,
-      `Severidade: ${a.severidade ?? "-"}`,
-      `Confiança: ${labelConf(a.confianca)}`,
-      `Focos: ${a.n_focos ?? 0}`,
-      `Fontes: ${(a.fontes || []).map(labelFonte).join(", ") || "-"}`,
-      `Zona: ${zonaTexto}`,
-      `Detectado: ${fmtData(a.gerado_em)}`,
-      `UTM: ${toUTM(a.lat, a.lon)}`,
-    ].join("\n");
     const kml = `<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2">
   <Document>
-    <name>${esc(a.uc_nome ?? "Alerta NGEO")}</name>
-    <Placemark>
-      <name>${esc(`${a.uc_nome ?? "UC"} (${a.severidade ?? "-"})`)}</name>
-      <description>${esc(desc)}</description>
-      ${coords ? `<Point><coordinates>${coords}</coordinates></Point>` : ""}
-    </Placemark>
+    <name>${escXml(a.uc_nome ?? "Alerta NGEO")}</name>
+    ${kmlPlacemark(a)}
   </Document>
 </kml>`;
     baixarArquivo(`alerta_${a.id}.kml`, kml, "application/vnd.google-earth.kml+xml");
@@ -2120,6 +2190,9 @@ fetch(`${API}/focos/distribuicao?horas=${TIMELINE_HORAS}&buckets=${TIMELINE_BUCK
   .catch(() => {});
 
 const btnZerarFiltros = document.getElementById("btn-zerar-filtros");
+for (const fmt of ["txt", "geojson", "kml"]) {
+  document.getElementById(`btn-lote-${fmt}`)?.addEventListener("click", () => exportarLote(fmt));
+}
 btnZerarFiltros?.addEventListener("click", () => {
   Object.assign(estadoFiltros, filtrosVazios());
   fecharGerencia();

@@ -810,6 +810,37 @@ body {
   font-size: var(--fs-2xs);
   font-variant-numeric: tabular-nums;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lote-export {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.btn-lote {
+  padding: 2px 6px;
+  border: 1px solid var(--borda);
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--texto-suave);
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  cursor: pointer;
+}
+
+.btn-lote:hover:not(:disabled) {
+  border-color: var(--borda-forte);
+  color: var(--texto);
+}
+
+.btn-lote:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .btn-toggle-filtros {
