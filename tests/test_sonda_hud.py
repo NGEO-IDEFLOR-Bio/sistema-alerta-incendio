@@ -48,3 +48,16 @@ def test_endpoint_de_proximidade_e_chamado_com_janela_e_raio() -> None:
     assert "raio_km=" in main
     assert "horas=" in main
     assert SONDA_JS.read_text(encoding="utf-8").count("export function parsearCoordenada") == 1
+
+
+def test_focos_da_sonda_tem_exportacao_em_lote() -> None:
+    """Os focos listados no painel saem em txt/geojson/kml (mesmo padrão do #65)."""
+    main = MAIN_JS.read_text(encoding="utf-8")
+    assert "function exportarFocosSonda(" in main
+    for fmt in ("txt", "geojson", "kml"):
+        assert f"sonda-export-{fmt}" in main
+    # O arquivo descreve a referência (coordenada) e carrega a incerteza (D-010).
+    assert "FOCOS PROXIMOS DA COORDENADA" in main
+    assert "pixel de sensor" in main
+    # Sem focos, sem botões de exportação (recorte vazio não baixa arquivo).
+    assert 'focos.length === 0 ? "hidden" : ""' in main

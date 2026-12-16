@@ -1669,7 +1669,15 @@ function mostrarSonda(dados) {
       <div class="detalhe-sub" id="sonda-coordenada">${fichaCoord} · ${utm}</div>
     </div>
     <div class="serie-box"><div class="serie-titulo">Onde caiu</div>${linhaOndeCaiu(dados)}</div>
-    <div class="serie-box"><div class="serie-titulo">Focos próximos</div>${focosBloco}</div>
+    <div class="serie-box">
+      <div class="serie-titulo">Focos próximos</div>
+      <div class="lote-export sonda-export" id="sonda-export" ${focos.length === 0 ? "hidden" : ""}>
+        <button class="btn-lote" id="sonda-export-txt" type="button" aria-label="Exportar focos próximos em lote, ficha txt" title="Lote (.txt)">txt</button>
+        <button class="btn-lote" id="sonda-export-geojson" type="button" aria-label="Exportar focos próximos em lote, GeoJSON" title="Lote (GeoJSON)">geojson</button>
+        <button class="btn-lote" id="sonda-export-kml" type="button" aria-label="Exportar focos próximos em lote, KML" title="Lote (KML)">kml</button>
+      </div>
+      ${focosBloco}
+    </div>
     <div class="serie-box"><div class="serie-titulo">Alertas próximos</div>${alertasBloco}</div>
   `;
 
@@ -1679,6 +1687,11 @@ function mostrarSonda(dados) {
       if (alvo) mostrarDetalheAlerta(alvo, { zoom: 11 });
     });
   });
+  if (focos.length > 0) {
+    for (const ext of ["txt", "geojson", "kml"]) {
+      document.getElementById(`sonda-export-${ext}`)?.addEventListener("click", () => exportarFocosSonda(dados, ext));
+    }
+  }
 }
 
 async function rodarSonda(coord) {
@@ -1709,6 +1722,78 @@ async function rodarSonda(coord) {
 function fmtDistancia(metros) {
   if (metros == null) return "-";
   return metros < 1000 ? `${Math.round(metros)} m` : `${(metros / 1000).toFixed(1)} km`;
+}
+
+function slugSonda(dados) {
+  const { lat, lon } = dados.coordenada;
+  return `${lat.toFixed(6)}_${lon.toFixed(6)}`;
+}
+
+function linhaFocoExport(f) {
+  return [
+    `NGEO / IDEFLOR-Bio - FOCO (SONDA)`,
+    `FONTE: ${f.fonte}${f.satelite_codigo ? ` (${f.satelite_codigo})` : ""}`,
+    `DATA/HORA: ${fmtData(f.acquisition_time)}`,
+    `DIA/NOITE: ${f.dia_noite ?? "-"}`,
+    `CONFIANCA: ${f.confianca ?? "-"} (crua: ${f.confianca_crua ?? "-"})`,
+    `DECIMAL: ${f.lat}, ${f.lon}`,
+    `UTM SIRGAS 2000: ${toUTM(f.lat, f.lon)}`,
+    `POSICAO: pixel de sensor ±${Math.round(f.raio_pixel_m ?? 0)} m`,
+    `DISTANCIA DA REFERENCIA: ${fmtDistancia(f.distancia_m)}`,
+  ].join("\n");
+}
+
+function exportarFocosSonda(dados, ext) {
+  const focos = dados.focos ?? [];
+  if (focos.length === 0) return;
+  const nome = `focos_proximos_${slugSonda(dados)}`;
+  if (ext === "txt") {
+    const cabecalho = [
+      `NGEO / IDEFLOR-Bio - FOCOS PROXIMOS DA COORDENADA`,
+      `REFERENCIA: ${dados.coordenada.lat}, ${dados.coordenada.lon}`,
+      `RAIO: ${dados.raio_km} km · JANELA: ${dados.horas} h · ${focos.length} focos`,
+    ].join("\n");
+    const sep = "-".repeat(28);
+    baixarArquivo(`${nome}.txt`, `${cabecalho}\n\n${focos.map(linhaFocoExport).join(`\n\n${sep}\n\n`)}`, "text/plain;charset=utf-8");
+  } else if (ext === "geojson") {
+    const fc = {
+      type: "FeatureCollection",
+      features: focos.map((f) => ({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: [f.lon, f.lat] },
+        properties: { ...f, distancia_m: f.distancia_m, raio_pixel_m: f.raio_pixel_m },
+      })),
+    };
+    baixarArquivo(`${nome}.geojson`, JSON.stringify(fc, null, 2), "application/geo+json");
+  } else if (ext === "kml") {
+    const placemarks = focos
+      .map((f) => {
+        const desc = [
+          `Fonte: ${f.fonte}${f.satelite_codigo ? ` (${f.satelite_codigo})` : ""}`,
+          `Data/hora: ${fmtData(f.acquisition_time)}`,
+          `Dia/noite: ${f.dia_noite ?? "-"}`,
+          `Confiança: ${f.confianca ?? "-"} (crua: ${f.confianca_crua ?? "-"})`,
+          `Posição: pixel de sensor ±${Math.round(f.raio_pixel_m ?? 0)} m`,
+          `Decimal: ${f.lat}, ${f.lon}`,
+          `UTM SIRGAS 2000: ${toUTM(f.lat, f.lon)}`,
+          `Distância da referência: ${fmtDistancia(f.distancia_m)}`,
+        ].join("\n");
+        return `<Placemark>
+      <name>${escXml(`${f.fonte}${f.satelite_codigo ? ` ${f.satelite_codigo}` : ""}`)}</name>
+      <description>${escXml(desc)}</description>
+      <Point><coordinates>${f.lon},${f.lat},0</coordinates></Point>
+    </Placemark>`;
+      })
+      .join("\n    ");
+    const kml = `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>${escXml(`Focos próximos - ${slugSonda(dados)}`)}</name>
+    ${placemarks}
+  </Document>
+</kml>`;
+    baixarArquivo(`${nome}.kml`, kml, "application/vnd.google-earth.kml+xml");
+  }
 }
 
 function fichaAlerta(a) {

@@ -182,6 +182,31 @@ test("sonda por coordenada: painel de proximidade e marcação no mapa", async (
   await expect(page.locator("#detalhe-uc")).toContainText("280 m · ±375 m");
   await expect(page.locator("#detalhe-uc")).toContainText("1.4 km · ±750 m");
 
+  // Exportação dos focos da sonda: txt/geojson/kml com os 2 focos do fixture.
+  const baixarSonda = (fmt) =>
+    Promise.all([page.waitForEvent("download"), page.locator(`#sonda-export-${fmt}`).click()]).then(
+      ([download]) => download,
+    );
+
+  const txtSonda = await baixarSonda("txt");
+  expect(txtSonda.suggestedFilename()).toBe("focos_proximos_-1.017863_-55.362177.txt");
+  const textoSonda = await fs.promises.readFile(await txtSonda.path(), "utf8");
+  expect(textoSonda).toContain("FOCOS PROXIMOS DA COORDENADA");
+  expect(textoSonda.match(/FOCO \(SONDA\)/g)).toHaveLength(2);
+  expect(textoSonda).toContain("±375 m");
+
+  const geoSonda = await baixarSonda("geojson");
+  expect(geoSonda.suggestedFilename()).toBe("focos_proximos_-1.017863_-55.362177.geojson");
+  const fcSonda = JSON.parse(await fs.promises.readFile(await geoSonda.path(), "utf8"));
+  expect(fcSonda.features).toHaveLength(2);
+  expect(fcSonda.features[0].properties.raio_pixel_m).toBe(375.0);
+
+  const kmlSonda = await baixarSonda("kml");
+  expect(kmlSonda.suggestedFilename()).toBe("focos_proximos_-1.017863_-55.362177.kml");
+  const docSonda = await fs.promises.readFile(await kmlSonda.path(), "utf8");
+  expect(docSonda.match(/<Placemark>/g)).toHaveLength(2);
+  expect(docSonda).toContain("FIRMS_VIIRS");
+
   // Alerta próximo clicável: abre a ficha do alerta.
   const alerta = page.locator('.sonda-alerta[data-alerta-id="a3"]');
   await expect(alerta).toContainText("Combu");
