@@ -1796,7 +1796,20 @@ function exportarFocosSonda(dados, ext) {
   }
 }
 
-function fichaAlerta(a) {
+function linhaDnbrFicha(dnbr) {
+  const s = dnbr?.severidade ?? (dnbr?.total_queimado_ha != null ? dnbr : null);
+  if (!s) return "AREA QUEIMADA (dNBR): sem avaliacao";
+  const origem =
+    dnbr.origem === "simulado"
+      ? "estimativa analitica"
+      : `GEE (${dnbr.satelite ?? "Sentinel-2"})`;
+  return [
+    `AREA QUEIMADA (dNBR): ${s.total_queimado_ha} ha · pred. ${s.severidade_predominante} (max ${s.dnbr_max}) · alta ${s.alta_ha} ha / mod-alta ${s.moderada_alta_ha} ha`,
+    `ORIGEM dNBR: ${origem}`,
+  ].join("\n");
+}
+
+function fichaAlerta(a, dnbr) {
   return [
     `NGEO / IDEFLOR-Bio - FICHA DE ALERTA`,
     `ID: ${a.id}`,
@@ -1813,6 +1826,7 @@ function fichaAlerta(a) {
     `ATRIBUICAO: ${atribuicoesFontes(a.fontes)}`,
     `DECIMAL: ${fmtDecimal(a.lat, a.lon) ?? "-"}`,
     `UTM SIRGAS 2000: ${a.lat != null && a.lon != null ? toUTM(Number(a.lat), Number(a.lon)) : "-"}`,
+    linhaDnbrFicha(dnbr),
   ].join("\n");
 }
 
@@ -1820,7 +1834,7 @@ function escXml(v) {
   return String(v ?? "").replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" }[c]));
 }
 
-function kmlPlacemark(a) {
+function kmlPlacemark(a, linhaDnbrExtra = "") {
   const coords = a.lat != null && a.lon != null ? `${a.lon},${a.lat},0` : "";
   const desc = [
     `Gerência: ${a.gerencia_id ?? "-"}`,
@@ -1831,6 +1845,7 @@ function kmlPlacemark(a) {
     `Focos: ${a.n_focos ?? 0}`,
     `Fontes: ${(a.fontes || []).map(labelFonte).join(", ") || "-"}`,
     `Zona: ${zonaDeAlerta(a)}`,
+    linhaDnbrExtra || "Área queimada dNBR: sem avaliação",
     `Detectado: ${fmtData(a.gerado_em)}`,
     `UTM: ${toUTM(a.lat, a.lon)}`,
   ].join("\n");
@@ -1866,17 +1881,47 @@ function slugRecorte() {
   return partes.length ? partes.join("-") : "recorte";
 }
 
-function exportarLote(ext) {
+async function carregarDnbrLote(alertas) {
+  const ids = alertas.slice(0, 50).map((a) => a.id);
+  if (ids.length === 0) return {};
+  try {
+    const resposta = await fetch(`${API}/dnbr/resumo?ids=${encodeURIComponent(ids.join(","))}`);
+    if (!resposta.ok) return {};
+    const linhas = await resposta.json();
+    return Object.fromEntries(
+      (Array.isArray(linhas) ? linhas : []).filter((x) => x?.dnbr).map((x) => [x.alerta_id, x.dnbr]),
+    );
+  } catch {
+    return {};
+  }
+}
+
+function linhaDnbrKml(dnbr) {
+  const s = dnbr?.severidade ?? (dnbr?.total_queimado_ha != null ? dnbr : null);
+  if (!s) return "Área queimada dNBR: sem avaliação";
+  const origem =
+    dnbr.origem === "simulado" ? "estimativa analítica" : `GEE (${dnbr.satelite ?? "Sentinel-2"})`;
+  return `Área queimada dNBR: ${s.total_queimado_ha} ha · pred. ${s.severidade_predominante} (máx ${s.dnbr_max}) · alta ${s.alta_ha} ha / mod-alta ${s.moderada_alta_ha} ha · origem: ${origem}`;
+}
+
+async function exportarLote(ext) {
   const alertas = filtrarAlertas(todosAlertas, filtrosAtuais());
   if (alertas.length === 0) return;
+  const dnbrPorId = await carregarDnbrLote(alertas);
   const nome = `alertas_${slugRecorte()}`;
   if (ext === "txt") {
     const sep = "-".repeat(28);
-    baixarArquivo(`${nome}.txt`, alertas.map(fichaAlerta).join(`\n\n${sep}\n\n`), "text/plain;charset=utf-8");
+    baixarArquivo(
+      `${nome}.txt`,
+      alertas.map((a) => fichaAlerta(a, dnbrPorId[a.id])).join(`\n\n${sep}\n\n`),
+      "text/plain;charset=utf-8",
+    );
   } else if (ext === "geojson") {
     const fc = {
       type: "FeatureCollection",
-      features: alertas.map(featureAlerta).filter((f) => f.geometry != null),
+      features: alertas
+        .map((a) => ({ ...featureAlerta(a), properties: { ...a, dnbr: dnbrPorId[a.id] ?? null } }))
+        .filter((f) => f.geometry != null),
     };
     baixarArquivo(`${nome}.geojson`, JSON.stringify(fc, null, 2), "application/geo+json");
   } else if (ext === "kml") {
@@ -1884,7 +1929,7 @@ function exportarLote(ext) {
 <kml xmlns="http://www.opengis.net/kml/2.2">
   <Document>
     <name>${escXml(`Alertas NGEO - ${slugRecorte()}`)}</name>
-    ${alertas.map(kmlPlacemark).join("\n    ")}
+    ${alertas.map((a) => kmlPlacemark(a, linhaDnbrKml(dnbrPorId[a.id]))).join("\n    ")}
   </Document>
 </kml>`;
     baixarArquivo(`${nome}.kml`, kml, "application/vnd.google-earth.kml+xml");
@@ -2071,6 +2116,7 @@ function mostrarDetalheAlerta(a, opcoes = {}) {
 
   const dnbrBox = document.getElementById("dnbr-box");
   let dnbrRelatorioTexto = "";
+  let dnbrAtual = null;
   if (a.lat != null && a.lon != null) {
     fetch(`${API}/alertas/${a.id}/dnbr`)
       .then((r) => (r.ok ? r.json() : null))
@@ -2079,13 +2125,16 @@ function mostrarDetalheAlerta(a, opcoes = {}) {
           dnbrBox.innerHTML = `<div class="serie-titulo">Área queimada dNBR (Fase F8)</div><div class="vazio">indisponível</div>`;
           return;
         }
+        dnbrAtual = data;
         dnbrRelatorioTexto = data.relatorio_texto || "";
         if (mapaPronto && map.getSource("dnbr") && data.geojson_cicatriz) {
           map.getSource("dnbr").setData(data.geojson_cicatriz);
         }
         const s = data.severidade;
+        const rotuloDnbr =
+          data.origem === "simulado" ? "estimativa analítica" : (data.satelite ?? "Sentinel-2");
         dnbrBox.innerHTML =
-          `<div class="serie-titulo">Área queimada dNBR (${data.satelite ?? "Sentinel-2"})</div>` +
+          `<div class="serie-titulo">Área queimada dNBR (${rotuloDnbr})</div>` +
           `<div class="entrega-item"><span>Total queimado</span><strong style="color:#ef4444">${s.total_queimado_ha} ha</strong></div>` +
           `<div class="entrega-item"><span>Severidade pred.</span><span>${s.severidade_predominante} (máx ${s.dnbr_max})</span></div>` +
           `<div class="entrega-item"><span>Alta / Mod-alta</span><span>${s.alta_ha} ha / ${s.moderada_alta_ha} ha</span></div>`;
@@ -2122,7 +2171,7 @@ function mostrarDetalheAlerta(a, opcoes = {}) {
   }
 
   document.getElementById("btn-export-txt").addEventListener("click", () => {
-    baixarArquivo(`alerta_${a.id}.txt`, fichaAlerta(a), "text/plain;charset=utf-8");
+    baixarArquivo(`alerta_${a.id}.txt`, fichaAlerta(a, dnbrAtual), "text/plain;charset=utf-8");
   });
 
   document.getElementById("btn-export-geojson").addEventListener("click", () => {

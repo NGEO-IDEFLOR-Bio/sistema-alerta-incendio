@@ -66,6 +66,11 @@ const ROTAS_API = [
     re: /^\/api\/proximidade\/?$/,
     arquivo: () => "proximidade.json",
   },
+  {
+    chave: "dnbr-resumo",
+    re: /^\/api\/dnbr\/resumo\/?$/,
+    arquivo: () => "dnbr-resumo.json",
+  },
 ];
 
 const HOSTS_TILES = new Set(["services.arcgisonline.com", "tile.openstreetmap.org"]);

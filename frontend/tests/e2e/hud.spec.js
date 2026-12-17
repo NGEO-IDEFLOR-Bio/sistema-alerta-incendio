@@ -249,17 +249,24 @@ test("exportação em lote segue o recorte: filtra município e baixa txt/geojso
   const fichas = await fs.promises.readFile(await txt.path(), "utf8");
   expect(fichas.match(/FICHA DE ALERTA/g)).toHaveLength(2);
   expect(fichas).toContain("----------------------------");
+  // Área queimada no lote, com a origem declarada (a3 avaliado, a4 sem avaliação).
+  expect(fichas).toContain("AREA QUEIMADA (dNBR): 45 ha · pred. baixa (max 0.72)");
+  expect(fichas).toContain("ORIGEM dNBR: GEE (Sentinel-2 MSI Harmonized)");
+  expect(fichas.match(/sem avaliacao/g)).toHaveLength(1);
 
   const geojson = await baixar("geojson");
   expect(geojson.suggestedFilename()).toBe("alertas_belem.geojson");
   const fc = JSON.parse(await fs.promises.readFile(await geojson.path(), "utf8"));
   expect(fc.type).toBe("FeatureCollection");
   expect(fc.features).toHaveLength(2);
+  expect(fc.features[0].properties.dnbr?.total_queimado_ha).toBe(45);
 
   const kml = await baixar("kml");
   expect(kml.suggestedFilename()).toBe("alertas_belem.kml");
   const doc = await fs.promises.readFile(await kml.path(), "utf8");
   expect(doc.match(/<Placemark>/g)).toHaveLength(2);
+  expect(doc).toContain("Área queimada dNBR: 45 ha");
+  expect(doc).toContain("Área queimada dNBR: sem avaliação");
 });
 
 test("lote desabilitado sem dados e com recorte vazio, habilita ao zerar", async ({ page }, testInfo) => {

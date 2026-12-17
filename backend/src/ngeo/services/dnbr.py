@@ -56,6 +56,10 @@ class ResultadoDnbr:
     severidade: QuebraSeveridade
     geojson_cicatriz: dict[str, Any] | None
     relatorio_texto: str
+    #: Procedência do número (D-010): "gee" = medição Sentinel-2 via GEE;
+    #: "simulado" = estimativa analítica de fallback, **nunca** apresentada
+    #: como medição de satélite.
+    origem: str = "simulado"
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -218,6 +222,7 @@ def calcular_dnbr_simulado(
         severidade=sev,
         geojson_cicatriz=geojson_cicatriz,
         relatorio_texto=relatorio,
+        origem="simulado",
     )
 
 
@@ -377,6 +382,7 @@ def executar_dnbr_gee(
         severidade=sev,
         geojson_cicatriz=geojson_cicatriz,
         relatorio_texto=relatorio,
+        origem="gee",
     )
 
 

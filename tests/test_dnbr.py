@@ -155,3 +155,56 @@ def test_api_alerta_dnbr_e_relatorio_get() -> None:
     assert r_txt.status_code == 200
     assert "text/plain" in r_txt.headers.get("content-type", "")
     assert "RELATÓRIO DE ÁREA QUEIMADA" in r_txt.text
+
+
+def test_api_dnbr_resumo_lote_declara_ausencia() -> None:
+    app = create_app()
+    fake_session = MagicMock()
+
+    class FakeRow:
+        def __init__(self, id_alerta: str) -> None:
+            self.id = id_alerta
+            self.uc_nome = "APA Lago de Tucuruí"
+            self.zona_sigla = "ZOC"
+            self.zona_texto = "Zona de Ocupação Controlada"
+            self.gerado_em = MagicMock(strftime=lambda fmt: "2026-08-10")
+            self.n_focos = 3
+            self.lat = -3.75
+            self.lon = -49.65
+
+    fake_session.execute.return_value.all.return_value = [FakeRow("a1"), FakeRow("a2")]
+    app.dependency_overrides[get_session] = lambda: fake_session
+
+    client = TestClient(app)
+    r = client.get("/api/dnbr/resumo?ids=a1,a2,inexistente")
+    assert r.status_code == 200
+    data = r.json()
+    # Ordem pedida preservada; id sem registro → dnbr null (ausência declarada).
+    assert [x["alerta_id"] for x in data] == ["a1", "a2", "inexistente"]
+    assert data[2]["dnbr"] is None
+
+    for item in data[:2]:
+        d = item["dnbr"]
+        assert d["total_queimado_ha"] >= 0
+        assert d["origem"] in ("gee", "simulado")
+        assert d["severidade_predominante"] in (
+            "baixa",
+            "moderada_baixa",
+            "moderada_alta",
+            "alta",
+            "nao_queimado",
+        )
+        assert d["alta_ha"] >= 0
+        assert d["moderada_alta_ha"] >= 0
+
+
+def test_resultado_dnbr_declara_origem() -> None:
+    """D-010: estimativa analítica nunca se apresenta como medição de satélite."""
+    res = calcular_dnbr_simulado(
+        lat=-1.0,
+        lon=-50.0,
+        data_foco="2026-08-20",
+        raio_buffer_m=1500.0,
+    )
+    assert res.origem == "simulado"
+    assert res.to_dict()["origem"] == "simulado"

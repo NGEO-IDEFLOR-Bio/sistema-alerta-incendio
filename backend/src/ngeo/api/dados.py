@@ -767,6 +767,82 @@ def alerta_dnbr(
     return res.to_dict()
 
 
+@router.get("/dnbr/resumo")
+def dnbr_resumo_lote(
+    session: Annotated[Session, Depends(get_session)],
+    ids: str = Query(..., min_length=1, max_length=800),
+    raio_buffer_m: float = Query(3000.0, ge=500.0, le=20000.0),
+) -> list[dict]:
+    """Resumo dNBR para um lote de alertas (exportação em lote, #65).
+
+    Mesmos parâmetros do endpoint individual; cada avaliação é computada na
+    hora (GEE quando configurado, fallback analítico caso contrário) e vem
+    com a `origem` declarada (D-010). Ids pedidos e não encontrados são
+    devolvidos com `dnbr: null`  -  ausência declarada, nunca silêncio.
+    """
+    id_lista = [s.strip() for s in ids.split(",") if s.strip()][:50]
+    if not id_lista:
+        return []
+
+    stmt = select(
+        Alerta.id,
+        Alerta.uc_nome,
+        Alerta.zona_sigla,
+        Alerta.zona_texto,
+        Alerta.n_focos,
+        Alerta.gerado_em,
+        func.ST_Y(Alerta.geom).label("lat"),
+        func.ST_X(Alerta.geom).label("lon"),
+    ).where(Alerta.id.in_(id_lista))
+    linhas = {str(r.id): r for r in session.execute(stmt).all()}
+
+    saida: list[dict] = []
+    for id_alerta in id_lista:
+        row = linhas.get(id_alerta)
+        if row is None or row.lat is None or row.lon is None:
+            saida.append({"alerta_id": id_alerta, "dnbr": None})
+            continue
+        data_foco = (
+            row.gerado_em.strftime("%Y-%m-%d")
+            if hasattr(row.gerado_em, "strftime")
+            else datetime.now(UTC).strftime("%Y-%m-%d")
+        )
+        zona_str = (
+            f"{row.zona_sigla or ''} {row.zona_texto or ''}".strip()
+            if (row.zona_sigla or row.zona_texto)
+            else None
+        )
+        res = confirmar_area_queimada(
+            lat=float(row.lat),
+            lon=float(row.lon),
+            data_foco=data_foco,
+            raio_buffer_m=raio_buffer_m,
+            area_estimada_ha=float(row.n_focos or 1) * 15.0,
+            uc_nome=row.uc_nome,
+            zona_verbatim=zona_str,
+        )
+        s = res.severidade
+        saida.append(
+            {
+                "alerta_id": str(row.id),
+                "dnbr": {
+                    "origem": res.origem,
+                    "satelite": res.satelite,
+                    "data_pre": res.data_pre,
+                    "data_pos": res.data_pos,
+                    "raio_buffer_m": res.raio_buffer_m,
+                    "area_avaliada_ha": res.area_avaliada_ha,
+                    "total_queimado_ha": s.total_queimado_ha,
+                    "severidade_predominante": s.severidade_predominante,
+                    "dnbr_max": s.dnbr_max,
+                    "alta_ha": s.alta_ha,
+                    "moderada_alta_ha": s.moderada_alta_ha,
+                },
+            }
+        )
+    return saida
+
+
 @router.get("/alertas/{alerta_id}/dnbr/relatorio", response_class=PlainTextResponse)
 def alerta_dnbr_relatorio(
     alerta_id: str,

@@ -1,0 +1,19 @@
+[
+  {
+    "alerta_id": "a3",
+    "dnbr": {
+      "origem": "gee",
+      "satelite": "Sentinel-2 MSI Harmonized",
+      "data_pre": "2026-10-20 a 2026-11-17",
+      "data_pos": "2026-11-21 a 2026-12-19",
+      "raio_buffer_m": 3000.0,
+      "area_avaliada_ha": 2827.4,
+      "total_queimado_ha": 45.0,
+      "severidade_predominante": "baixa",
+      "dnbr_max": 0.72,
+      "alta_ha": 5.5,
+      "moderada_alta_ha": 10.3
+    }
+  },
+  { "alerta_id": "a4", "dnbr": null }
+]

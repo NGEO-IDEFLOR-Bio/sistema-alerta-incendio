@@ -49,3 +49,16 @@ def test_botoes_desabilitados_sem_dados_ou_recorte_vazio() -> None:
     main = MAIN_JS.read_text(encoding="utf-8")
     assert "lote-export" in main
     assert "b.disabled" in main
+
+
+def test_lote_inclui_area_queimada_com_origem_declarada() -> None:
+    """dNBR no lote com procedência (D-010): GEE vs estimativa analítica."""
+    main = MAIN_JS.read_text(encoding="utf-8")
+    assert "AREA QUEIMADA (dNBR):" in main
+    assert "ORIGEM dNBR:" in main
+    assert "estimativa analitica" in main
+    assert "dnbr/resumo?ids=" in main
+    # Ausência declarada, nunca linha sumida em silêncio.
+    assert "sem avaliacao" in main
+    # O painel também declara a origem: fallback nunca se rotula como satélite.
+    assert 'data.origem === "simulado" ? "estimativa analítica"' in main
